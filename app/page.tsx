@@ -621,7 +621,28 @@ export default function HomePage() {
                     {(isDemoCatalogueMode || product.tag) && <span className="product-tag">{isDemoCatalogueMode ? "DEMO · NOT FOR SALE" : product.tag}</span>}
                     {product.imageUrl ? (
                       /* eslint-disable-next-line @next/next/no-img-element */
-                      <img className="product-photo" src={product.imageUrl} alt={product.name + " pack"} loading="lazy" decoding="async" />
+                      <>
+                        <img
+                          className="product-photo"
+                          src={product.imageUrl}
+                          alt={product.name + " pack"}
+                          loading="lazy"
+                          decoding="async"
+                          onError={(event) => {
+                            event.currentTarget.style.display = "none";
+                            event.currentTarget.parentElement?.classList.add("has-image-error");
+                          }}
+                        />
+                        <div className="product-pack product-pack-fallback" aria-hidden="true">
+                          <div className="pack-crimp" />
+                          <div className="pack-brand">POKHAR’S</div>
+                          <div className="pack-dots"><i /><i /><i /><i /></div>
+                          <div className="pack-name">{product.name}</div>
+                          <div className="pack-description">ROASTED MAKHANA</div>
+                          <div className="pack-art">{product.symbol}</div>
+                          <div className="pack-weight">{product.weight}</div>
+                        </div>
+                      </>
                     ) : (
                       <div className="product-pack">
                         <div className="pack-crimp" />

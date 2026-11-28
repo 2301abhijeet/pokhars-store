@@ -14,7 +14,7 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: "/images/pokhars-product-card-frame.svg",
+        source: "/images/pokhars-product-card-frame-v2.svg",
         headers: [
           { key: "Content-Type", value: "image/svg+xml" },
           { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
