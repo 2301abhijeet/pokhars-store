@@ -546,7 +546,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      <div className="mithila-border-divider" aria-hidden="true" />
 
       <div className="ticker" aria-label="Brand message">
         <div className="ticker-track">
@@ -680,6 +679,8 @@ export default function HomePage() {
         </div>
       </section>
 
+      <div className="mithila-border-divider" aria-hidden="true" />
+
       <section className="story-section" id="story">
         <div className="story-art" aria-hidden="true">
           <div className="story-pink-disc" />
@@ -705,6 +706,8 @@ export default function HomePage() {
         </div>
       </section>
 
+      <div className="mithila-border-divider" aria-hidden="true" />
+
       <section className="heritage-section" id="heritage">
         <p className="section-kicker">A LITTLE CULTURE IN THE CRUNCH</p>
         <h2>Our roots are <span>colourful.</span></h2>
@@ -721,6 +724,8 @@ export default function HomePage() {
         </div>
       </section>
 
+      <div className="mithila-border-divider" aria-hidden="true" />
+
       <section className="closing-banner">
         <p className="section-kicker">GOOD MOOD. GREAT CRUNCH.</p>
         <h2>Let’s make snack time<br /><span>a little happier.</span></h2>
@@ -728,6 +733,8 @@ export default function HomePage() {
         <span className="closing-spark spark-left">✿</span>
         <span className="closing-spark spark-right">✳</span>
       </section>
+
+      <div className="mithila-border-divider" aria-hidden="true" />
 
       <footer className="site-footer" id="footer">
         <div className="footer-main">
