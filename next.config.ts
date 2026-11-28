@@ -13,6 +13,13 @@ const nextConfig: NextConfig = {
           { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
         ],
       },
+      {
+        source: "/images/pokhars-product-card-frame.svg",
+        headers: [
+          { key: "Content-Type", value: "image/svg+xml" },
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+        ],
+      },
     ];
   },
 

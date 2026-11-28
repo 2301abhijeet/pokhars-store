@@ -892,3 +892,75 @@ a { color: inherit; text-decoration: none; }
 .coupon-apply-row button { min-height: 38px; padding: 0 12px; border: 1px solid var(--green); border-radius: 8px; background: var(--green); color: #fff0cf; font: 900 8px var(--font-body); letter-spacing: .08em; cursor: pointer; }
 .coupon-apply-row button:disabled { opacity: .5; cursor: not-allowed; }
 .coupon-apply-row button.coupon-remove { background: transparent; color: var(--green); }
+
+
+/* POKHAR'S original 600×800 Mithila Illustrator frame for product cards. */
+.product-card {
+  aspect-ratio: 3 / 4;
+  min-height: 0;
+  padding: 25px 24px 21px;
+  border-radius: 0;
+  background-color: var(--cream);
+  background-image: url("/images/pokhars-product-card-frame.svg");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.product-card-open .card-heading { min-height: 64px; }
+.product-card-open .product-visual { height: 225px; min-height: 225px; }
+.product-card-caption { padding-bottom: 9px; }
+
+@media (max-width: 950px) {
+  .product-card { padding: 20px 19px 16px; }
+  .product-card-open .card-heading { min-height: 54px; }
+  .product-card .card-heading p { font-size: 17px; }
+  .product-card .card-heading h3 { font-size: 25px; }
+  .product-card-open .product-visual { height: 165px; min-height: 165px; }
+  .product-card-caption { padding: 2px 0 7px; font-size: 8px; }
+  .product-card-caption b { font-size: 7px; }
+  .product-card .product-buy-row { padding-top: 8px; }
+}
+
+@media (max-width: 700px) {
+  .product-card { padding: 20px 18px 16px; }
+  .product-card-open .card-heading { min-height: 52px; }
+  .product-card .card-heading p { font-size: 15px; }
+  .product-card .card-heading h3 { font-size: 22px; }
+  .product-card-open .product-visual { height: 170px; min-height: 170px; }
+  .product-card .product-pack { transform: scale(.82) rotate(-2deg); }
+  .product-card:hover .product-pack { transform: scale(.82) rotate(1deg) translateY(-2px); }
+  .product-card-caption { padding: 2px 0 7px; font-size: 7px; }
+  .product-card-caption b { font-size: 6px; }
+  .product-card .product-buy-row { padding-top: 7px; }
+  .product-card .product-buy-row strong { font-size: 11px; }
+}
+
+@media (max-width: 480px) {
+  .product-card { padding: 13px 12px 10px; }
+  .product-card-open .card-heading { min-height: 40px; }
+  .product-card .card-heading p { font-size: 11px; }
+  .product-card .card-heading h3 { font-size: 18px; }
+  .product-card-open .product-visual { height: 92px; min-height: 92px; }
+  .product-card .product-pack { transform: scale(.5) rotate(-2deg); }
+  .product-card:hover .product-pack { transform: scale(.5) rotate(1deg); }
+  .product-card-open .product-photo { transform: scale(1); }
+  .product-card:hover .product-card-open .product-photo { transform: scale(1.03) translateY(-1px); }
+  .product-card-caption { padding: 0 0 6px; gap: 4px; font-size: 6px; line-height: 1.25; }
+  .product-card-caption b { font-size: 5px; letter-spacing: .03em; }
+  .product-card .product-buy-row { gap: 4px; padding-top: 5px; }
+  .product-card .product-buy-row strong { font-size: 9px; }
+  .product-card .product-buy-row span { display: none; }
+  .product-card .product-mrp { margin-left: 3px; font-size: 6px; }
+  .product-card .add-button { gap: 3px; font-size: 6px; }
+  .product-card .add-button b { width: 18px; height: 18px; font-size: 12px; }
+}
+
+@media (max-width: 390px) {
+  .product-card { padding: 11px 10px 9px; }
+  .product-card-open .card-heading { min-height: 35px; }
+  .product-card .card-heading p { font-size: 9px; }
+  .product-card .card-heading h3 { font-size: 15px; }
+  .product-card-open .product-visual { height: 80px; min-height: 80px; }
+  .product-card .product-pack { transform: scale(.44) rotate(-2deg); }
+  .product-card:hover .product-pack { transform: scale(.44) rotate(1deg); }
+}
