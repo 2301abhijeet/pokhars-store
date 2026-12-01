@@ -586,7 +586,6 @@ export default function HomePage() {
         <div className="brand-graphic-copy">
           <p className="brand-graphic-kicker"><span>✳</span> ROOTED IN BIHAR · MADE FOR EVERY MOOD</p>
           <h2 id="brand-graphic-title">A little <em>desi.</em><br />A lot of <em>delight.</em></h2>
-          <p>From the ponds of Bihar to your everyday snack break — meet the happy little crunch with a story of its own.</p>
           <a href="#story" className="brand-graphic-link">THE STORY BEHIND THE CRUNCH <span>↗</span></a>
         </div>
         <div className="brand-graphic-art" aria-label="Original decorative makhana flower and pond illustration">
