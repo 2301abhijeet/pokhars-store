@@ -76,6 +76,7 @@ function formatPricePaise(value: number) {
 
 export default function HomePage() {
   const [filter, setFilter] = useState<Filter>("All");
+  const [featuredIndex, setFeaturedIndex] = useState(0);
   const [cart, setCart] = useState<Cart>({});
   const [cartOpen, setCartOpen] = useState(false);
   const [cartReady, setCartReady] = useState(false);
@@ -247,6 +248,19 @@ export default function HomePage() {
     : catalogueError
       ? "LIVE CATALOGUE TEMPORARILY UNAVAILABLE"
       : "OUR APPROVED FLAVOUR CATALOGUE IS BEING PREPARED";
+
+  const featuredProducts = useMemo(() => {
+    const tagged = catalogueProducts.filter((product) => Boolean(product.tag));
+    return (tagged.length ? tagged : catalogueProducts).slice(0, 5);
+  }, [catalogueProducts]);
+
+  useEffect(() => {
+    if (featuredProducts.length < 2) return;
+    const timer = window.setInterval(() => {
+      setFeaturedIndex((current) => (current + 1) % featuredProducts.length);
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [featuredProducts.length]);
 
   const visibleProducts = useMemo(
     () => filter === "All" ? catalogueProducts : catalogueProducts.filter((product) => product.category === filter),
@@ -515,6 +529,55 @@ export default function HomePage() {
           <span>YOUR BAG</span><span className="cart-count">{cartCount}</span>
         </button>
       </header>
+
+      {featuredProducts.length > 0 && (
+        <section className="featured-showcase" aria-label="Featured POKHAR'S products">
+          <div className="featured-showcase-inner">
+            <div className="featured-showcase-heading">
+              <p className="section-kicker">THE CROWD FAVOURITES</p>
+              <span>POKHAR’S PICKS</span>
+            </div>
+            {(() => {
+              const product = featuredProducts[featuredIndex % featuredProducts.length];
+              return (
+                <div className="featured-slide" key={product.id}>
+                  <div className="featured-slide-visual" style={{ "--flavour": product.accent, "--flavour-ink": product.ink } as React.CSSProperties}>
+                    {product.imageUrl ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img src={product.imageUrl} alt={product.name + " makhana pack"} />
+                    ) : (
+                      <div className="featured-pack-fallback">
+                        <span>POKHAR’S</span><b>{product.name}</b><small>ROASTED MAKHANA · {product.weight}</small><i>{product.symbol}</i>
+                      </div>
+                    )}
+                    {product.tag && <span className="featured-slide-tag">{product.tag}</span>}
+                  </div>
+                  <div className="featured-slide-copy">
+                    <p className="featured-slide-eyebrow">A LITTLE CRUNCH. A LOT OF LOVE.</p>
+                    <h2>{product.name}</h2>
+                    <p>{product.tagline || product.note}</p>
+                    <div className="featured-slide-buy">
+                      <strong>{formatPrice(product.price)}</strong>
+                      <span>{product.weight}</span>
+                      <Link href={"/products/" + encodeURIComponent(product.slug || product.id)} className="featured-view-link">DISCOVER FLAVOUR ↗</Link>
+                      <button type="button" className="featured-add-button" disabled={cartIsBusy} onClick={() => addToCart(product.id)}>ADD TO BAG +</button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
+            <div className="featured-showcase-controls">
+              <button type="button" aria-label="Previous featured product" onClick={() => setFeaturedIndex((current) => (current - 1 + featuredProducts.length) % featuredProducts.length)}>←</button>
+              <div className="featured-showcase-dots">
+                {featuredProducts.map((product, index) => (
+                  <button key={product.id} type="button" aria-label={"Show " + product.name} aria-current={index === featuredIndex ? "true" : undefined} className={index === featuredIndex ? "is-active" : ""} onClick={() => setFeaturedIndex(index)} />
+                ))}
+              </div>
+              <button type="button" aria-label="Next featured product" onClick={() => setFeaturedIndex((current) => (current + 1) % featuredProducts.length)}>→</button>
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="hero" id="top">
         <div className="hero-pink-shape" />
