@@ -597,7 +597,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="hero" id="top">
+      <section className="hero hero-temporarily-hidden" id="top">
         <div className="hero-pink-shape" />
         <div className="hero-copy">
           <p className="hero-kicker"><span>✳</span> THE FLAVOUR PARTY STARTS HERE <span>✳</span></p>
@@ -628,7 +628,7 @@ export default function HomePage() {
       </section>
 
 
-      <div className="ticker" aria-label="Brand message">
+      <div className="ticker ticker-temporarily-hidden" aria-label="Brand message">
         <div className="ticker-track">
           {Array.from({ length: 2 }).map((_, index) => (
             <span className="ticker-set" key={index}>
