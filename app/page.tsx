@@ -579,6 +579,65 @@ export default function HomePage() {
         </section>
       )}
 
+      <section className="brand-graphic-interlude" aria-labelledby="brand-graphic-title">
+        <div className="brand-graphic-copy">
+          <p className="brand-graphic-kicker"><span>✳</span> ROOTED IN BIHAR · MADE FOR EVERY MOOD</p>
+          <h2 id="brand-graphic-title">A little <em>desi.</em><br />A lot of <em>delight.</em></h2>
+          <p>From the ponds of Bihar to your everyday snack break — meet the happy little crunch with a story of its own.</p>
+          <a href="#story" className="brand-graphic-link">THE STORY BEHIND THE CRUNCH <span>↗</span></a>
+        </div>
+        <div className="brand-graphic-art" aria-label="Original decorative makhana flower and pond illustration">
+          <span className="brand-graphic-orbit orbit-a" />
+          <span className="brand-graphic-orbit orbit-b" />
+          <svg className="makhana-art-svg" viewBox="0 0 560 430" role="img" aria-labelledby="makhana-art-title">
+            <title id="makhana-art-title">A stylised makhana flower floating above a Bihar pond</title>
+            <defs>
+              <linearGradient id="petalFill" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#fff0c9" />
+                <stop offset="1" stopColor="#e8a94b" />
+              </linearGradient>
+              <linearGradient id="leafFill" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#557a43" />
+                <stop offset="1" stopColor="#174b39" />
+              </linearGradient>
+            </defs>
+            <circle cx="290" cy="184" r="145" fill="#f5c45d" opacity=".16" />
+            <circle cx="290" cy="184" r="116" fill="none" stroke="#f7e4bd" strokeWidth="2" strokeDasharray="3 10" />
+            <g transform="translate(286 178)" stroke="#6c1a20" strokeWidth="4" strokeLinejoin="round">
+              <path d="M-8 90 C-94 102 -145 68 -170 18 C-106 8 -48 29 -8 90Z" fill="url(#leafFill)" />
+              <path d="M8 90 C94 102 145 68 170 18 C106 8 48 29 8 90Z" fill="url(#leafFill)" />
+              <path d="M-8 90 C-56 48 -65 -6 -34 -54 C4 -24 19 31 -8 90Z" fill="#6f914e" />
+              <path d="M8 90 C56 48 65 -6 34 -54 C-4 -24 -19 31 8 90Z" fill="#6f914e" />
+              <path d="M0 86 C-39 48 -39 -16 0 -79 C39 -16 39 48 0 86Z" fill="url(#petalFill)" />
+              <path d="M0 86 C-82 70 -104 17 -91 -25 C-42 -19 -9 24 0 86Z" fill="#f3cf78" />
+              <path d="M0 86 C82 70 104 17 91 -25 C42 -19 9 24 0 86Z" fill="#f3cf78" />
+              <path d="M0 86 C-66 18 -47 -42 0 -91 C47 -42 66 18 0 86Z" fill="#f8e5b8" />
+              <circle cx="0" cy="18" r="34" fill="#a52a2d" />
+              <circle cx="0" cy="18" r="20" fill="#f5c45d" />
+              <g fill="#6c1a20" stroke="none">
+                <circle cx="-8" cy="12" r="3"/><circle cx="7" cy="8" r="3"/><circle cx="11" cy="22" r="3"/>
+                <circle cx="-5" cy="28" r="3"/><circle cx="-17" cy="19" r="3"/>
+              </g>
+            </g>
+            <g fill="none" stroke="#fff0c9" strokeWidth="3" strokeLinecap="round" opacity=".8">
+              <path d="M70 323 C160 286 224 286 280 318 C340 352 410 348 492 310" />
+              <path d="M95 356 C175 328 226 329 280 350 C345 375 411 373 475 347" opacity=".6" />
+            </g>
+            <g fill="#f5c45d">
+              <path d="M84 90 l7 17 17 7 -17 7 -7 17 -7 -17 -17 -7 17 -7Z"/>
+              <path d="M465 114 l5 12 12 5 -12 5 -5 12 -5 -12 -12 -5 12 -5Z"/>
+              <circle cx="438" cy="262" r="5"/><circle cx="128" cy="247" r="4"/>
+            </g>
+            <g fill="none" stroke="#f7e4bd" strokeWidth="2" opacity=".7">
+              <path d="M30 178 q20 -18 40 0 q-20 18 -40 0Z"/>
+              <path d="M475 205 q20 -18 40 0 q-20 18 -40 0Z"/>
+            </g>
+          </svg>
+          <span className="brand-graphic-stamp"><b>100%</b><small>BIHAR<br/>HEART</small></span>
+          <span className="brand-graphic-note">THE MAKHANA<br/>MOOD CLUB</span>
+        </div>
+      </section>
+
       <section className="hero" id="top">
         <div className="hero-pink-shape" />
         <div className="hero-copy">
