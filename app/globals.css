@@ -1523,3 +1523,10 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
     transform: translateY(-18px) !important;
   }
 }
+
+
+/* Temporary: keep the homepage hero and its ticker hidden until requested. */
+.hero-temporarily-hidden,
+.ticker-temporarily-hidden {
+  display: none !important;
+}
