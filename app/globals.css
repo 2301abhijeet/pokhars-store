@@ -1351,7 +1351,7 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   border-radius: 46% 54% 48% 52% / 52% 42% 58% 48%;
   background: radial-gradient(circle at 50% 45%, rgba(255,240,213,.12), rgba(255,240,213,.025) 62%, transparent 63%);
 }
-.makhana-art-svg { position: relative; z-index: 1; display: block; width: min(100%, 590px); height: auto; overflow: visible; }
+.makhana-art-svg { position: relative; z-index: 1; display: block; width: min(112%, 660px); height: auto; overflow: visible; }
 .brand-graphic-orbit { position: absolute; display: block; border: 1px solid rgba(255,240,213,.23); border-radius: 50%; pointer-events: none; }
 .orbit-a { inset: 8% 7%; transform: rotate(-13deg); }
 .orbit-b { inset: 16% 1%; transform: rotate(21deg); border-style: dashed; opacity: .55; }
@@ -1503,6 +1503,10 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
     min-height: 0 !important;
     aspect-ratio: 1.15 !important;
     margin-top: 10px !important;
+    overflow: visible !important;
+  }
+  .brand-graphic-interlude .makhana-art-svg {
+    width: min(100%, 660px) !important;
   }
   .brand-graphic-interlude > .brand-graphic-wave {
     height: 34% !important;
