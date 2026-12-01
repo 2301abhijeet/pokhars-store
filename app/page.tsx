@@ -781,6 +781,10 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section className="brand-campaign-art-section" aria-label="POKHAR’S brand illustration">
+        <div className="brand-campaign-art-slot" aria-label="Reserved space for the POKHAR’S campaign SVG artwork" />
+      </section>
+
       <div className="mithila-border-divider" aria-hidden="true" />
 
       <section className="story-section" id="story">
