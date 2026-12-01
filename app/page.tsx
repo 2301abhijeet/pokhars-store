@@ -580,6 +580,9 @@ export default function HomePage() {
       )}
 
       <section className="brand-graphic-interlude" aria-labelledby="brand-graphic-title">
+        <svg className="brand-graphic-wave" viewBox="0 0 1440 190" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 56 C115 18 170 104 292 82 C415 60 442 24 562 52 C682 80 718 112 842 77 C962 42 1001 18 1118 52 C1230 84 1305 105 1440 48 L1440 190 L0 190 Z" fill="#86191f" />
+        </svg>
         <div className="brand-graphic-copy">
           <p className="brand-graphic-kicker"><span>✳</span> ROOTED IN BIHAR · MADE FOR EVERY MOOD</p>
           <h2 id="brand-graphic-title">A little <em>desi.</em><br />A lot of <em>delight.</em></h2>
