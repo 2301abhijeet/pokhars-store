@@ -1512,3 +1512,14 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
     height: 34% !important;
   }
 }
+
+
+/* Lift the graphic-section copy slightly, restoring the earlier spacing above the wave. */
+.brand-graphic-interlude > .brand-graphic-copy {
+  transform: translateY(-32px) !important;
+}
+@media (max-width: 760px) {
+  .brand-graphic-interlude > .brand-graphic-copy {
+    transform: translateY(-18px) !important;
+  }
+}
