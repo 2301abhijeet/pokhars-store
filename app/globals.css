@@ -1267,3 +1267,141 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   .featured-add-button { min-height: 39px; }
   .featured-slide-tag { top: 13px; left: 13px; }
 }
+
+
+/* Original POKHAR'S graphic interlude — temporary artwork slot for the brand SVG. */
+.brand-graphic-interlude {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 76px);
+  min-height: clamp(390px, 43vw, 590px);
+  padding: clamp(48px, 7vw, 94px) clamp(22px, 8vw, 120px);
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff0d5;
+  background: #86191f;
+}
+.brand-graphic-interlude::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: min(62vw, 820px);
+  aspect-ratio: 1;
+  top: -58%;
+  right: -13%;
+  border-radius: 50%;
+  background: #f5c45d;
+  opacity: .12;
+}
+.brand-graphic-interlude::after {
+  content: "✳  ✿  ✳  ✿  ✳";
+  position: absolute;
+  right: 4%;
+  bottom: 20px;
+  color: rgba(255,240,213,.16);
+  font: 900 13px var(--font-body);
+  letter-spacing: .7em;
+}
+.brand-graphic-copy { position: relative; z-index: 2; max-width: 580px; }
+.brand-graphic-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 24px;
+  color: #f5c45d;
+  font: 900 9px var(--font-body);
+  letter-spacing: .16em;
+}
+.brand-graphic-kicker span { font-size: 17px; }
+.brand-graphic-copy h2 {
+  margin: 0;
+  color: #fff0d5;
+  font: 500 clamp(42px, 6.4vw, 88px)/.98 var(--font-display);
+  letter-spacing: -.035em;
+}
+.brand-graphic-copy h2 em { color: #f5c45d; font-style: normal; }
+.brand-graphic-copy > p:not(.brand-graphic-kicker) {
+  max-width: 420px;
+  margin: 22px 0 30px;
+  color: rgba(255,240,213,.78);
+  font-size: clamp(14px, 1.2vw, 17px);
+  line-height: 1.75;
+}
+.brand-graphic-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid rgba(245,196,93,.7);
+  color: #f5c45d;
+  font: 900 9px var(--font-body);
+  letter-spacing: .13em;
+  text-decoration: none;
+}
+.brand-graphic-link span { font-size: 16px; }
+.brand-graphic-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 360px;
+  aspect-ratio: 1.22;
+  border-radius: 46% 54% 48% 52% / 52% 42% 58% 48%;
+  background: radial-gradient(circle at 50% 45%, rgba(255,240,213,.12), rgba(255,240,213,.025) 62%, transparent 63%);
+}
+.makhana-art-svg { position: relative; z-index: 1; display: block; width: min(100%, 590px); height: auto; overflow: visible; }
+.brand-graphic-orbit { position: absolute; display: block; border: 1px solid rgba(255,240,213,.23); border-radius: 50%; pointer-events: none; }
+.orbit-a { inset: 8% 7%; transform: rotate(-13deg); }
+.orbit-b { inset: 16% 1%; transform: rotate(21deg); border-style: dashed; opacity: .55; }
+.brand-graphic-stamp {
+  position: absolute;
+  z-index: 2;
+  right: 3%;
+  bottom: 9%;
+  display: flex;
+  width: 92px;
+  height: 92px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed #86191f;
+  border-radius: 50%;
+  outline: 5px solid #f5c45d;
+  background: #f5c45d;
+  color: #681217;
+  text-align: center;
+  transform: rotate(10deg);
+}
+.brand-graphic-stamp b { font: 900 18px var(--font-display); }
+.brand-graphic-stamp small { margin-top: 2px; font: 900 7px/1.25 var(--font-body); letter-spacing: .1em; }
+.brand-graphic-note {
+  position: absolute;
+  z-index: 2;
+  left: 2%;
+  bottom: 12%;
+  color: #f5c45d;
+  font: 900 9px/1.4 var(--font-body);
+  letter-spacing: .14em;
+  transform: rotate(-8deg);
+}
+@media (max-width: 760px) {
+  .brand-graphic-interlude {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    min-height: 0;
+    padding: 54px 22px 42px;
+  }
+  .brand-graphic-copy { max-width: 560px; }
+  .brand-graphic-kicker { margin-bottom: 17px; font-size: 8px; }
+  .brand-graphic-copy h2 { font-size: clamp(43px, 12vw, 66px); }
+  .brand-graphic-copy > p:not(.brand-graphic-kicker) { margin: 16px 0 22px; font-size: 14px; }
+  .brand-graphic-art { width: 100%; min-height: 0; aspect-ratio: 1.15; margin-top: 8px; }
+  .brand-graphic-stamp { width: 72px; height: 72px; right: 2%; bottom: 7%; }
+  .brand-graphic-stamp b { font-size: 15px; }
+  .brand-graphic-note { left: 1%; bottom: 9%; font-size: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-graphic-interlude *, .brand-graphic-interlude *::before, .brand-graphic-interlude *::after { animation: none !important; transition: none !important; }
+}
