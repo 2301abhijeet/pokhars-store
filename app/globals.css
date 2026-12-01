@@ -1437,3 +1437,74 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   .brand-graphic-interlude { padding-bottom: 78px; }
   .brand-graphic-art { margin-top: 14px; }
 }
+
+
+/* Corrected graphic showcase composition: cream upper field, maroon wave below. */
+.brand-graphic-interlude {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  align-items: center !important;
+  min-height: 620px !important;
+  background: #fff0d8 !important;
+  color: #4a211d !important;
+  padding: 78px clamp(24px, 8vw, 120px) 100px !important;
+}
+.brand-graphic-interlude > .brand-graphic-copy {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  align-self: center !important;
+  max-width: 590px !important;
+}
+.brand-graphic-interlude > .brand-graphic-art {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  align-self: center !important;
+  width: 100% !important;
+  max-width: 620px !important;
+  min-height: 390px !important;
+  margin: 0 auto !important;
+}
+.brand-graphic-interlude > .brand-graphic-wave {
+  position: absolute !important;
+  z-index: 0 !important;
+  top: auto !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 43% !important;
+  display: block !important;
+  pointer-events: none !important;
+}
+.brand-graphic-interlude > .brand-graphic-copy,
+.brand-graphic-interlude > .brand-graphic-art { position: relative; z-index: 2 !important; }
+.brand-graphic-interlude .brand-graphic-kicker { color: #86191f !important; }
+.brand-graphic-interlude .brand-graphic-copy h2 { color: #86191f !important; }
+.brand-graphic-interlude .brand-graphic-copy h2 em { color: #b7352d !important; }
+.brand-graphic-interlude .brand-graphic-copy > p:not(.brand-graphic-kicker) { color: rgba(74,33,29,.82) !important; }
+.brand-graphic-interlude .brand-graphic-link { color: #86191f !important; border-bottom-color: rgba(134,25,31,.55) !important; }
+.brand-graphic-interlude .brand-graphic-note { color: #fff0d8 !important; }
+.brand-graphic-interlude::before { z-index: 0 !important; }
+.brand-graphic-interlude::after { z-index: 1 !important; color: rgba(255,240,213,.18) !important; }
+@media (max-width: 760px) {
+  .brand-graphic-interlude {
+    grid-template-columns: 1fr !important;
+    min-height: 0 !important;
+    padding: 52px 22px 86px !important;
+    gap: 8px !important;
+  }
+  .brand-graphic-interlude > .brand-graphic-copy {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+  }
+  .brand-graphic-interlude > .brand-graphic-art {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    aspect-ratio: 1.15 !important;
+    margin-top: 10px !important;
+  }
+  .brand-graphic-interlude > .brand-graphic-wave {
+    height: 34% !important;
+  }
+}
