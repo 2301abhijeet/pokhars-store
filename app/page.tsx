@@ -795,17 +795,16 @@ export default function HomePage() {
       <div className="mithila-border-divider" aria-hidden="true" />
 
       <section className="story-section" id="story">
-        <div className="story-art" aria-hidden="true">
-          <div className="story-pink-disc" />
-          <div className="story-cream-disc">
-            <span className="story-sun">✺</span>
-            <span className="story-fish fish-left">◉</span>
-            <span className="story-lotus">✿</span>
-            <span className="story-fish fish-right">◉</span>
-            <span className="story-leaves">❧ ❧</span>
-            <small>MITHILA · BIHAR · INDIA</small>
-          </div>
-          <span className="story-side-note">A LITTLE ROOTS. A LOT OF HEART.</span>
+        <div className="story-art">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            className="story-emblem-image"
+            src="/images/pokhars-story-emblem.svg"
+            alt="POKHAR’S Mithila-inspired emblem with traditional folk motifs"
+            loading="lazy"
+            decoding="async"
+          />
+          <span className="story-side-note" aria-hidden="true">A LITTLE ROOTS. A LOT OF HEART.</span>
         </div>
         <div className="story-copy">
           <p className="section-kicker">OUR KIND OF CRUNCH</p>
