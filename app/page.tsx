@@ -827,12 +827,15 @@ export default function HomePage() {
           Inspired by Mithila’s lively folk-art language — bold lines, happy motifs,
           and stories that feel right at home.
         </p>
-        <div className="motif-row">
-          <div><span>✿</span><small>LOTUS</small></div>
-          <div><span>❧</span><small>VINES</small></div>
-          <div><span>≋</span><small>RIVER</small></div>
-          <div><span>✳</span><small>FOLK ART</small></div>
-          <div><span>◉</span><small>BIHAR</small></div>
+        <div className="heritage-emblem-wrap">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            className="heritage-emblem-image"
+            src="/images/pokhars-story-emblem.svg"
+            alt="POKHAR’S Mithila folk-art emblem"
+            loading="lazy"
+            decoding="async"
+          />
         </div>
       </section>
 
