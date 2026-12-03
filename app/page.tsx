@@ -781,8 +781,15 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="brand-campaign-art-section" aria-label="POKHAR’S brand illustration">
-        <div className="brand-campaign-art-slot" aria-label="Reserved space for the POKHAR’S campaign SVG artwork" />
+      <section className="brand-campaign-art-section" aria-label="POKHAR’S brand campaign artwork">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          className="brand-campaign-art-image"
+          src="/images/pokhars-campaign-art%20%5BRecovered%5D.webp"
+          alt="POKHAR’S Mithila-inspired campaign artwork"
+          loading="lazy"
+          decoding="async"
+        />
       </section>
 
       <div className="mithila-border-divider" aria-hidden="true" />
