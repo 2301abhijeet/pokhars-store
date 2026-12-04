@@ -167,7 +167,7 @@ a { color: inherit; text-decoration: none; }
   left: 0;
   right: 0;
   bottom: -1px;
-  height: clamp(12px, 1.5vw, 22px);
+  height: 50px;
   background: var(--cream);
   pointer-events: none;
   clip-path: polygon(
