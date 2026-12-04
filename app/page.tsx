@@ -742,7 +742,7 @@ export default function HomePage() {
                       aria-label={"Add " + product.name + " to bag"}
                       onClick={() => addToCart(product.id)}
                     >
-                      ADD <b>+</b>
+                      Add to cart <b>+</b>
                     </button>
                   </div>
                 </div>
