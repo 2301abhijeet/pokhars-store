@@ -1568,5 +1568,9 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   display: block;
   width: 100%;
   height: auto;
+  margin-top: 100px;
   object-fit: contain;
+}
+@media (max-width: 700px) {
+  .brand-campaign-art-image { margin-top: 76px; }
 }
