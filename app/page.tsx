@@ -651,15 +651,6 @@ export default function HomePage() {
           </p>
         </div>
 
-        <div className={hasLiveCatalogue ? "catalogue-note is-live" : "catalogue-note"}>
-          <span>✳</span> {catalogueMessage}
-        </div>
-        {isDemoCatalogueMode && (
-          <div className="demo-store-banner" role="note">
-            <strong>DEVELOPMENT STORE · NOT FOR SALE</strong>
-            <span>These two product listings use sample images, prices and label details while we build the website. No customer orders or payments can be placed.</span>
-          </div>
-        )}
         {catalogueError && (
           <p className="catalogue-disclaimer" role="status">
             Firestore catalogue is temporarily unavailable. Showing preview products instead.
