@@ -160,23 +160,7 @@ a { color: inherit; text-decoration: none; }
   position: relative;
   z-index: 1;
 }
-.flavours-section::after {
-  content: "";
-  position: absolute;
-  z-index: 5;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 300px;
-  background: var(--cream);
-  pointer-events: none;
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'%3E%3Cpath d='M0 0H1200V145 C1100 170 1050 115 950 135 C850 155 820 180 720 150 C620 120 580 110 480 145 C380 180 340 160 240 135 C140 110 100 165 0 145Z' fill='black'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'%3E%3Cpath d='M0 0H1200V145 C1100 170 1050 115 950 135 C850 155 820 180 720 150 C620 120 580 110 480 145 C380 180 340 160 240 135 C140 110 100 165 0 145Z' fill='black'/%3E%3C/svg%3E");
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-}
+
 .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 35px; margin-bottom: 25px; }
 .section-kicker { margin: 0 0 13px; color: var(--yellow); font: 900 10px var(--font-body); letter-spacing: .19em; }
 .section-heading h2, .heritage-section h2 {
@@ -1562,6 +1546,23 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   width: 100%;
   overflow: hidden;
   background: #fff0d8;
+}
+.brand-campaign-art-section::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 82px;
+  pointer-events: none;
+  background: var(--red);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 82' preserveAspectRatio='none'%3E%3Cpath d='M0 28 C90 2 170 2 260 28 S430 54 520 28 S690 2 780 28 S950 54 1040 28 S1130 2 1200 28 L1200 82 L0 82 Z' fill='black'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 82' preserveAspectRatio='none'%3E%3Cpath d='M0 28 C90 2 170 2 260 28 S430 54 520 28 S690 2 780 28 S950 54 1040 28 S1130 2 1200 28 L1200 82 L0 82 Z' fill='black'/%3E%3C/svg%3E");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
 }
 .brand-campaign-art-image {
   display: block;
