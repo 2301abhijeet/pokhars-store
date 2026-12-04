@@ -1547,23 +1547,7 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   overflow: hidden;
   background: #fff0d8;
 }
-.brand-campaign-art-section::before {
-  content: "";
-  position: absolute;
-  z-index: 2;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 78px;
-  pointer-events: none;
-  background: var(--red);
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 78' preserveAspectRatio='none'%3E%3Cpath d='M0 0H1200V38 C1100 64 1050 64 950 38 S800 12 700 38 S550 64 450 38 S300 12 200 38 S80 64 0 38Z' fill='black'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 78' preserveAspectRatio='none'%3E%3Cpath d='M0 0H1200V38 C1100 64 1050 64 950 38 S800 12 700 38 S550 64 450 38 S300 12 200 38 S80 64 0 38Z' fill='black'/%3E%3C/svg%3E");
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-}
+
 .brand-campaign-art-image {
   display: block;
   width: 100%;
