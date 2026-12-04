@@ -1542,6 +1542,23 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   overflow: hidden;
   background: #fff0d8;
 }
+.brand-campaign-art-section::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: clamp(10px, 1.2vw, 18px);
+  pointer-events: none;
+  background: #fff0d8;
+  clip-path: polygon(
+    0 0, 100% 0, 100% 52%,
+    90% 70%, 80% 42%, 70% 68%, 60% 42%,
+    50% 68%, 40% 42%, 30% 68%, 20% 42%,
+    10% 68%, 0 48%
+  );
+}
 .brand-campaign-art-image {
   display: block;
   width: 100%;
