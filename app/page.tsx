@@ -77,6 +77,8 @@ function formatPricePaise(value: number) {
 export default function HomePage() {
   const [filter, setFilter] = useState<Filter>("All");
   const [featuredIndex, setFeaturedIndex] = useState(0);
+  const [comboSize, setComboSize] = useState(2);
+  const [comboSelection, setComboSelection] = useState<Record<string, number>>({});
   const [cart, setCart] = useState<Cart>({});
   const [cartOpen, setCartOpen] = useState(false);
   const [cartReady, setCartReady] = useState(false);
@@ -755,20 +757,89 @@ export default function HomePage() {
           Tap any flavour to explore its full details, ingredients, nutrition and other POKHAR’S picks.
         </p>
 
-        <div className="all-flavours-card">
-          <div className="all-flavours-copy">
-            <p className="section-kicker">CAN’T PICK JUST ONE?</p>
-            <h3>POKHAR’S<br /><span>SUNDAY CLUB</span></h3>
-            <p>Commitment issues? Take the whole flavour gang home.</p>
+        <div className="all-flavours-card combo-builder" id="sunday-club">
+          <div className="combo-heading">
+            <p className="section-kicker">POKHAR’S SUNDAY CLUB</p>
+            <h3>BUILD YOUR <span>COMBO</span></h3>
+            <p>Pick your pack size and mix your favourite roasted makhana flavours.</p>
+            <div className="combo-heading-flourish" aria-hidden="true">✳</div>
           </div>
-          <div className="mini-pack-row" aria-label="Featured flavour packs">
-            {catalogueProducts.map((product) => (
-              <div className="mini-pack" key={product.id} style={{ "--flavour": product.accent, "--flavour-ink": product.ink } as React.CSSProperties}>
-                <span>POKHAR’S</span><b>{product.symbol}</b><small>{product.name}</small>
+          {catalogueProducts.length === 0 ? (
+            <p className="combo-empty">Our flavour collection is being prepared. Check back soon.</p>
+          ) : (
+            <div className="combo-layout">
+              <div className="combo-picker">
+                <div className="combo-size-tabs" role="group" aria-label="Choose combo size">
+                  {[2, 3, 5].map((size) => (
+                    <button key={size} type="button" className={comboSize === size ? "active" : ""} aria-pressed={comboSize === size} onClick={() => { setComboSize(size); setComboSelection({}); }}>
+                      {size} packs
+                    </button>
+                  ))}
+                </div>
+                <p className="combo-count">{Object.values(comboSelection).reduce((sum, count) => sum + count, 0)} of {comboSize} packs selected</p>
+                <div className="combo-product-list">
+                  {catalogueProducts.map((product) => {
+                    const quantity = comboSelection[product.id] ?? 0;
+                    const selectedCount = Object.values(comboSelection).reduce((sum, count) => sum + count, 0);
+                    return (
+                      <div className={"combo-product-row" + (quantity ? " is-selected" : "")} key={product.id}>
+                        <div className="combo-product-thumb" style={{ "--flavour": product.accent } as React.CSSProperties}>
+                          {product.imageUrl ? <img src={product.imageUrl} alt="" loading="lazy" /> : <span>{product.symbol}</span>}
+                        </div>
+                        <div className="combo-product-name">
+                          <strong>{product.name}</strong>
+                          <small>{product.weight} · {formatPrice(product.price)}</small>
+                        </div>
+                        <div className="combo-quantity">
+                          <button type="button" aria-label={"Remove one " + product.name} disabled={quantity === 0} onClick={() => setComboSelection((current) => ({ ...current, [product.id]: Math.max(0, (current[product.id] ?? 0) - 1) }))}>−</button>
+                          <span>{quantity}</span>
+                          <button type="button" aria-label={"Add one " + product.name} disabled={selectedCount >= comboSize || quantity >= 20} onClick={() => setComboSelection((current) => ({ ...current, [product.id]: (current[product.id] ?? 0) + 1 }))}>+</button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
-            ))}
-          </div>
-          <a href="#flavours" className="all-flavours-link">MEET THE WHOLE GANG ↗</a>
+              <aside className="combo-summary">
+                <div className="combo-summary-packs">
+                  {catalogueProducts.filter((product) => (comboSelection[product.id] ?? 0) > 0).slice(0, 3).map((product) => (
+                    <div className="combo-summary-pack" key={product.id} style={{ "--flavour": product.accent, "--flavour-ink": product.ink } as React.CSSProperties}>
+                      {product.imageUrl ? <img src={product.imageUrl} alt={product.name} loading="lazy" /> : <span>{product.symbol}</span>}
+                      <small>× {comboSelection[product.id]}</small>
+                    </div>
+                  ))}
+                  {Object.values(comboSelection).reduce((sum, count) => sum + count, 0) === 0 && <span className="combo-summary-placeholder">Your flavour mix appears here</span>}
+                </div>
+                <h4>Your Combo ({Object.values(comboSelection).reduce((sum, count) => sum + count, 0)} Packs)</h4>
+                <div className="combo-summary-lines">
+                  {catalogueProducts.filter((product) => (comboSelection[product.id] ?? 0) > 0).map((product) => (
+                    <div key={product.id}><span>{product.name} × {comboSelection[product.id]}</span><strong>{formatPrice(product.price * comboSelection[product.id])}</strong></div>
+                  ))}
+                </div>
+                <div className="combo-total"><span>Combo total</span><strong>{formatPrice(catalogueProducts.reduce((sum, product) => sum + product.price * (comboSelection[product.id] ?? 0), 0))}</strong></div>
+                <p className="combo-summary-note">Choose {comboSize} packs to complete your combo. Prices are based on individual pack rates.</p>
+                <button
+                  className="combo-add-button"
+                  type="button"
+                  disabled={cartIsBusy || Object.values(comboSelection).reduce((sum, count) => sum + count, 0) !== comboSize}
+                  onClick={() => {
+                    const next = { ...cartRef.current };
+                    for (const [id, quantity] of Object.entries(comboSelection)) {
+                      if (quantity > 0) next[id] = (next[id] ?? 0) + quantity;
+                    }
+                    if (Object.values(next).some((quantity) => quantity > 20)) {
+                      setCartSyncError("A maximum of 20 packs per flavour can be added to the bag.");
+                      setCartOpen(true);
+                      return;
+                    }
+                    commitCartChange(next);
+                    setCartOpen(true);
+                  }}
+                >ADD COMBO TO CART · {formatPrice(catalogueProducts.reduce((sum, product) => sum + product.price * (comboSelection[product.id] ?? 0), 0))}</button>
+                <a href="#flavours" className="combo-details-link">Explore all flavours ↗</a>
+              </aside>
+            </div>
+          )}
         </div>
       </section>
 
