@@ -170,12 +170,12 @@ a { color: inherit; text-decoration: none; }
   height: 300px;
   background: var(--cream);
   pointer-events: none;
-  clip-path: polygon(
-    0 42%, 8% 36%, 16% 55%, 24% 39%, 32% 58%,
-    40% 38%, 48% 56%, 56% 37%, 64% 58%, 72% 39%,
-    80% 56%, 88% 38%, 96% 54%, 100% 43%,
-    100% 100%, 0 100%
-  );
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'%3E%3Cpath d='M0 0H1200V145 C1100 170 1050 115 950 135 C850 155 820 180 720 150 C620 120 580 110 480 145 C380 180 340 160 240 135 C140 110 100 165 0 145Z' fill='black'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'%3E%3Cpath d='M0 0H1200V145 C1100 170 1050 115 950 135 C850 155 820 180 720 150 C620 120 580 110 480 145 C380 180 340 160 240 135 C140 110 100 165 0 145Z' fill='black'/%3E%3C/svg%3E");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
 }
 .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 35px; margin-bottom: 25px; }
 .section-kicker { margin: 0 0 13px; color: var(--yellow); font: 900 10px var(--font-body); letter-spacing: .19em; }
