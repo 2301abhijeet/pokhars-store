@@ -920,7 +920,7 @@ export default function HomePage() {
             <h2>Good things,<br /><span>straight to your inbox.</span></h2>
             <p>New flavours, fresh batches and little stories from our side of the map.</p>
           </div>
-          <form className="footer-subscribe" action="mailto:hello@pokhars.in" method="post" encType="text/plain">
+          <form className="footer-subscribe" action="mailto:officialpokhars@gmail.com" method="post" encType="text/plain">
             <label htmlFor="footer-email">YOUR EMAIL ADDRESS</label>
             <div><input id="footer-email" type="email" name="email" placeholder="you@example.com" required /><button type="submit">SAY HELLO ↗</button></div>
             <small>We’ll only use your email to reply to your note.</small>
@@ -937,8 +937,8 @@ export default function HomePage() {
           </div>
           <div className="footer-links">
             <div><strong>THE GOOD STUFF</strong><a href="#flavours">Shop all flavours</a><a href="#story">Our story</a><a href="#heritage">Mithila roots</a><a href="#combo-builder">Build a combo</a></div>
-            <div><strong>NEED A HAND?</strong><a href="/shipping-policy">Shipping & delivery</a><a href="mailto:hello@pokhars.in">Contact us</a><a href="#top">Back to top ↑</a></div>
-            <div><strong>COME SAY HELLO</strong><a href="mailto:hello@pokhars.in">hello@pokhars.in</a><span>Made with roots & heart<br />in Bihar, India</span></div>
+            <div><strong>NEED A HAND?</strong><a href="/shipping-policy">Shipping & delivery</a><a href="mailto:officialpokhars@gmail.com">Contact us</a><a href="#top">Back to top ↑</a></div>
+            <div><strong>COME SAY HELLO</strong><a href="mailto:officialpokhars@gmail.com">officialpokhars@gmail.com</a><span>Made with roots & heart<br />in Bihar, India</span></div>
           </div>
         </div>
         <div className="footer-bottom">
