@@ -308,12 +308,11 @@ a { color: inherit; text-decoration: none; }
 .closing-banner h2 { margin: 0 0 24px; font: 400 clamp(46px,6vw,72px)/.94 var(--font-display); }
 .closing-banner h2 span { color: var(--red); }
 .closing-banner .hero-button { background: var(--green-deep); color: var(--cream); position: relative; z-index: 1; }
-.closing-socials { position: relative; z-index: 2; display: flex; justify-content: center; align-items: center; gap: 13px; margin-top: 28px; }
-.closing-social-icon { width: 43px; height: 43px; display: grid; place-items: center; border: 1.5px solid rgba(69,16,20,.42); border-radius: 50%; color: var(--green-deep); background: rgba(255,248,235,.22); transition: transform .22s ease, background .22s ease, color .22s ease, box-shadow .22s ease; }
-.closing-social-icon svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.closing-social-icon svg .social-fill { fill: currentColor; stroke: none; }
-.closing-social-icon svg .social-cut { fill: var(--yellow); stroke: none; }
-.closing-social-icon:hover { transform: translateY(-4px); color: var(--cream); background: var(--green-deep); box-shadow: 0 7px 16px rgba(69,16,20,.16); }
+.closing-socials { position: relative; z-index: 2; display: flex; justify-content: center; align-items: center; gap: clamp(16px, 2.2vw, 34px); margin-top: 34px; flex-wrap: wrap; }
+.closing-social-icon { width: clamp(104px, 10vw, 150px); height: clamp(104px, 10vw, 150px); display: grid; place-items: center; border: 0; border-radius: 50%; overflow: hidden; background: transparent; transition: transform .28s cubic-bezier(.2,.8,.2,1), filter .28s ease; }
+.closing-social-icon img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.closing-social-icon:hover { transform: translateY(-8px) scale(1.045); filter: drop-shadow(0 12px 14px rgba(69,16,20,.18)); }
+@media (max-width: 640px) { .closing-socials { gap: 12px; margin-top: 24px; } .closing-social-icon { width: 68px; height: 68px; } }
 .closing-spark { position: absolute; color: rgba(5,75,54,.25); font-size: 75px; }
 .spark-left { top: 23px; left: 9%; }.spark-right { right: 9%; bottom: 10px; }
 
