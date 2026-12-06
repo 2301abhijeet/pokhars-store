@@ -10,10 +10,9 @@ import {
   type ReactNode,
 } from "react";
 import {
-  getRedirectResult,
   GoogleAuthProvider,
   onAuthStateChanged,
-  signInWithRedirect,
+  signInWithPopup,
   signOut as firebaseSignOut,
   type User,
 } from "firebase/auth";
@@ -40,6 +39,12 @@ function readableAuthError(cause: unknown): string {
       return "Google sign-in is disabled. Enable Google under Authentication → Sign-in method.";
     case "auth/invalid-api-key":
       return "Firebase rejected the Web App API key. Check the Firebase settings in Vercel environment variables.";
+    case "auth/popup-blocked":
+      return "Your browser blocked the Google sign-in window. Allow pop-ups for pokhars-store.vercel.app and try again.";
+    case "auth/popup-closed-by-user":
+      return "The Google sign-in window was closed before sign-in finished.";
+    case "auth/cancelled-popup-request":
+      return "A Google sign-in window is already open. Finish that window first.";
     case "permission-denied":
     case "firestore/permission-denied":
       return "Google sign-in worked, but Firestore blocked profile access. Please check the published Firestore rules.";
@@ -68,12 +73,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     let active = true;
-
-    // Read the result of a Google redirect after the browser returns to the store.
-    void getRedirectResult(auth).catch((cause: unknown) => {
-      if (active) setError(readableAuthError(cause));
-    });
-
     const unsubscribe = onAuthStateChanged(
       auth,
       async (nextUser) => {
@@ -84,6 +83,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (nextUser) {
           try {
             await ensureCustomerProfile(nextUser);
+            if (active) setError(null);
           } catch (cause) {
             if (active) {
               setError(
@@ -119,13 +119,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const provider = new GoogleAuthProvider();
       provider.setCustomParameters({ prompt: "select_account" });
-      // Redirect avoids browser popup blockers and works more consistently
-      // across desktop and mobile browsers.
-      await signInWithRedirect(auth, provider);
+      // Use a popup instead of redirect: this avoids the /__/auth/handler
+      // callback route on Vercel, which previously caused a 508 routing loop.
+      const credential = await signInWithPopup(auth, provider);
+      await ensureCustomerProfile(credential.user);
+      setUser(credential.user);
+      setError(null);
     } catch (cause) {
       const message = readableAuthError(cause);
       setError(message);
-      throw cause;
+      throw new Error(message);
     }
   }, []);
 
