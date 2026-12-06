@@ -1964,3 +1964,54 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   .heroes-slide-dot.active { width: 21px; }
 }
 
+/* Refined motion for the POKHAR'S people carousel */
+.heroes-slider .heroes-intro-card {
+  animation: heroes-card-arrive .72s cubic-bezier(.2,.75,.25,1) both;
+  transform-origin: 50% 55%;
+  will-change: transform, opacity;
+}
+.heroes-slider .heroes-card-art {
+  animation: heroes-art-settle .9s cubic-bezier(.2,.75,.25,1) both;
+}
+.heroes-slider .heritage-emblem-image {
+  animation: heroes-portrait-float 5s ease-in-out .75s infinite;
+  filter: drop-shadow(0 16px 18px rgba(69,16,20,.12));
+}
+.heroes-slider .heroes-card-copy > * {
+  animation: heroes-copy-reveal .58s cubic-bezier(.2,.75,.25,1) both;
+}
+.heroes-slider .heroes-card-copy > *:nth-child(1) { animation-delay: .08s; }
+.heroes-slider .heroes-card-copy > *:nth-child(2) { animation-delay: .16s; }
+.heroes-slider .heroes-card-copy > *:nth-child(3) { animation-delay: .24s; }
+.heroes-slider .heroes-card-copy > *:nth-child(4) { animation-delay: .32s; }
+@keyframes heroes-card-arrive {
+  from { opacity: 0; transform: translateY(18px) scale(.985); filter: blur(3px); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+@keyframes heroes-art-settle {
+  from { opacity: 0; transform: translateX(-18px) scale(.97); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes heroes-copy-reveal {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes heroes-portrait-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+.heroes-slide-arrow:focus-visible,
+.heroes-slide-dot:focus-visible {
+  outline: 3px solid #e0a52e;
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .heroes-slider .heroes-intro-card,
+  .heroes-slider .heroes-card-art,
+  .heroes-slider .heritage-emblem-image,
+  .heroes-slider .heroes-card-copy > * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
