@@ -86,7 +86,6 @@ function formatPricePaise(value: number) {
 export default function HomePage() {
   const [filter, setFilter] = useState<Filter>("All");
   const [featuredIndex, setFeaturedIndex] = useState(0);
-  const featuredSectionRef = useRef<HTMLElement | null>(null);
   const [heroIndex, setHeroIndex] = useState(0);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -272,32 +271,15 @@ export default function HomePage() {
 
   const featuredProducts = useMemo(() => {
     const tagged = catalogueProducts.filter((product) => Boolean(product.tag));
-    return (tagged.length ? tagged : catalogueProducts).slice(0, 3);
+    return (tagged.length ? tagged : catalogueProducts).slice(0, 5);
   }, [catalogueProducts]);
 
-  // Scroll-driven product story, similar to a pinned GSAP ScrollTrigger section.
   useEffect(() => {
-    const section = featuredSectionRef.current;
-    if (!section || featuredProducts.length < 2) return;
-    let frame = 0;
-    const updateFromScroll = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const rect = section.getBoundingClientRect();
-        const distance = Math.max(1, section.offsetHeight - window.innerHeight);
-        const progress = Math.min(1, Math.max(0, -rect.top / distance));
-        const nextIndex = Math.min(featuredProducts.length - 1, Math.floor(progress * featuredProducts.length));
-        setFeaturedIndex((current) => current === nextIndex ? current : nextIndex);
-      });
-    };
-    updateFromScroll();
-    window.addEventListener("scroll", updateFromScroll, { passive: true });
-    window.addEventListener("resize", updateFromScroll);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", updateFromScroll);
-      window.removeEventListener("resize", updateFromScroll);
-    };
+    if (featuredProducts.length < 2) return;
+    const timer = window.setInterval(() => {
+      setFeaturedIndex((current) => (current + 1) % featuredProducts.length);
+    }, 5000);
+    return () => window.clearInterval(timer);
   }, [featuredProducts.length]);
 
   const visibleProducts = useMemo(
@@ -569,11 +551,11 @@ export default function HomePage() {
       </header>
 
       {featuredProducts.length > 0 && (
-        <section ref={featuredSectionRef} className="featured-showcase featured-scroll-story" aria-label="Featured POKHAR'S products">
+        <section className="featured-showcase" aria-label="Featured POKHAR'S products">
           <div className="featured-showcase-inner">
             <div className="featured-showcase-heading">
               <p className="section-kicker">THE CROWD FAVOURITES</p>
-              <span>SCROLL TO DISCOVER · {featuredIndex + 1} / {featuredProducts.length}</span>
+              <span>POKHAR’S PICKS</span>
             </div>
             {(() => {
               const product = featuredProducts[featuredIndex % featuredProducts.length];
