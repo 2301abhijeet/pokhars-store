@@ -87,6 +87,14 @@ export default function HomePage() {
   const [filter, setFilter] = useState<Filter>("All");
   const [featuredIndex, setFeaturedIndex] = useState(0);
   const [heroIndex, setHeroIndex] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (document.visibilityState !== "visible") return;
+    const timer = window.setTimeout(() => {
+      setHeroIndex((current) => (current + 1) % heroes.length);
+    }, 6000);
+    return () => window.clearTimeout(timer);
+  }, [heroIndex]);
   const [comboSize, setComboSize] = useState(2);
   const [comboSelection, setComboSelection] = useState<Record<string, number>>({});
   const [cart, setCart] = useState<Cart>({});
@@ -899,7 +907,7 @@ export default function HomePage() {
           Every little crunch has a story — and it begins with the people of Bihar.
         </p>
         <div className="heroes-slider" aria-label="Meet the people behind POKHAR’S">
-          <article className="heroes-intro-card" aria-live="polite">
+          <article key={heroIndex} className="heroes-intro-card" aria-live="polite">
             <div className="heroes-card-art">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
