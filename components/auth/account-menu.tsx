@@ -15,6 +15,7 @@ export function AccountMenu() {
       await signInWithGoogle();
     } catch {
       // Auth provider displays a helpful error in this panel.
+    } finally {
       setWorking(false);
     }
   }
@@ -74,10 +75,10 @@ export function AccountMenu() {
           ) : (
             <>
               <p className="account-popover-copy">
-                Continue to Google securely. After sign-in, you will return to POKHAR&apos;S automatically.
+                Continue to Google securely. A Google sign-in window will open.
               </p>
               <button className="account-action" type="button" disabled={working} onClick={handleGoogleSignIn}>
-                {working ? "REDIRECTING TO GOOGLE…" : "CONTINUE WITH GOOGLE"}
+                {working ? "OPENING GOOGLE…" : "CONTINUE WITH GOOGLE"}
               </button>
             </>
           )}
