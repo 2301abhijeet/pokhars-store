@@ -55,6 +55,15 @@ function loadRazorpayCheckout(): Promise<boolean> {
   });
 }
 
+const heroes = [
+  { role: "THE POND KEEPERS", title: "Guardians of the Makhana Ponds", copy: "They care for the ponds through changing seasons, creating the conditions makhana needs to grow. Their patience is where every harvest begins." },
+  { role: "THE MAKHANA FARMERS", title: "Growers Rooted in Bihar", copy: "With generations of local knowledge, farmers nurture the makhana crop and protect a tradition that is deeply connected to Bihar." },
+  { role: "THE HARVESTERS", title: "The Hands Behind Every Harvest", copy: "Harvesting makhana takes skill, strength and dedication. We celebrate the people whose hard work brings this special ingredient from pond to plate." },
+  { role: "THE SEED SELECTORS", title: "Care in Every Little Detail", copy: "Careful selection and sorting help preserve the quality of each batch. Their attention makes every little fox nut count." },
+  { role: "THE LOCAL PROCESSORS", title: "Turning Harvest into Crunch", copy: "Local expertise and careful processing help transform the harvest into the makhana snack we all love." },
+  { role: "THE BIHAR COMMUNITY", title: "A Tradition Shared by Many", copy: "Behind this superfood is a wider community of growers, families and skilled hands. POKHAR’S is proud to celebrate them all." },
+];
+
 const filters: Filter[] = ["All", "Classic", "Masala", "Fresh", "Cheesy", "Premium"];
 
 function formatPrice(value: number) {
@@ -77,6 +86,7 @@ function formatPricePaise(value: number) {
 export default function HomePage() {
   const [filter, setFilter] = useState<Filter>("All");
   const [featuredIndex, setFeaturedIndex] = useState(0);
+  const [heroIndex, setHeroIndex] = useState(0);
   const [comboSize, setComboSize] = useState(2);
   const [comboSelection, setComboSelection] = useState<Record<string, number>>({});
   const [cart, setCart] = useState<Cart>({});
@@ -888,31 +898,37 @@ export default function HomePage() {
         <p className="heroes-section-intro">
           Every little crunch has a story — and it begins with the people of Bihar.
         </p>
-        <article className="heroes-intro-card">
-          <div className="heroes-card-art">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              className="heritage-emblem-image"
-              src="/images/pokhars-story-emblem.svg"
-              alt="Mithila-inspired portrait representing the makhana-growing community"
-              loading="lazy"
-              decoding="async"
-            />
-            <span className="heroes-art-caption">ROOTED IN BIHAR · GROWN WITH CARE</span>
+        <div className="heroes-slider" aria-label="Meet the people behind POKHAR’S">
+          <article className="heroes-intro-card" aria-live="polite">
+            <div className="heroes-card-art">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                className="heritage-emblem-image"
+                src="/images/pokhars-story-emblem.svg"
+                alt="Mithila-inspired portrait representing Bihar’s makhana-growing community"
+                loading="lazy"
+                decoding="async"
+              />
+              <span className="heroes-art-caption">ROOTED IN BIHAR · GROWN WITH CARE</span>
+            </div>
+            <div className="heroes-card-copy">
+              <p className="heroes-card-kicker">{heroes[heroIndex].role}</p>
+              <h3>{heroes[heroIndex].title}</h3>
+              <p>{heroes[heroIndex].copy}</p>
+              <div className="heroes-card-signoff"><span>✿</span> FROM THE HEART OF BIHAR</div>
+            </div>
+          </article>
+          <div className="heroes-slider-controls">
+            <button type="button" className="heroes-slide-arrow" aria-label="Previous hero" onClick={() => setHeroIndex((heroIndex + heroes.length - 1) % heroes.length)}>←</button>
+            <div className="heroes-slide-dots" aria-label={`Hero ${heroIndex + 1} of ${heroes.length}`}>
+              {heroes.map((hero, index) => (
+                <button key={hero.role} type="button" className={index === heroIndex ? "heroes-slide-dot active" : "heroes-slide-dot"} aria-label={`Show ${hero.role.toLowerCase()}`} aria-current={index === heroIndex ? "true" : undefined} onClick={() => setHeroIndex(index)} />
+              ))}
+            </div>
+            <span className="heroes-slide-count">{String(heroIndex + 1).padStart(2,"0")} / {String(heroes.length).padStart(2,"0")}</span>
+            <button type="button" className="heroes-slide-arrow" aria-label="Next hero" onClick={() => setHeroIndex((heroIndex + 1) % heroes.length)}>→</button>
           </div>
-          <div className="heroes-card-copy">
-            <p className="heroes-card-kicker">THE PEOPLE BEHIND POKHAR’S</p>
-            <h3>The hands behind every harvest.</h3>
-            <p>
-              Meet Bihar’s makhana farmers and local growers — the people who care
-              for the ponds, nurture the makhana plants and bring generations of
-              knowledge to every harvest. Their patience, skill and hard work are
-              at the heart of our superfood. We celebrate the people behind the
-              crunch, and the roots that make POKHAR’S special.
-            </p>
-            <div className="heroes-card-signoff"><span>✿</span> FROM THE HEART OF BIHAR</div>
-          </div>
-        </article>
+        </div>
       </section>
 
       <div className="mithila-border-divider" aria-hidden="true" />
