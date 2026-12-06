@@ -930,7 +930,7 @@ export default function HomePage() {
           <div className="footer-brand-column">
             <a className="footer-logo-link" href="#top" aria-label="POKHAR’S home">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="footer-logo-image" src="/images/pokhars-logo-footer.webp" alt="POKHAR’S logo" />
+              <img className="footer-logo-image" src="/images/Pokhar%E2%80%99s%20Logo%20with%20Swoosh.png" alt="POKHAR’S logo" />
             </a>
             <p>Rooted in Bihar. Made for your snack break.</p>
             <div className="footer-socials"><a href="https://www.instagram.com/" target="_blank" rel="noreferrer">Instagram ↗</a><a href="https://www.youtube.com/" target="_blank" rel="noreferrer">YouTube ↗</a></div>
