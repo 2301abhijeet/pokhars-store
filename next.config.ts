@@ -29,7 +29,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/__/auth/:path*",
-        destination: "https://pokhars-store.firebaseapp.com/__/auth/:path*",
+        destination: `https://${process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "pokhars-store.firebaseapp.com"}/__/auth/:path*`,
       },
     ];
   },
