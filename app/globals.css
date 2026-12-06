@@ -2081,3 +2081,64 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 }
 @media(prefers-reduced-motion:reduce) { .our-story-button { transition:none; } }
 
+
+
+/* Scroll-pinned, GSAP-style featured SKU story */
+.featured-scroll-story {
+  min-height: 300svh;
+  height: 300vh;
+  overflow: visible;
+  padding: 0 clamp(18px, 5vw, 76px);
+  position: relative;
+}
+.featured-scroll-story .featured-showcase-inner {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(26px, 4vh, 48px) 0;
+}
+.featured-scroll-story .featured-slide {
+  min-height: clamp(300px, 34vw, 470px);
+  will-change: transform, opacity;
+}
+.featured-scroll-story .featured-slide-visual > img {
+  transition: transform .8s cubic-bezier(.2,.75,.25,1), filter .8s ease;
+}
+.featured-scroll-story .featured-slide:hover .featured-slide-visual > img {
+  transform: scale(1.045) rotate(-1deg);
+}
+.featured-scroll-story .featured-slide-copy {
+  animation: featuredCopyReveal .7s cubic-bezier(.2,.75,.25,1) both;
+}
+@keyframes featuredCopyReveal {
+  from { opacity: 0; transform: translate3d(0, 26px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.featured-scroll-story .featured-showcase-controls {
+  padding-top: 18px;
+}
+@media (max-width: 700px) {
+  .featured-scroll-story {
+    min-height: 300svh;
+    height: 300vh;
+    padding: 0 14px;
+  }
+  .featured-scroll-story .featured-showcase-inner {
+    min-height: 100svh;
+    padding: 18px 0;
+  }
+  .featured-scroll-story .featured-slide {
+    min-height: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .featured-scroll-story .featured-slide-copy,
+  .featured-scroll-story .featured-slide,
+  .featured-scroll-story .featured-slide-visual > img {
+    animation: none !important;
+    transition: none !important;
+  }
+}
