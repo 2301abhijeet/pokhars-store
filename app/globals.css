@@ -2083,67 +2083,50 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 
 
 
-/* Scroll-pinned, GSAP-style featured SKU story */
+/* Stable featured SKU section: keep the showcase in normal document flow.
+   The previous 300svh sticky wrapper caused a large empty viewport on scroll
+   in browsers where sticky was constrained by the page layout. */
 .featured-scroll-story {
   box-sizing: border-box;
-  min-height: 300vh;
-  min-height: 300svh;
-  height: 300vh;
-  height: 300svh;
+  height: auto;
+  min-height: 0;
   overflow: visible;
-  padding: 0 clamp(18px, 5vw, 76px);
+  padding: clamp(24px, 3.5vw, 48px) clamp(18px, 5vw, 76px) 22px;
   position: relative;
   background: #f7ecdc;
 }
 .featured-scroll-story .featured-showcase-inner {
-  position: sticky;
-  top: 0;
-  z-index: 2;
+  position: relative;
+  top: auto;
+  z-index: 1;
   box-sizing: border-box;
   width: min(1440px, 100%);
-  min-height: 100vh;
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  min-height: 0;
+  display: block;
   margin: 0 auto;
-  padding: clamp(22px, 3vh, 36px) 0;
+  padding: 0;
 }
 .featured-scroll-story .featured-slide {
   min-height: clamp(300px, 34vw, 470px);
-  will-change: transform, opacity;
+  will-change: auto;
 }
 .featured-scroll-story .featured-slide-visual > img {
   transition: transform .8s cubic-bezier(.2,.75,.25,1), filter .8s ease;
 }
 .featured-scroll-story .featured-slide:hover .featured-slide-visual > img {
-  transform: scale(1.045) rotate(-1deg);
+  transform: scale(1.035) rotate(-.5deg);
 }
 .featured-scroll-story .featured-slide-copy {
   animation: featuredCopyReveal .7s cubic-bezier(.2,.75,.25,1) both;
 }
 @keyframes featuredCopyReveal {
-  from { opacity: 0; transform: translate3d(0, 26px, 0); }
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
-.featured-scroll-story .featured-showcase-controls {
-  padding-top: 18px;
-}
+.featured-scroll-story .featured-showcase-controls { padding-top: 18px; }
 @media (max-width: 700px) {
-  .featured-scroll-story {
-    min-height: 300svh;
-    height: 300vh;
-    padding: 0 14px;
-  }
-  .featured-scroll-story .featured-showcase-inner {
-    box-sizing: border-box;
-    min-height: 100vh;
-    min-height: 100svh;
-    padding: 18px 0;
-  }
-  .featured-scroll-story .featured-slide {
-    min-height: 0;
-  }
+  .featured-scroll-story { padding: 22px 14px 14px; }
+  .featured-scroll-story .featured-slide { min-height: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .featured-scroll-story .featured-slide-copy,
