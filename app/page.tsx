@@ -540,7 +540,7 @@ export default function HomePage() {
 
         <nav className={mobileMenuOpen ? "main-nav is-open" : "main-nav"}>
           <a href="#flavours" onClick={closeMobileMenu}>FLAVOURS</a>
-          <a href="#story" onClick={closeMobileMenu}>OUR STORY</a>
+          <Link href="/our-story" onClick={closeMobileMenu}>OUR STORY</Link>
           <a href="#heritage" onClick={closeMobileMenu}>MITHILA VIBES</a>
         </nav>
 
@@ -894,7 +894,7 @@ export default function HomePage() {
             spirit. We’re bringing that familiar feeling into a fresh, fun snacking
             experience — one little crunch at a time.
           </p>
-          <a className="story-link" href="#heritage">GET TO KNOW POKHAR’S <span>↗</span></a>
+          <Link className="story-link" href="/our-story">GET TO KNOW POKHAR’S <span>↗</span></Link>
         </div>
       </section>
 
@@ -974,7 +974,7 @@ export default function HomePage() {
             <div className="footer-socials"><a href="https://www.instagram.com/" target="_blank" rel="noreferrer">Instagram ↗</a><a href="https://www.youtube.com/" target="_blank" rel="noreferrer">YouTube ↗</a></div>
           </div>
           <div className="footer-links">
-            <div><strong>THE GOOD STUFF</strong><a href="#flavours">Shop all flavours</a><a href="#story">Our story</a><a href="#heritage">Mithila roots</a><a href="#combo-builder">Build a combo</a></div>
+            <div><strong>THE GOOD STUFF</strong><a href="#flavours">Shop all flavours</a><Link href="/our-story">Our story</Link><a href="#heritage">Mithila roots</a><a href="#combo-builder">Build a combo</a></div>
             <div><strong>NEED A HAND?</strong><a href="/shipping-policy">Shipping & delivery</a><a href="mailto:officialpokhars@gmail.com">Contact us</a><a href="#top">Back to top ↑</a></div>
             <div><strong>COME SAY HELLO</strong><a href="mailto:officialpokhars@gmail.com">officialpokhars@gmail.com</a><span>Made with roots & heart<br />in Bihar, India</span></div>
           </div>
