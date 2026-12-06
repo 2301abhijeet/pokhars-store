@@ -914,23 +914,36 @@ export default function HomePage() {
       <div className="mithila-border-divider" aria-hidden="true" />
 
       <footer className="site-footer" id="footer">
-        <div className="footer-main">
+        <section className="footer-newsletter" aria-label="POKHAR’S newsletter">
           <div>
-            <a className="brand footer-brand" href="#top">
-              <span className="brand-mark">P</span>
-              <span className="brand-word">POKHAR’S</span>
-              <span className="brand-sub">MAKHANA WITH A MOOD</span>
+            <p className="footer-kicker">A LITTLE NOTE FROM BIHAR</p>
+            <h2>Good things,<br /><span>straight to your inbox.</span></h2>
+            <p>New flavours, fresh batches and little stories from our side of the map.</p>
+          </div>
+          <form className="footer-subscribe" action="mailto:hello@pokhars.in" method="post" encType="text/plain">
+            <label htmlFor="footer-email">YOUR EMAIL ADDRESS</label>
+            <div><input id="footer-email" type="email" name="email" placeholder="you@example.com" required /><button type="submit">SAY HELLO ↗</button></div>
+            <small>We’ll only use your email to reply to your note.</small>
+          </form>
+        </section>
+        <div className="footer-main">
+          <div className="footer-brand-column">
+            <a className="footer-logo-link" href="#top" aria-label="POKHAR’S home">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="footer-logo-image" src="/images/pokhars-logo-footer.webp" alt="POKHAR’S logo" />
             </a>
-            <p>Rooted in Bihar. Ready for your snack break.</p>
+            <p>Rooted in Bihar. Made for your snack break.</p>
+            <div className="footer-socials"><a href="https://www.instagram.com/" target="_blank" rel="noreferrer">Instagram ↗</a><a href="https://www.youtube.com/" target="_blank" rel="noreferrer">YouTube ↗</a></div>
           </div>
           <div className="footer-links">
-            <div><strong>THE GOOD STUFF</strong><a href="#flavours">Flavours</a><a href="#story">Our Story</a><a href="#heritage">Mithila Vibes</a><a href="/shipping-policy">Shipping & Delivery</a></div>
-            <div><strong>SAY HELLO</strong><a href="mailto:hello@pokhars.in">Email us</a><a href="#top">Back to top ↑</a></div>
+            <div><strong>THE GOOD STUFF</strong><a href="#flavours">Shop all flavours</a><a href="#story">Our story</a><a href="#heritage">Mithila roots</a><a href="#combo-builder">Build a combo</a></div>
+            <div><strong>NEED A HAND?</strong><a href="/shipping-policy">Shipping & delivery</a><a href="mailto:hello@pokhars.in">Contact us</a><a href="#top">Back to top ↑</a></div>
+            <div><strong>COME SAY HELLO</strong><a href="mailto:hello@pokhars.in">hello@pokhars.in</a><span>Made with roots & heart<br />in Bihar, India</span></div>
           </div>
         </div>
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} POKHAR’S. ALL RIGHTS RESERVED.</span>
-          <span>MADE WITH ROOTS & HEART IN BIHAR, INDIA</span>
+          <span>GOOD MOOD. GREAT CRUNCH. · BIHAR, INDIA</span>
         </div>
       </footer>
 
