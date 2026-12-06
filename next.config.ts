@@ -23,16 +23,6 @@ const nextConfig: NextConfig = {
     ];
   },
 
-  // Firebase's redirect helper is served on the same origin as the storefront.
-  // This avoids third-party storage restrictions in Chrome and other browsers.
-  async rewrites() {
-    return [
-      {
-        source: "/__/auth/:path*",
-        destination: `https://${process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "pokhars-store.firebaseapp.com"}/__/auth/:path*`,
-      },
-    ];
-  },
 };
 
 export default nextConfig;
