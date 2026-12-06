@@ -884,21 +884,35 @@ export default function HomePage() {
 
       <section className="heritage-section" id="heritage">
         <p className="section-kicker">A LITTLE CULTURE IN THE CRUNCH</p>
-        <h2>Our roots are <span>colourful.</span></h2>
-        <p>
-          Inspired by Mithila’s lively folk-art language — bold lines, happy motifs,
-          and stories that feel right at home.
+        <h2>Our Superheroes Behind <span>Our Superfood.</span></h2>
+        <p className="heroes-section-intro">
+          Every little crunch has a story — and it begins with the people of Bihar.
         </p>
-        <div className="heritage-emblem-wrap">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            className="heritage-emblem-image"
-            src="/images/pokhars-story-emblem.svg"
-            alt="POKHAR’S Mithila folk-art emblem"
-            loading="lazy"
-            decoding="async"
-          />
-        </div>
+        <article className="heroes-intro-card">
+          <div className="heroes-card-art">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              className="heritage-emblem-image"
+              src="/images/pokhars-story-emblem.svg"
+              alt="Mithila-inspired portrait representing the makhana-growing community"
+              loading="lazy"
+              decoding="async"
+            />
+            <span className="heroes-art-caption">ROOTED IN BIHAR · GROWN WITH CARE</span>
+          </div>
+          <div className="heroes-card-copy">
+            <p className="heroes-card-kicker">THE PEOPLE BEHIND POKHAR’S</p>
+            <h3>The hands behind every harvest.</h3>
+            <p>
+              Meet Bihar’s makhana farmers and local growers — the people who care
+              for the ponds, nurture the makhana plants and bring generations of
+              knowledge to every harvest. Their patience, skill and hard work are
+              at the heart of our superfood. We celebrate the people behind the
+              crunch, and the roots that make POKHAR’S special.
+            </p>
+            <div className="heroes-card-signoff"><span>✿</span> FROM THE HEART OF BIHAR</div>
+          </div>
+        </article>
       </section>
 
       <div className="mithila-border-divider" aria-hidden="true" />
