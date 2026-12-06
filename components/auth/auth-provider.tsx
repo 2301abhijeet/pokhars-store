@@ -79,15 +79,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!active) return;
         setUser(nextUser);
         setLoading(false);
+        setError(null);
 
+        // Keep profile creation in one place. Doing this here AND in the
+        // popup promise caused two first-login writes to race each other.
         if (nextUser) {
           try {
             await ensureCustomerProfile(nextUser);
-            if (active) setError(null);
           } catch (cause) {
             if (active) {
               setError(
-                "Google sign-in completed, but your customer profile could not sync: " +
+                "Google sign-in succeeded, but your customer profile could not sync: " +
                   readableAuthError(cause),
               );
             }
@@ -119,12 +121,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const provider = new GoogleAuthProvider();
       provider.setCustomParameters({ prompt: "select_account" });
-      // Use a popup instead of redirect: this avoids the /__/auth/handler
-      // callback route on Vercel, which previously caused a 508 routing loop.
-      const credential = await signInWithPopup(auth, provider);
-      await ensureCustomerProfile(credential.user);
-      setUser(credential.user);
-      setError(null);
+      // Popup avoids the Vercel /__/auth/handler redirect callback loop.
+      const result = await signInWithPopup(auth, provider);
+      // Auth state listener will create/sync the profile exactly once.
+      setUser(result.user);
     } catch (cause) {
       const message = readableAuthError(cause);
       setError(message);
