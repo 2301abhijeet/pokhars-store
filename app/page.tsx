@@ -7,6 +7,7 @@ import type { Product } from "@/lib/products";
 import { subscribeToPublishedProducts } from "@/lib/firebase/catalogue";
 import { AccountMenu } from "@/components/auth/account-menu";
 import { ScrollSequenceHero } from "@/components/store/scroll-sequence-hero";
+import { HorizontalProductStory } from "@/components/store/horizontal-product-story";
 import { useAuth } from "@/components/auth/auth-provider";
 import { subscribeToCustomerAddresses, type CustomerAddress } from "@/lib/firebase/addresses";
 import { getFirebaseAuth } from "@/lib/firebase/client";
@@ -601,6 +602,8 @@ export default function HomePage() {
           </div>
         </section>
       )}
+
+      <HorizontalProductStory products={featuredProducts} onAddToCart={addToCart} cartIsBusy={cartIsBusy} />
 
       <section className="brand-graphic-interlude" aria-labelledby="brand-graphic-title">
         <svg className="brand-graphic-wave" viewBox="0 0 1440 190" preserveAspectRatio="none" aria-hidden="true">
