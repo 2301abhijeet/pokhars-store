@@ -2705,3 +2705,13 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   .pokhars-horizontal-product-panels { display:block; height:auto; }
   .pokhars-horizontal-product-card { margin:0 auto 24px; }
 }
+
+
+/* Lightweight looping pouch-to-bowl GIF in the trending opener */
+.pokhars-horizontal-trend-gif {
+  display:block; width:min(82%,480px); height:auto; max-height:min(58vh,430px);
+  object-fit:contain; filter:drop-shadow(0 18px 20px rgba(69,16,20,.12));
+}
+@media (max-width:760px) {
+  .pokhars-horizontal-trend-gif { width:min(78%,340px); max-height:30vh; }
+}
