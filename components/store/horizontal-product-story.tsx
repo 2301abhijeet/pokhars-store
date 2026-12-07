@@ -87,7 +87,7 @@ export function HorizontalProductStory({
     <section
       ref={sectionRef}
       className="pokhars-horizontal-scroll"
-      style={{ "--panel-count": products.length } as CSSProperties}
+      style={{ "--panel-count": products.length + 1 } as CSSProperties}
       aria-label="Explore POKHAR’S makhana flavours"
     >
       <div ref={stageRef} className="pokhars-horizontal-stage">
@@ -97,6 +97,27 @@ export function HorizontalProductStory({
         </div>
 
         <div ref={trackRef} className="pokhars-horizontal-track">
+          <article className="pokhars-horizontal-trend-panel" aria-label="Trending POKHAR’S flavours">
+            <div className="pokhars-horizontal-trend-copy">
+              <p>✳ THE POKHAR’S FLAVOUR CLUB</p>
+              <h2>TRENDING</h2>
+              <h3>Makhana Flavours</h3>
+              <span>Big crunch energy. Bihar-born flavour. Find your new snack-time favourite.</span>
+              <a href="#pokhars-horizontal-products">EXPLORE FLAVOURS <b>↗</b></a>
+            </div>
+            <div className="pokhars-horizontal-trend-art" aria-hidden="true">
+              <span className="trend-spark trend-spark-one">✳</span>
+              <span className="trend-spark trend-spark-two">✿</span>
+              {products[0]?.imageUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={products[0].imageUrl} alt="" />
+              ) : (
+                <div className="pokhars-horizontal-trend-pack"><b>POKHAR’S</b><strong>GOOD MOOD<br />FOOD!</strong><span>83 g · MAKHANA</span></div>
+              )}
+              <span className="trend-art-caption">ROOTED IN BIHAR</span>
+            </div>
+          </article>
+          <div className="pokhars-horizontal-product-panels" id="pokhars-horizontal-products">
           {products.map((product, index) => (
             <article
               className="pokhars-horizontal-panel"
@@ -106,6 +127,7 @@ export function HorizontalProductStory({
                 "--flavour-ink": product.ink || "#451014",
               } as CSSProperties}
             >
+              <div className="pokhars-horizontal-product-card">
               <div className="pokhars-horizontal-panel-inner">
                 <div className="pokhars-horizontal-copy">
                   <p className="pokhars-horizontal-kicker">
@@ -129,14 +151,32 @@ export function HorizontalProductStory({
                     >
                       EXPLORE FLAVOUR <span>↗</span>
                     </Link>
-                    <button
-                      type="button"
-                      className="pokhars-horizontal-add"
-                      disabled={cartIsBusy}
-                      onClick={() => onAddToCart(product.id)}
-                    >
-                      ADD TO BAG +
-                    </button>
+                    {product.isDemo ? (
+                      <span
+                        className="pokhars-horizontal-demo-label"
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          border: "1px solid currentColor",
+                          borderRadius: "999px",
+                          padding: "0.65rem 0.85rem",
+                          fontSize: "0.65rem",
+                          fontWeight: 800,
+                          letterSpacing: "0.09em",
+                        }}
+                      >
+                        DEMO · NOT FOR SALE
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        className="pokhars-horizontal-add"
+                        disabled={cartIsBusy}
+                        onClick={() => onAddToCart(product.id)}
+                      >
+                        ADD TO BAG +
+                      </button>
+                    )}
                   </div>
                 </div>
 
@@ -165,8 +205,11 @@ export function HorizontalProductStory({
                 </div>
               </div>
               <span className="pokhars-horizontal-panel-number">POKHAR’S · {String(index + 1).padStart(2, "0")}</span>
+              <Link className="pokhars-horizontal-learn" href={"/products/" + encodeURIComponent(product.slug || product.id)}>LEARN MORE <span>↗</span></Link>
+            </div>
             </article>
           ))}
+          </div>
         </div>
 
         <div className="pokhars-horizontal-progress" aria-hidden="true">
