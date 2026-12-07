@@ -26,7 +26,7 @@ button { cursor: pointer; }
 a { color: inherit; text-decoration: none; }
 ::selection { background: var(--yellow); color: var(--green-deep); }
 
-.site-shell { min-height: 100vh; overflow: hidden; position: relative; background-color: var(--green); }
+.site-shell { min-height: 100vh; overflow: clip; position: relative; background-color: var(--green); }
 .site-shell:before {
   content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .12;
   background-image:
@@ -2081,3 +2081,203 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 }
 @media(prefers-reduced-motion:reduce) { .our-story-button { transition:none; } }
 
+
+
+/* POKHAR'S cinematic, scroll-controlled ImageKit frame sequence */
+.pokhars-sequence-scroll {
+  position: relative;
+  height: 320vh;
+  isolation: isolate;
+  background: #451014;
+  color: #fff1d9;
+}
+.pokhars-sequence-stage {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  isolation: isolate;
+  background: #681217;
+  --pointer-x: 0;
+  --pointer-y: 0;
+}
+.pokhars-sequence-canvas {
+  position: absolute;
+  inset: -1.5%;
+  width: 103%;
+  height: 103%;
+  display: block;
+  object-fit: cover;
+  opacity: 0;
+  transform: translate3d(calc(var(--pointer-x) * -10px), calc(var(--pointer-y) * -8px), 0) scale(1.015);
+  transition: opacity .8s ease, transform .45s ease-out;
+  will-change: transform, opacity;
+}
+.pokhars-sequence-stage.is-ready .pokhars-sequence-canvas { opacity: 1; }
+.pokhars-sequence-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(28, 7, 8, .78) 0%, rgba(40, 9, 12, .52) 38%, rgba(40, 9, 12, .06) 78%),
+    linear-gradient(0deg, rgba(25, 7, 8, .66) 0%, transparent 30%, rgba(25, 7, 8, .14) 100%);
+}
+.pokhars-sequence-frame {
+  position: absolute;
+  inset: 18px;
+  z-index: 2;
+  border: 1px solid rgba(255, 241, 217, .32);
+  pointer-events: none;
+}
+.pokhars-sequence-frame::before,
+.pokhars-sequence-frame::after {
+  content: "✳";
+  position: absolute;
+  color: #f4c45d;
+  font-size: 17px;
+}
+.pokhars-sequence-frame::before { top: -10px; left: 24px; }
+.pokhars-sequence-frame::after { right: 24px; bottom: -10px; }
+.pokhars-sequence-copy {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: clamp(7%, 10vw, 160px);
+  width: min(570px, 52vw);
+  transform: translate3d(calc(var(--pointer-x) * -5px), calc(-50% + var(--pointer-y) * -4px), 0);
+  transition: transform .45s ease-out;
+  pointer-events: none;
+}
+.pokhars-sequence-eyebrow {
+  margin: 0 0 22px;
+  color: #f4c45d;
+  font: 800 10px var(--font-body);
+  letter-spacing: .22em;
+}
+.pokhars-sequence-copy h1 {
+  max-width: 610px;
+  margin: 0;
+  color: #fff1d9;
+  font: 400 clamp(52px, 7vw, 102px)/.91 var(--font-display);
+  letter-spacing: -.035em;
+  text-wrap: balance;
+  text-shadow: 0 5px 28px rgba(0,0,0,.22);
+}
+.pokhars-sequence-description {
+  max-width: 415px;
+  margin: 24px 0 28px;
+  color: rgba(255,241,217,.88);
+  font-size: 13px;
+  line-height: 1.9;
+}
+.pokhars-sequence-cta {
+  min-height: 47px;
+  width: fit-content;
+  padding: 0 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 28px;
+  border: 1px solid #f4c45d;
+  border-radius: 999px;
+  background: #f4c45d;
+  color: #451014;
+  font: 900 9px var(--font-body);
+  letter-spacing: .12em;
+  pointer-events: auto;
+  transition: transform .2s ease, background .2s ease, color .2s ease;
+}
+.pokhars-sequence-cta span { font-size: 16px; }
+.pokhars-sequence-cta:hover {
+  transform: translateY(-3px);
+  background: transparent;
+  color: #fff1d9;
+}
+.pokhars-sequence-footer {
+  position: absolute;
+  z-index: 3;
+  right: clamp(7%, 10vw, 160px);
+  bottom: 48px;
+  left: clamp(7%, 10vw, 160px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  color: rgba(255,241,217,.82);
+  font: 800 8px var(--font-body);
+  letter-spacing: .16em;
+}
+.pokhars-sequence-brand { color: #fff1d9; }
+.pokhars-sequence-brand i,
+.pokhars-sequence-count i { color: #f4c45d; font-style: normal; }
+.pokhars-sequence-scroll-cue { display: inline-flex; align-items: center; gap: 11px; }
+.pokhars-sequence-scroll-cue b {
+  width: 1px;
+  height: 26px;
+  display: inline-block;
+  background: #f4c45d;
+  animation: pokhars-scroll-pulse 1.5s ease-in-out infinite;
+  transform-origin: top;
+}
+.pokhars-sequence-count { color: #fff1d9; font-size: 10px; }
+.pokhars-sequence-progress {
+  position: absolute;
+  z-index: 4;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  overflow: hidden;
+  background: rgba(255,241,217,.2);
+}
+.pokhars-sequence-progress span {
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: #f4c45d;
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+@keyframes pokhars-scroll-pulse {
+  0%, 100% { opacity: .45; transform: scaleY(.55); }
+  50% { opacity: 1; transform: scaleY(1); }
+}
+@media (max-width: 760px) {
+  .pokhars-sequence-scroll { height: 285vh; }
+  .pokhars-sequence-stage { min-height: 580px; }
+  .pokhars-sequence-shade {
+    background:
+      linear-gradient(0deg, rgba(28,7,8,.82) 0%, rgba(40,9,12,.36) 58%, rgba(40,9,12,.08) 100%),
+      linear-gradient(90deg, rgba(28,7,8,.2), transparent);
+  }
+  .pokhars-sequence-frame { inset: 10px; }
+  .pokhars-sequence-copy {
+    top: auto;
+    right: 8%;
+    bottom: 16%;
+    left: 8%;
+    width: auto;
+    transform: none;
+  }
+  .pokhars-sequence-eyebrow { margin-bottom: 14px; font-size: 8px; }
+  .pokhars-sequence-copy h1 { max-width: 510px; font-size: clamp(43px, 12vw, 66px); }
+  .pokhars-sequence-description { max-width: 390px; margin: 15px 0 19px; font-size: 11px; line-height: 1.7; }
+  .pokhars-sequence-cta { min-height: 42px; padding: 0 15px; gap: 17px; font-size: 8px; }
+  .pokhars-sequence-footer { right: 8%; bottom: 30px; left: 8%; gap: 8px; font-size: 7px; letter-spacing: .1em; }
+  .pokhars-sequence-scroll-cue { gap: 7px; }
+  .pokhars-sequence-scroll-cue b { height: 18px; }
+}
+@media (max-width: 390px) {
+  .pokhars-sequence-copy { bottom: 17%; }
+  .pokhars-sequence-copy h1 { font-size: 42px; }
+  .pokhars-sequence-description { max-width: 290px; font-size: 10px; }
+  .pokhars-sequence-footer { font-size: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pokhars-sequence-scroll-cue b { animation: none; }
+  .pokhars-sequence-canvas,
+  .pokhars-sequence-copy { transition: none; transform: none; }
+}
