@@ -2947,3 +2947,15 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   .pokhars-horizontal-product-card { margin:0 auto 24px; }
   .pokhars-horizontal-panel { width:100%; flex-basis:auto; min-height:620px; }
 }
+
+
+/* Keep the SVG seed coordinates intact; move the complete falling stream as one layer. */
+.pour-stream {
+  opacity: clamp(0, calc(var(--pour-progress, 0) * 2.2), 1);
+  transform: translateY(calc(var(--pour-progress, 0) * 105px));
+  transform-box: fill-box;
+}
+.pour-seed { opacity: 1; transform: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .pour-stream { opacity: 1; transform: translateY(70px); }
+}
