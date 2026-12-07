@@ -107,7 +107,7 @@ export function HorizontalProductStory({
       const horizontalDistance = Math.max(0, track.scrollWidth - stage.clientWidth);
 
       track.style.transform = `translate3d(${-horizontalDistance * progress}px, 0, 0)`;
-      section.style.setProperty("--pour-progress", String(Math.min(1, Math.max(0, progress * 2))));
+      section.style.setProperty("--pour-progress", String(Math.min(1, Math.max(0, progress * products.length))));
       if (progressRef.current) {
         progressRef.current.style.transform = `scaleX(${progress})`;
       }
