@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 
 type SequenceDefinition = {
   name: string;
@@ -219,7 +219,7 @@ export function ScrollSequenceHero() {
     };
   }, [isConfigured]);
 
-  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
     if (event.pointerType !== "mouse" || !stageRef.current) return;
 
     const bounds = event.currentTarget.getBoundingClientRect();
