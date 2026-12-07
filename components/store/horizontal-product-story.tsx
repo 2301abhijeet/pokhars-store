@@ -105,16 +105,15 @@ export function HorizontalProductStory({
               <span>Big crunch energy. Bihar-born flavour. Find your new snack-time favourite.</span>
               <a href="#pokhars-horizontal-products">EXPLORE FLAVOURS <b>↗</b></a>
             </div>
-            <div className="pokhars-horizontal-trend-art" aria-hidden="true">
-              <span className="trend-spark trend-spark-one">✳</span>
-              <span className="trend-spark trend-spark-two">✿</span>
-              {products[0]?.imageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={products[0].imageUrl} alt="" />
-              ) : (
-                <div className="pokhars-horizontal-trend-pack"><b>POKHAR’S</b><strong>GOOD MOOD<br />FOOD!</strong><span>83 g · MAKHANA</span></div>
-              )}
-              <span className="trend-art-caption">ROOTED IN BIHAR</span>
+            <div className="pokhars-horizontal-trend-art">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                className="pokhars-horizontal-trend-gif"
+                src="/pokhars-pouch-to-bowl.gif"
+                alt="POKHAR’S makhana pouch pouring roasted makhana into a Mithila-style bowl"
+                loading="eager"
+                decoding="async"
+              />
             </div>
           </article>
           <div className="pokhars-horizontal-product-panels" id="pokhars-horizontal-products">
