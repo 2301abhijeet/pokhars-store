@@ -109,7 +109,7 @@ export function HorizontalProductStory({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 className="pokhars-horizontal-trend-gif"
-                src="/pokhars-pouch-to-bowl.gif"
+                src="/Peri-Peri%20Makhana%20Pour%20Animation%20(0.25x).gif"
                 alt="POKHAR’S makhana pouch pouring roasted makhana into a Mithila-style bowl"
                 loading="eager"
                 decoding="async"
