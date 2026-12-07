@@ -6,6 +6,7 @@ import { ShippingChecker } from "@/components/store/shipping-checker";
 import type { Product } from "@/lib/products";
 import { subscribeToPublishedProducts } from "@/lib/firebase/catalogue";
 import { AccountMenu } from "@/components/auth/account-menu";
+import { ScrollSequenceHero } from "@/components/store/scroll-sequence-hero";
 import { useAuth } from "@/components/auth/auth-provider";
 import { subscribeToCustomerAddresses, type CustomerAddress } from "@/lib/firebase/addresses";
 import { getFirebaseAuth } from "@/lib/firebase/client";
@@ -549,6 +550,8 @@ export default function HomePage() {
           <span>YOUR BAG</span><span className="cart-count">{cartCount}</span>
         </button>
       </header>
+
+      <ScrollSequenceHero />
 
       {featuredProducts.length > 0 && (
         <section className="featured-showcase" aria-label="Featured POKHAR'S products">
