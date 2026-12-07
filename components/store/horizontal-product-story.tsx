@@ -129,14 +129,32 @@ export function HorizontalProductStory({
                     >
                       EXPLORE FLAVOUR <span>↗</span>
                     </Link>
-                    <button
-                      type="button"
-                      className="pokhars-horizontal-add"
-                      disabled={cartIsBusy}
-                      onClick={() => onAddToCart(product.id)}
-                    >
-                      ADD TO BAG +
-                    </button>
+                    {product.isDemo ? (
+                      <span
+                        className="pokhars-horizontal-demo-label"
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          border: "1px solid currentColor",
+                          borderRadius: "999px",
+                          padding: "0.65rem 0.85rem",
+                          fontSize: "0.65rem",
+                          fontWeight: 800,
+                          letterSpacing: "0.09em",
+                        }}
+                      >
+                        DEMO · NOT FOR SALE
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        className="pokhars-horizontal-add"
+                        disabled={cartIsBusy}
+                        onClick={() => onAddToCart(product.id)}
+                      >
+                        ADD TO BAG +
+                      </button>
+                    )}
                   </div>
                 </div>
 
