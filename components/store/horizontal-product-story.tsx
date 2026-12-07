@@ -1,0 +1,178 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import Link from "next/link";
+import type { CSSProperties } from "react";
+import type { Product } from "@/lib/products";
+
+type HorizontalProductStoryProps = {
+  products: Product[];
+  onAddToCart: (productId: string) => void;
+  cartIsBusy?: boolean;
+};
+
+function formatPrice(value: number) {
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
+  }).format(value);
+}
+
+/**
+ * Pinned horizontal product storytelling.
+ * Normal vertical page scroll is mapped to the horizontal track position.
+ * No animation library or autoplay is used.
+ */
+export function HorizontalProductStory({
+  products,
+  onAddToCart,
+  cartIsBusy = false,
+}: HorizontalProductStoryProps) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const progressRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    if (products.length < 2) return;
+
+    const section = sectionRef.current;
+    const stage = stageRef.current;
+    const track = trackRef.current;
+    if (!section || !stage || !track) return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reducedMotion.matches) return;
+
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      const scrollDistance = Math.max(1, section.offsetHeight - window.innerHeight);
+      const bounds = section.getBoundingClientRect();
+      const progress = Math.min(1, Math.max(0, -bounds.top / scrollDistance));
+      const horizontalDistance = Math.max(0, track.scrollWidth - stage.clientWidth);
+
+      track.style.transform = `translate3d(${-horizontalDistance * progress}px, 0, 0)`;
+      if (progressRef.current) {
+        progressRef.current.style.transform = `scaleX(${progress})`;
+      }
+    };
+
+    const requestUpdate = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(update);
+    };
+
+    const observer = new ResizeObserver(requestUpdate);
+    observer.observe(section);
+    observer.observe(stage);
+    observer.observe(track);
+    window.addEventListener("scroll", requestUpdate, { passive: true });
+    window.addEventListener("resize", requestUpdate);
+    requestUpdate();
+
+    return () => {
+      window.removeEventListener("scroll", requestUpdate);
+      window.removeEventListener("resize", requestUpdate);
+      observer.disconnect();
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [products.length]);
+
+  if (products.length < 2) return null;
+
+  return (
+    <section
+      ref={sectionRef}
+      className="pokhars-horizontal-scroll"
+      style={{ "--panel-count": products.length } as CSSProperties}
+      aria-label="Explore POKHAR’S makhana flavours"
+    >
+      <div ref={stageRef} className="pokhars-horizontal-stage">
+        <div className="pokhars-horizontal-heading">
+          <span>THE POKHAR’S FLAVOUR CLUB</span>
+          <span>SCROLL TO DISCOVER <i>↓</i></span>
+        </div>
+
+        <div ref={trackRef} className="pokhars-horizontal-track">
+          {products.map((product, index) => (
+            <article
+              className="pokhars-horizontal-panel"
+              key={product.id}
+              style={{
+                "--flavour": product.accent || "#86191f",
+                "--flavour-ink": product.ink || "#451014",
+              } as CSSProperties}
+            >
+              <div className="pokhars-horizontal-panel-inner">
+                <div className="pokhars-horizontal-copy">
+                  <p className="pokhars-horizontal-kicker">
+                    <span>0{index + 1}</span> / 0{products.length} · {product.category.toUpperCase()}
+                  </p>
+                  <p className="pokhars-horizontal-overline">A LITTLE CRUNCH. A LOT OF LOVE.</p>
+                  <h2>{product.name}</h2>
+                  <p className="pokhars-horizontal-flavour">{product.flavour}</p>
+                  <p className="pokhars-horizontal-description">{product.tagline || product.note}</p>
+
+                  <div className="pokhars-horizontal-meta">
+                    <strong>{formatPrice(product.price)}</strong>
+                    <span>{product.weight}</span>
+                    {product.tag ? <em>{product.tag}</em> : null}
+                  </div>
+
+                  <div className="pokhars-horizontal-actions">
+                    <Link
+                      href={"/products/" + encodeURIComponent(product.slug || product.id)}
+                      className="pokhars-horizontal-link"
+                    >
+                      EXPLORE FLAVOUR <span>↗</span>
+                    </Link>
+                    <button
+                      type="button"
+                      className="pokhars-horizontal-add"
+                      disabled={cartIsBusy}
+                      onClick={() => onAddToCart(product.id)}
+                    >
+                      ADD TO BAG +
+                    </button>
+                  </div>
+                </div>
+
+                <div className="pokhars-horizontal-art">
+                  <span className="pokhars-horizontal-orbit pokhars-horizontal-orbit-one" />
+                  <span className="pokhars-horizontal-orbit pokhars-horizontal-orbit-two" />
+                  <span className="pokhars-horizontal-art-stamp">ROOTED IN<br />BIHAR</span>
+                  {product.imageUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={product.imageUrl}
+                      alt={product.name + " roasted makhana pack"}
+                      loading={index === 0 ? "eager" : "lazy"}
+                      decoding="async"
+                    />
+                  ) : (
+                    <div className="pokhars-horizontal-pack" aria-label={product.name + " pack preview"}>
+                      <span className="pokhars-horizontal-pack-brand">POKHAR’S</span>
+                      <span className="pokhars-horizontal-pack-rule" />
+                      <strong>{product.name}</strong>
+                      <span className="pokhars-horizontal-pack-symbol">{product.symbol || "✳"}</span>
+                      <small>ROASTED MAKHANA · {product.weight}</small>
+                    </div>
+                  )}
+                  <span className="pokhars-horizontal-art-caption">MAKHANA WITH A MOOD</span>
+                </div>
+              </div>
+              <span className="pokhars-horizontal-panel-number">POKHAR’S · {String(index + 1).padStart(2, "0")}</span>
+            </article>
+          ))}
+        </div>
+
+        <div className="pokhars-horizontal-progress" aria-hidden="true">
+          <span ref={progressRef} />
+        </div>
+      </div>
+    </section>
+  );
+}
