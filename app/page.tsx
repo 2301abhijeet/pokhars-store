@@ -106,6 +106,10 @@ const horizontalDemoProducts: Product[] = [
     tag: "DEMO · NOT FOR SALE",
     slug: "classic-salted-makhana",
   },
+  {
+    ...horizontalDemoProducts[1],
+    id: "demo-classic-salted-makhana-03",
+  },
 ];
 
 function formatPrice(value: number) {
