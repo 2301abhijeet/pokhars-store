@@ -33,6 +33,26 @@ The storefront is being built in two stages:
 
 The current prototype uses a playful snack-brand visual direction based on the supplied reference: green canvas, cream rounded cards, bright yellow type, pink shapes and colour-coded flavour packs. The later brand layer will draw on Mithila visual motifs such as fish, peacock, lotus, vines and geometric borders. Artwork will live separately from commerce logic so it can be swapped from Figma exports.
 
+## Cinematic scroll-driven homepage hero
+
+The homepage includes an optional, full-screen, scroll-controlled ImageKit frame sequence. It is configured as three connected scenes:
+
+- Scene 1: 201 frames, numbered `000`–`200`
+- Scene 2: 199 frames, numbered `000`–`198`
+- Scene 3: 73 frames, numbered `000`–`072`
+
+Scrolling down advances the film and scrolling up reverses it. The animation does not autoplay. It uses a canvas renderer, progressive near-frame loading, a bounded in-memory image cache, responsive sizing, and a subtle mouse parallax effect on desktop. The section is omitted until all three URL templates are supplied, so an unconfigured sequence will not show broken images.
+
+Add these public URL-template environment variables to `.env.local` for local development and to the Vercel Development, Preview and Production environments where you want the animation enabled:
+
+- `NEXT_PUBLIC_POKHARS_HERO_S1_TEMPLATE`
+- `NEXT_PUBLIC_POKHARS_HERO_S2_TEMPLATE`
+- `NEXT_PUBLIC_POKHARS_HERO_S3_TEMPLATE`
+
+Each value must be the full ImageKit delivery URL with the literal `{frame}` token in the filename, replaced at runtime with a zero-padded three-digit frame number. For example, the URL shape is `https://ik.imagekit.io/IMAGEKIT_ID/folder/scene-1/frame_{frame}.webp`. This is an example format only; use the exact folder and filenames from your uploaded ImageKit assets. Do not put private ImageKit keys in these variables. They are public image URLs.
+
+After changing Vercel environment variables, redeploy the relevant deployment. The sequence can remain disabled by leaving the three template values empty.
+
 ## Firebase setup
 
 The app's Firebase Web SDK uses the registered **POKHAR'S Storefront** app in project `pokhars-store`.
