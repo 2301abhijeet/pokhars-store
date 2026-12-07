@@ -603,7 +603,7 @@ export default function HomePage() {
         </section>
       )}
 
-      <HorizontalProductStory products={featuredProducts} onAddToCart={addToCart} cartIsBusy={cartIsBusy} />
+      <HorizontalProductStory products={featuredProducts.slice(0, 2)} onAddToCart={addToCart} cartIsBusy={cartIsBusy} />
 
       <section className="brand-graphic-interlude" aria-labelledby="brand-graphic-title">
         <svg className="brand-graphic-wave" viewBox="0 0 1440 190" preserveAspectRatio="none" aria-hidden="true">
