@@ -98,8 +98,8 @@ export function HorizontalProductStory({
 
         <div ref={trackRef} className="pokhars-horizontal-track">
           <article className="pokhars-horizontal-trend-panel" aria-label="Trending POKHAR’S flavours">
-            <img className="pokhars-trend-leaf pokhars-trend-leaf-top" src="/images/01_green_leaf_branch.png" alt="" aria-hidden="true" />
-            <img className="pokhars-trend-leaf pokhars-trend-leaf-bottom" src="/images/01_green_leaf_branch.png" alt="" aria-hidden="true" />
+            <img className="pokhars-trend-leaf pokhars-trend-leaf-top" src="/images/01_green_leaf_branch.webp" alt="" aria-hidden="true" />
+            <img className="pokhars-trend-leaf pokhars-trend-leaf-bottom" src="/images/01_green_leaf_branch.webp" alt="" aria-hidden="true" />
             <div className="pokhars-horizontal-trend-copy">
               <p>✳ THE POKHAR’S FLAVOUR CLUB</p>
               <h2>TRENDING</h2>
