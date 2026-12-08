@@ -2730,10 +2730,11 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   filter: drop-shadow(0 10px 12px rgba(54, 82, 25, .08));
 }
 .pokhars-trend-leaf-top {
-  width: clamp(190px, 19vw, 270px);
-  top: 8.5%;
+  /* Enter from the top-left edge so the leaf feels tucked beneath the navbar. */
+  width: clamp(210px, 20vw, 290px);
+  top: -1%;
   left: -7.5%;
-  transform-origin: 12% 12%;
+  transform-origin: 8% 8%;
   animation: pokhars-leaf-float-top 8s ease-in-out infinite;
 }
 .pokhars-trend-leaf-bottom {
@@ -2744,15 +2745,15 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   animation: pokhars-leaf-float-bottom 9.5s ease-in-out infinite;
 }
 @keyframes pokhars-leaf-float-top {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(-1deg); }
-  50% { transform: translate3d(6px, 7px, 0) rotate(1.1deg); }
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(27deg); }
+  50% { transform: translate3d(6px, 7px, 0) rotate(29deg); }
 }
 @keyframes pokhars-leaf-float-bottom {
   0%, 100% { transform: translate3d(0, 0, 0) rotate(1deg); }
   50% { transform: translate3d(7px, -7px, 0) rotate(-1.1deg); }
 }
 @media (max-width: 760px) {
-  .pokhars-trend-leaf-top { width: clamp(125px, 25vw, 175px); top: 7%; left: -15%; }
+  .pokhars-trend-leaf-top { width: clamp(135px, 27vw, 185px); top: -1%; left: -13%; }
   .pokhars-trend-leaf-bottom { width: clamp(118px, 23vw, 165px); bottom: 15%; left: -16%; }
 }
 @media (prefers-reduced-motion: reduce) {
