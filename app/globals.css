@@ -2715,3 +2715,46 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 @media (max-width:760px) {
   .pokhars-horizontal-trend-gif { width:min(78%,340px); max-height:30vh; }
 }
+
+
+/* Floating botanical corners for the trending flavour opener */
+.pokhars-horizontal-trend-leaf {
+  position: absolute;
+  z-index: 1;
+  display: block;
+  height: auto;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform;
+  filter: drop-shadow(0 10px 12px rgba(54, 82, 25, .08));
+}
+.pokhars-trend-leaf-top {
+  width: clamp(150px, 19vw, 285px);
+  top: -2.5%;
+  left: -2.2%;
+  transform-origin: 12% 12%;
+  animation: pokhars-leaf-float-top 8s ease-in-out infinite;
+}
+.pokhars-trend-leaf-bottom {
+  width: clamp(145px, 17vw, 255px);
+  left: -2.5%;
+  bottom: -4%;
+  transform-origin: 15% 85%;
+  animation: pokhars-leaf-float-bottom 9.5s ease-in-out infinite;
+}
+@keyframes pokhars-leaf-float-top {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-1deg); }
+  50% { transform: translate3d(7px, 9px, 0) rotate(1.4deg); }
+}
+@keyframes pokhars-leaf-float-bottom {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(1deg); }
+  50% { transform: translate3d(8px, -8px, 0) rotate(-1.2deg); }
+}
+@media (max-width: 760px) {
+  .pokhars-trend-leaf-top { width: clamp(112px, 28vw, 170px); top: 0; left: -4%; }
+  .pokhars-trend-leaf-bottom { width: clamp(108px, 26vw, 158px); bottom: -2%; left: -4%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pokhars-horizontal-trend-leaf { animation: none !important; }
+}
