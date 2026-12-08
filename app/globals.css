@@ -2310,7 +2310,7 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   left: clamp(24px, 7vw, 110px);
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 18px;
   color: #86191f;
   font: 900 9px var(--font-body);
