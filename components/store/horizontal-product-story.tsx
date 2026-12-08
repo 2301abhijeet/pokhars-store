@@ -92,7 +92,6 @@ export function HorizontalProductStory({
     >
       <div ref={stageRef} className="pokhars-horizontal-stage">
         <div className="pokhars-horizontal-heading">
-          <span>THE POKHAR’S FLAVOUR CLUB</span>
           <span>SCROLL TO DISCOVER <i>↓</i></span>
         </div>
 
