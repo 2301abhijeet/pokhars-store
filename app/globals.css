@@ -2733,7 +2733,7 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   /* Enter from the top-left edge so the leaf feels tucked beneath the navbar. */
   width: clamp(210px, 20vw, 290px);
   top: calc(-1% - 1.5cm);
-  left: 5%;
+  left: 0%;
   transform-origin: 8% 8%;
   animation: pokhars-leaf-float-top 8s ease-in-out infinite;
 }
