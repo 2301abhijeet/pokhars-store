@@ -1573,8 +1573,13 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   margin-top: -1px !important;
 }
 .brand-graphic-wave {
+  display: none !important;
   border: 0 !important;
   outline: 0 !important;
+}
+.brand-graphic-interlude {
+  border-top: 0 !important;
+  background-image: none !important;
 }
 
 /* Lift the graphic-section copy slightly, restoring the earlier spacing above the wave. */
