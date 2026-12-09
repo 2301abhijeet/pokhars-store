@@ -1193,7 +1193,7 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 .featured-showcase-inner { position: relative; width: min(1440px, 100%); margin: 0 auto; }
 .featured-floral {
   position: absolute;
-  z-index: 0;
+  z-index: 2;
   display: block;
   height: auto;
   object-fit: contain;
