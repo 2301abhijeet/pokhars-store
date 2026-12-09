@@ -1489,6 +1489,8 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
   align-items: center !important;
   min-height: 620px !important;
+  margin-top: 0 !important;
+  border-top: 0 !important;
   background: #fff0d8 !important;
   color: #4a211d !important;
   padding: 78px clamp(24px, 8vw, 120px) 100px !important;
@@ -2116,7 +2118,8 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   height: calc(var(--panel-count) * 100vh);
   height: calc(var(--panel-count) * 100svh);
   isolation: isolate;
-  background: #fff1dc;
+  background: #fff0d8;
+  border: 0;
   color: #451014;
 }
 .pokhars-horizontal-stage {
@@ -2475,7 +2478,8 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 .trend-art-caption { position:absolute; z-index:3; right:2%; bottom:3%; color:#8c6d39; font:900 8px var(--font-body); letter-spacing:.17em; }
 .pokhars-horizontal-panel {
   flex:0 0 100vw; width:100vw; padding:5vh 5.5vw; justify-content:center;
-  background:#fffdf8 !important;
+  background:#fff0d8 !important;
+  border:0 !important;
 }
 .pokhars-horizontal-panel::before,.pokhars-horizontal-panel::after { display:none; }
 .pokhars-horizontal-product-card {
