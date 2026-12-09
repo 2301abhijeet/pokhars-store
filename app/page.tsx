@@ -6,6 +6,7 @@ import { ShippingChecker } from "@/components/store/shipping-checker";
 import type { Product } from "@/lib/products";
 import { subscribeToPublishedProducts } from "@/lib/firebase/catalogue";
 import { AccountMenu } from "@/components/auth/account-menu";
+import { HorizontalProductStory } from "@/components/store/horizontal-product-story";
 import { useAuth } from "@/components/auth/auth-provider";
 import { subscribeToCustomerAddresses, type CustomerAddress } from "@/lib/firebase/addresses";
 import { getFirebaseAuth } from "@/lib/firebase/client";
@@ -65,6 +66,65 @@ const heroes = [
 ];
 
 const filters: Filter[] = ["All", "Classic", "Masala", "Fresh", "Cheesy", "Premium"];
+
+const horizontalDemoProducts: Product[] = [
+  {
+    id: "demo-roasted-makhana",
+    isDemo: true,
+    name: "Roasted Makhana",
+    flavour: "Peri-Peri",
+    category: "Masala",
+    price: 189,
+    weight: "83 g",
+    weightGrams: 83,
+    note: "A bold, tangy Peri-Peri flavour for a lively snack break.",
+    accent: "#f05a32",
+    ink: "#b83e24",
+    symbol: "✹",
+    mood: "PERI-PERI",
+    tagline: "A little heat. A lot of crunch.",
+    tag: "DEMO · NOT FOR SALE",
+    slug: "roasted-makhana",
+  },
+  {
+    id: "demo-classic-salted-makhana",
+    isDemo: true,
+    name: "Classic Salted Makhana",
+    flavour: "Lightly Salted",
+    category: "Classic",
+    price: 149,
+    mrp: 180,
+    weight: "83 g",
+    weightGrams: 83,
+    note: "A simple, lightly salted classic for everyday crunch.",
+    accent: "#0b694f",
+    ink: "#07543f",
+    symbol: "✳",
+    mood: "CLASSIC",
+    tagline: "Simple. Crisp. Always a classic.",
+    tag: "DEMO · NOT FOR SALE",
+    slug: "classic-salted-makhana",
+  },
+  {
+    id: "demo-classic-salted-makhana-03",
+    isDemo: true,
+    name: "Classic Salted Makhana",
+    flavour: "Lightly Salted",
+    category: "Classic",
+    price: 149,
+    mrp: 180,
+    weight: "83 g",
+    weightGrams: 83,
+    note: "A simple, lightly salted classic for everyday crunch.",
+    accent: "#0b694f",
+    ink: "#07543f",
+    symbol: "✳",
+    mood: "CLASSIC",
+    tagline: "Simple. Crisp. Always a classic.",
+    tag: "DEMO · NOT FOR SALE",
+    slug: "classic-salted-makhana",
+  },
+];
 
 function formatPrice(value: number) {
   return new Intl.NumberFormat("en-IN", {
@@ -596,6 +656,8 @@ export default function HomePage() {
           </div>
         </section>
       )}
+
+      <HorizontalProductStory products={horizontalDemoProducts} onAddToCart={addToCart} cartIsBusy={cartIsBusy} />
 
       <section className="brand-graphic-interlude" aria-labelledby="brand-graphic-title">
         <svg className="brand-graphic-wave" viewBox="0 0 1440 190" preserveAspectRatio="none" aria-hidden="true">
