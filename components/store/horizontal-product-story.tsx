@@ -49,10 +49,19 @@ export function HorizontalProductStory({
 
     const update = () => {
       frame = 0;
-      const scrollDistance = Math.max(1, section.offsetHeight - window.innerHeight);
+
+      // Match the vertical pin duration to the real rendered track width.
+      // This prevents the page from reaching empty space before the last panel
+      // when fonts, viewport size, or product content change the track width.
+      const horizontalDistance = Math.max(0, track.scrollWidth - stage.clientWidth);
+      const requiredSectionHeight = Math.ceil(stage.clientHeight + horizontalDistance);
+      if (Math.abs(section.offsetHeight - requiredSectionHeight) > 1) {
+        section.style.height = `${requiredSectionHeight}px`;
+      }
+
+      const scrollDistance = Math.max(1, horizontalDistance);
       const bounds = section.getBoundingClientRect();
       const progress = Math.min(1, Math.max(0, -bounds.top / scrollDistance));
-      const horizontalDistance = Math.max(0, track.scrollWidth - stage.clientWidth);
 
       track.style.transform = `translate3d(${-horizontalDistance * progress}px, 0, 0)`;
       if (progressRef.current) {
@@ -98,7 +107,7 @@ export function HorizontalProductStory({
         <div ref={trackRef} className="pokhars-horizontal-track">
           <article className="pokhars-horizontal-trend-panel" aria-label="Trending POKHAR’S flavours">
             <img className="pokhars-trend-leaf pokhars-trend-leaf-top" src="https://raw.githubusercontent.com/2301abhijeet/pokhars-store/feature/scroll-driven-cinematic-hero/public/images/01_green_leaf_branch.webp" alt="" aria-hidden="true" />
-            <img className="pokhars-trend-leaf pokhars-trend-leaf-bottom" src="/images/01_green_leaf_branch.webp" alt="" aria-hidden="true" />
+            <img className="pokhars-trend-leaf pokhars-trend-leaf-bottom" src="https://raw.githubusercontent.com/2301abhijeet/pokhars-store/feature/scroll-driven-cinematic-hero/public/images/01_green_leaf_branch.webp" alt="" aria-hidden="true" />
             <div className="pokhars-horizontal-trend-copy">
               <p>✳ THE POKHAR’S FLAVOUR CLUB</p>
               <h2>TRENDING</h2>
