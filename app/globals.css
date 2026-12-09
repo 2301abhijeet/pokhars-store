@@ -1206,7 +1206,7 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   width: clamp(112px, 13vw, 190px);
   top: -38px;
   left: -92px;
-  transform: rotate(-8deg);
+  transform: rotate(25deg);
 }
 .featured-floral-right {
   width: clamp(150px, 17vw, 245px);
