@@ -50,17 +50,17 @@ export function HorizontalProductStory({
     const update = () => {
       frame = 0;
 
-      // Measure the track's actual layout width, not scrollWidth. scrollWidth
-      // can include overflowing decorative/image content and overestimate the
-      // horizontal travel, which leaves the pinned section showing empty space.
+      // Use the rendered track layout width (not its overflow width) so
+      // decorative artwork cannot inflate the horizontal travel distance.
       const horizontalDistance = Math.max(0, track.offsetWidth - stage.clientWidth);
       const requiredSectionHeight = Math.ceil(stage.clientHeight + horizontalDistance);
       if (Math.abs(section.offsetHeight - requiredSectionHeight) > 1) {
         section.style.height = `${requiredSectionHeight}px`;
       }
 
-      // Use the section's real vertical scroll range after sizing it. This keeps
-      // the last horizontal panel aligned exactly with the end of the pin.
+      // The scroll range is the exact distance the sticky stage can remain
+      // pinned inside this section. Mapping against that range guarantees the
+      // final panel reaches the viewport edge exactly as the pin ends.
       const scrollDistance = Math.max(1, section.offsetHeight - stage.clientHeight);
       const bounds = section.getBoundingClientRect();
       const progress = Math.min(1, Math.max(0, -bounds.top / scrollDistance));
