@@ -1560,6 +1560,23 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 }
 
 
+/* Remove the hairline seam between the horizontal product showcase and story section. */
+.pokhars-horizontal-scroll,
+.pokhars-horizontal-stage,
+.pokhars-horizontal-track,
+.brand-graphic-interlude {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+.brand-graphic-interlude {
+  margin-top: -1px !important;
+}
+.brand-graphic-wave {
+  border: 0 !important;
+  outline: 0 !important;
+}
+
 /* Lift the graphic-section copy slightly, restoring the earlier spacing above the wave. */
 .brand-graphic-interlude > .brand-graphic-copy {
   transform: translateY(-32px) !important;
