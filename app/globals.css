@@ -1190,7 +1190,36 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   color: #4a211d;
   border-bottom: 1px solid rgba(104,18,23,.12);
 }
-.featured-showcase-inner { width: min(1440px, 100%); margin: 0 auto; }
+.featured-showcase-inner { position: relative; width: min(1440px, 100%); margin: 0 auto; }
+.featured-floral {
+  position: absolute;
+  z-index: 0;
+  display: block;
+  height: auto;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  transform-origin: 50% 50%;
+  animation: featuredFloralSway 16s ease-in-out infinite;
+}
+.featured-floral-left {
+  width: clamp(112px, 13vw, 190px);
+  top: -38px;
+  left: -92px;
+  transform: rotate(-8deg);
+}
+.featured-floral-right {
+  width: clamp(150px, 17vw, 245px);
+  right: -112px;
+  bottom: -34px;
+  transform: rotate(12deg);
+  animation-delay: -7s;
+}
+@keyframes featuredFloralSway {
+  0%, 100% { rotate: -5deg; }
+  50% { rotate: 5deg; }
+}
+.featured-showcase-heading, .featured-slide, .featured-showcase-controls { position: relative; z-index: 1; }
 .featured-showcase-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
 .featured-showcase-heading .section-kicker { margin: 0; color: #86191f; }
 .featured-showcase-heading > span { color: rgba(74,33,29,.58); font: 800 10px var(--font-body); letter-spacing: .16em; }
