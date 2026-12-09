@@ -32,7 +32,6 @@ export function HorizontalProductStory({
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
-  const progressRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     if (products.length < 2) return;
@@ -66,9 +65,6 @@ export function HorizontalProductStory({
       const progress = Math.min(1, Math.max(0, -bounds.top / scrollDistance));
 
       track.style.transform = `translate3d(${-horizontalDistance * progress}px, 0, 0)`;
-      if (progressRef.current) {
-        progressRef.current.style.transform = `scaleX(${progress})`;
-      }
     };
 
     const requestUpdate = () => {
@@ -223,9 +219,6 @@ export function HorizontalProductStory({
           </div>
         </div>
 
-        <div className="pokhars-horizontal-progress" aria-hidden="true">
-          <span ref={progressRef} />
-        </div>
       </div>
     </section>
   );
