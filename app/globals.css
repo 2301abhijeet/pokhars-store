@@ -1428,7 +1428,7 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   color: #f5c45d;
   font: 900 9px/1.4 var(--font-body);
   letter-spacing: .14em;
-  transform: rotate(-8deg);
+  transform: rotate(25deg);
 }
 @media (max-width: 760px) {
   .brand-graphic-interlude {
