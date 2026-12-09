@@ -2566,8 +2566,8 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 }
 .pokhars-trend-leaf-bottom {
   width: clamp(180px, 18vw, 250px);
-  left: -8%;
-  bottom: calc(21% - 2cm);
+  left: -5%;
+  bottom: 2%;
   transform-origin: 15% 85%;
   animation: pokhars-leaf-float-bottom 9.5s ease-in-out infinite;
 }
@@ -2581,7 +2581,7 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 }
 @media (max-width: 760px) {
   .pokhars-trend-leaf-top { width: clamp(135px, 27vw, 185px); top: calc(-1% - 1.5cm); left: -13%; }
-  .pokhars-trend-leaf-bottom { width: clamp(118px, 23vw, 165px); bottom: calc(15% - 2cm); left: -16%; }
+  .pokhars-trend-leaf-bottom { width: clamp(118px, 23vw, 165px); bottom: 1%; left: -8%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pokhars-trend-leaf { animation: none !important; }
