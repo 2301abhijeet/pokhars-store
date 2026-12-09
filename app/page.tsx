@@ -555,9 +555,6 @@ export default function HomePage() {
           <div className="featured-showcase-inner">
             <img className="featured-floral featured-floral-left" src="https://raw.githubusercontent.com/2301abhijeet/pokhars-store/feature/scroll-driven-cinematic-hero/public/images/pokhars-floral-art.webp" alt="" aria-hidden="true" />
             <img className="featured-floral featured-floral-right" src="https://raw.githubusercontent.com/2301abhijeet/pokhars-store/feature/scroll-driven-cinematic-hero/public/images/pokhars-floral-art.webp" alt="" aria-hidden="true" />
-            <div className="featured-showcase-heading">
-              <span>POKHAR’S PICKS</span>
-            </div>
             {(() => {
               const product = featuredProducts[featuredIndex % featuredProducts.length];
               return (
