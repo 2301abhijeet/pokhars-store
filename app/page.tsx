@@ -673,7 +673,6 @@ export default function HomePage() {
           <span className="brand-graphic-orbit orbit-b" />
           <img className="makhana-art-svg" src="/images/pokhars-brand-illustration.svg" alt="POKHAR’S Mithila-inspired brand illustration" />
           <span className="brand-graphic-stamp"><b>100%</b><small>BIHAR<br/>HEART</small></span>
-          <span className="brand-graphic-note">THE MAKHANA<br/>MOOD CLUB</span>
         </div>
       </section>
 
