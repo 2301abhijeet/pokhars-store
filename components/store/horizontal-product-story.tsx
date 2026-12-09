@@ -50,16 +50,18 @@ export function HorizontalProductStory({
     const update = () => {
       frame = 0;
 
-      // Match the vertical pin duration to the real rendered track width.
-      // This prevents the page from reaching empty space before the last panel
-      // when fonts, viewport size, or product content change the track width.
-      const horizontalDistance = Math.max(0, track.scrollWidth - stage.clientWidth);
+      // Measure the track's actual layout width, not scrollWidth. scrollWidth
+      // can include overflowing decorative/image content and overestimate the
+      // horizontal travel, which leaves the pinned section showing empty space.
+      const horizontalDistance = Math.max(0, track.offsetWidth - stage.clientWidth);
       const requiredSectionHeight = Math.ceil(stage.clientHeight + horizontalDistance);
       if (Math.abs(section.offsetHeight - requiredSectionHeight) > 1) {
         section.style.height = `${requiredSectionHeight}px`;
       }
 
-      const scrollDistance = Math.max(1, horizontalDistance);
+      // Use the section's real vertical scroll range after sizing it. This keeps
+      // the last horizontal panel aligned exactly with the end of the pin.
+      const scrollDistance = Math.max(1, section.offsetHeight - stage.clientHeight);
       const bounds = section.getBoundingClientRect();
       const progress = Math.min(1, Math.max(0, -bounds.top / scrollDistance));
 
