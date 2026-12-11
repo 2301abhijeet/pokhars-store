@@ -1251,6 +1251,25 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   object-fit: contain;
   filter: drop-shadow(0 15px 20px rgba(50,28,16,.16));
 }
+.featured-botanical-backdrop {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+}
+.featured-slide-visual > .featured-botanical-product {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 690px);
+  height: clamp(300px, 36vw, 470px);
+  object-fit: contain;
+  filter: none;
+}
+@media (max-width: 700px) {
+  .featured-slide-visual > .featured-botanical-product {
+    height: clamp(250px, 78vw, 340px);
+    width: 100%;
+  }
+}
 .featured-slide-tag {
   position: absolute;
   top: 22px;
