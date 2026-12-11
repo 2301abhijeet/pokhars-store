@@ -14,6 +14,33 @@ import { subscribeToPublishedProducts } from "@/lib/firebase/catalogue";
 import type { Product } from "@/lib/products";
 
 const isDemoCatalogueMode = process.env.NEXT_PUBLIC_CATALOGUE_DEMO_MODE === "true";
+const linkedDemoProducts: Product[] = [
+  {
+    id: "demo-roasted-makhana", isDemo: true, name: "Roasted Makhana",
+    flavour: "Peri-Peri", category: "Masala", price: 189, weight: "83 g",
+    weightGrams: 83, note: "A bold, tangy Peri-Peri flavour for a lively snack break.",
+    accent: "#f05a32", ink: "#b83e24", symbol: "✹", mood: "PERI-PERI",
+    tagline: "A little heat. A lot of crunch.", tag: "DEMO · NOT FOR SALE",
+    slug: "roasted-makhana",
+  },
+  {
+    id: "demo-classic-salted-makhana", isDemo: true, name: "Classic Salted Makhana",
+    flavour: "Lightly Salted", category: "Classic", price: 149, mrp: 180, weight: "83 g",
+    weightGrams: 83, note: "A simple, lightly salted classic for everyday crunch.",
+    accent: "#0b694f", ink: "#07543f", symbol: "✳", mood: "CLASSIC",
+    tagline: "Simple. Crisp. Always a classic.", tag: "DEMO · NOT FOR SALE",
+    slug: "classic-salted-makhana",
+  },
+  {
+    id: "demo-classic-salted-makhana-03", isDemo: true, name: "Classic Salted Makhana",
+    flavour: "Lightly Salted", category: "Classic", price: 149, mrp: 180, weight: "83 g",
+    weightGrams: 83, note: "A simple, lightly salted classic for everyday crunch.",
+    accent: "#0b694f", ink: "#07543f", symbol: "✳", mood: "CLASSIC",
+    tagline: "Simple. Crisp. Always a classic.", tag: "DEMO · NOT FOR SALE",
+    slug: "classic-salted-makhana",
+  },
+];
+
 
 function money(value: number) {
   return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(value);
@@ -82,12 +109,14 @@ export default function ProductDetailPage() {
   }, []);
 
   const product = useMemo(
-    () => products.find((item) => item.id === slug || item.slug === slug),
+    () => products.find((item) => item.id === slug || item.slug === slug)
+      ?? linkedDemoProducts.find((item) => item.slug === slug),
     [products, slug],
   );
   const recommendations = useMemo(() => {
     if (!product) return [];
-    return products
+    const available = products.length > 0 ? products : linkedDemoProducts;
+    return available
       .filter((item) => item.id !== product.id)
       .sort((a, b) => Number(b.category === product.category) - Number(a.category === product.category))
       .slice(0, 4);
