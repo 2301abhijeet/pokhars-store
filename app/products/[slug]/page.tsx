@@ -272,6 +272,10 @@ export default function ProductDetailPage() {
         </section>
       )}
 
+      <section className="product-delivery-feature" aria-label="POKHAR’S delivery rider">
+        <MakhanaDeliveryAnimation />
+      </section>
+
       <section className="product-detail-related">
         <div className="product-detail-related-heading">
           <div><p className="section-kicker">MORE TO LOVE</p><h2>You may also like</h2></div>
@@ -300,8 +304,6 @@ export default function ProductDetailPage() {
             <p>As soon as other approved POKHAR’S flavours are published, you’ll find them here.</p>
           </div>
         )}
-        <MakhanaDeliveryAnimation />
-        </div>
       </section>
     </main>
   );
