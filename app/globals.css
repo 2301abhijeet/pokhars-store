@@ -2638,19 +2638,19 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   z-index:2;
   pointer-events:none;
 }
-.makhana-rider-wheel-cover-rear { left:15.3%; top:60%; }
-.makhana-rider-wheel-cover-front { left:66.3%; top:60%; }
+.makhana-rider-wheel-cover-rear { left:15.3%; top:63%; }
+.makhana-rider-wheel-cover-front { left:66.3%; top:63%; }
 .makhana-rider-wheel {
   z-index:3;
   transform-origin:50% 50%;
-  animation:makhana-wheel-roll .72s linear infinite !important;
+  animation:makhana-wheel-roll 5.8s linear 0s 8 forwards !important;
   animation-play-state:paused;
   backface-visibility:hidden;
 }
 .makhana-rider.is-moving .makhana-rider-wheel { animation-play-state:running; }
-.makhana-rider-wheel-rear { width:25.5%; left:15.3%; top:60%; }
-.makhana-rider-wheel-front { width:25.5%; left:66.3%; top:60%; }
-@keyframes makhana-wheel-roll { to { transform:rotate(360deg); } }
+.makhana-rider-wheel-rear { width:25.5%; left:15.3%; top:63%; }
+.makhana-rider-wheel-front { width:25.5%; left:66.3%; top:63%; }
+@keyframes makhana-wheel-roll { to { transform:rotate(2880deg); } }
 @media (max-width:760px) {
   .product-detail-related-content { grid-template-columns:1fr; gap:12px; }
   .product-detail-related-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
