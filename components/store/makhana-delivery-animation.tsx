@@ -28,6 +28,8 @@ export function MakhanaDeliveryAnimation() {
       <div className={`makhana-delivery-rider${started ? " is-moving" : ""}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="makhana-rider-body" src="/images/pokhars-delivery-rider-transparent.png" alt="POKHAR’S delivery rider on a scooter" />
+        <span className="makhana-rider-wheel-cover makhana-rider-wheel-cover-rear" aria-hidden="true" />
+        <span className="makhana-rider-wheel-cover makhana-rider-wheel-cover-front" aria-hidden="true" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="makhana-rider-wheel makhana-rider-wheel-rear" src="/images/pokhars-rear-wheel.png" alt="" aria-hidden="true" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
