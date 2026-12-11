@@ -10,14 +10,14 @@ export function MakhanaDeliveryAnimation() {
     const node = trackRef.current;
     if (!node) return;
     const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
+      if (entry.isIntersecting && !started) {
         setStarted(true);
         observer.disconnect();
       }
-    }, { threshold: 0.25 });
+    }, { threshold: 0.2 });
     observer.observe(node);
     return () => observer.disconnect();
-  }, []);
+  }, [started]);
 
   return (
     <div className="makhana-delivery-track" ref={trackRef} aria-label="POKHAR’S delivery rider animation">
