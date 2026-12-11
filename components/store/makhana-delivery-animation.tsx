@@ -39,9 +39,9 @@ export function MakhanaDeliveryAnimation() {
         <img className="makhana-rider-body" src="/images/pokhars-delivery-rider-transparent.png" alt="POKHAR’S delivery rider on a scooter" />
         {/* Wheels sit behind the scooter body and show through the two transparent wheel cut-outs. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="makhana-rider-wheel makhana-rider-wheel-rear" src="/images/pokhars-rear-wheel.png" alt="" aria-hidden="true" />
+        <span className="makhana-rider-wheel makhana-rider-wheel-rear" aria-hidden="true"><img src="/images/pokhars-rear-wheel.png" alt="" /></span>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="makhana-rider-wheel makhana-rider-wheel-front" src="/images/pokhars-front-wheel.png" alt="" aria-hidden="true" />
+        <span className="makhana-rider-wheel makhana-rider-wheel-front" aria-hidden="true"><img src="/images/pokhars-front-wheel.png" alt="" /></span>
       </div>
     </div>
   );
