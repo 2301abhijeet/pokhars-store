@@ -2600,7 +2600,7 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 
 
 /* POKHAR'S rider: one-shot horizontal run beside the related-product cards */
-.product-detail-related-content { min-width:0; }
+.product-detail-related-content { display:grid; grid-template-columns:minmax(0, 1fr) minmax(320px, 1fr); align-items:center; gap:clamp(22px,3vw,44px); min-width:0; }
 .makhana-delivery-track {
   position:relative;
   width:100%;
