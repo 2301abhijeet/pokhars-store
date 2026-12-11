@@ -627,6 +627,7 @@ a { color: inherit; text-decoration: none; }
 .product-detail-section h2 { margin: 0 0 12px; color: var(--yellow); font: 700 22px var(--font-display); }
 .product-detail-section p { margin: 0; color: rgba(255,240,207,.82); font-size: 11px; line-height: 1.8; white-space: pre-line; overflow-wrap: anywhere; }
 .product-detail-related { width: min(1160px,88%); margin: 0 auto; padding: 18px 0 80px; }
+.product-detail-related-content { display:grid; grid-template-columns:minmax(0, 1.08fr) minmax(300px, .92fr); align-items:center; gap:clamp(20px,3vw,42px); }
 .product-detail-related-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
 .product-detail-related-heading .section-kicker { color: var(--pink); }
 .product-detail-related-heading h2 { margin: 0; color: var(--cream); font: 700 clamp(29px,4vw,43px) var(--font-display); }
@@ -2596,27 +2597,28 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 }
 
 
-/* POKHAR'S delivery rider — one-shot straight-line journey below recommendations */
+/* POKHAR'S rider: one-shot horizontal run beside the related-product cards */
+.product-detail-related-content { min-width:0; }
 .makhana-delivery-track {
-  position: relative;
-  width: 100%;
-  height: clamp(150px, 22vw, 260px);
-  margin-top: clamp(18px, 3vw, 34px);
-  overflow: hidden;
-  pointer-events: none;
+  position:relative;
+  width:100%;
+  height:clamp(170px,22vw,250px);
+  overflow:hidden;
+  pointer-events:none;
+  container-type:inline-size;
 }
 .makhana-delivery-rider {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: clamp(190px, 24vw, 300px);
-  aspect-ratio: 1448 / 1086;
-  transform: translateX(-115%);
-  will-change: transform;
+  position:absolute;
+  left:0;
+  bottom:0;
+  width:clamp(190px,23cqw,300px);
+  aspect-ratio:1448 / 1086;
+  transform:translateX(0);
+  will-change:transform;
 }
 .makhana-delivery-rider.is-moving {
-  transform: translateX(calc(100cqw - 100%));
-  transition: transform 5.8s cubic-bezier(.22,.72,.24,1);
+  transform:translateX(calc(100cqw - 100%));
+  transition:transform 5.8s cubic-bezier(.22,.72,.24,1);
 }
 .makhana-rider-body,.makhana-rider-wheel {
   position:absolute;
@@ -2625,15 +2627,15 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   object-fit:contain;
 }
 .makhana-rider-body { inset:0; width:100%; z-index:2; }
-.makhana-rider-wheel { z-index:1; animation: makhana-wheel-roll .72s linear infinite; animation-play-state:paused; }
+.makhana-rider-wheel { z-index:3; animation:makhana-wheel-roll .72s linear infinite; animation-play-state:paused; }
 .makhana-rider.is-moving .makhana-rider-wheel { animation-play-state:running; }
 .makhana-rider-wheel-rear { width:27.5%; left:13.4%; top:65.5%; }
 .makhana-rider-wheel-front { width:27.5%; left:64.5%; top:65.5%; }
 @keyframes makhana-wheel-roll { to { transform:rotate(360deg); } }
 @media (max-width:760px) {
-  .makhana-delivery-track { height:150px; margin-top:18px; }
-  .makhana-delivery-rider { width:190px; }
-  .makhana-delivery-rider.is-moving { transform:translateX(calc(100cqw - 100%)); }
+  .product-detail-related-content { grid-template-columns:1fr; gap:10px; }
+  .makhana-delivery-track { height:155px; }
+  .makhana-delivery-rider { width:clamp(175px,48cqw,230px); }
 }
 @media (prefers-reduced-motion:reduce) {
   .makhana-delivery-rider.is-moving { transition:none; transform:translateX(calc(100cqw - 100%)); }
