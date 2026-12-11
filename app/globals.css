@@ -2619,7 +2619,7 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   position:absolute;
   left:0;
   bottom:0;
-  width:clamp(270px,29cqw,370px);
+  width:clamp(310px,38cqw,450px);
   aspect-ratio:1448 / 1086;
   transform:translate3d(0,0,0);
   will-change:transform;
@@ -2658,14 +2658,14 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 .makhana-rider.is-moving .makhana-rider-wheel { animation-play-state:running; }
 .makhana-rider-wheel-rear { width:30%; left:8%; top:68%; }
 .makhana-rider-wheel-front { width:30%; left:69%; top:68%; }
-@keyframes makhana-wheel-roll { to { transform:rotate(2880deg); } }
+@keyframes makhana-wheel-roll { from { transform:rotate(0deg); } to { transform:rotate(1620deg); } }
 @media (max-width:760px) {
   .product-detail-related-content { grid-template-columns:1fr; gap:12px; }
   .product-detail-related-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .product-delivery-feature { width:100%; margin-top:8px; padding:0 0 12px; }
   .product-delivery-feature .makhana-delivery-track { height:220px; }
   .makhana-delivery-track { height:220px; }
-  .makhana-delivery-rider { width:clamp(230px,64cqw,300px); }
+  .makhana-delivery-rider { width:clamp(260px,72cqw,350px); }
 }
 @media (max-width:420px) {
   .product-detail-related-grid { grid-template-columns:1fr; }
