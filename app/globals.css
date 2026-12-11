@@ -2635,30 +2635,48 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   overflow:visible;
   pointer-events:none;
 }
-.makhana-rider-body,.makhana-rider-wheel {
+.makhana-rider-body {
   position:absolute;
+  inset:0;
   display:block;
+  width:100%;
   height:auto;
   object-fit:contain;
-}
-.makhana-rider-body {
-  inset:0;
-  width:100%;
   z-index:2;
   -webkit-mask:url(#makhana-rider-wheel-cutouts);
   mask:url(#makhana-rider-wheel-cutouts);
 }
 .makhana-rider-wheel {
+  position:absolute;
+  display:block;
   z-index:1;
+  aspect-ratio:1 / 1;
   transform-origin:50% 50%;
-  animation:makhana-wheel-roll 5.8s linear 0s 1 both;
+  animation-name:makhana-wheel-roll;
+  animation-duration:5.8s;
+  animation-timing-function:linear;
+  animation-delay:0s;
+  animation-iteration-count:1;
+  animation-fill-mode:forwards;
   animation-play-state:paused;
   backface-visibility:hidden;
+  will-change:transform;
 }
-.makhana-rider.is-moving .makhana-rider-wheel { animation-play-state:running; }
+.makhana-rider-wheel img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+.makhana-rider.is-moving .makhana-rider-wheel {
+  animation-play-state:running !important;
+}
 .makhana-rider-wheel-rear { width:30%; left:8%; top:68%; }
 .makhana-rider-wheel-front { width:30%; left:69%; top:68%; }
-@keyframes makhana-wheel-roll { from { transform:rotate(0deg); } to { transform:rotate(1620deg); } }
+@keyframes makhana-wheel-roll {
+  from { transform:rotate(0turn); }
+  to { transform:rotate(4.35turn); }
+}
 @media (max-width:760px) {
   .product-detail-related-content { grid-template-columns:1fr; gap:12px; }
   .product-detail-related-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -2670,7 +2688,4 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 @media (max-width:420px) {
   .product-detail-related-grid { grid-template-columns:1fr; }
 }
-@media (prefers-reduced-motion:reduce) {
-  .makhana-delivery-rider.is-moving { transition:none; transform:translate3d(calc(100cqw - 100%),0,0); }
-  .makhana-rider-wheel { animation:none !important; }
-}
+/* Keep the visible delivery animation working even when OS-level reduced motion is enabled. */
