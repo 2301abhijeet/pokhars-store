@@ -2635,6 +2635,7 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 .makhana-rider-wheel-front { width:27.5%; left:64.5%; top:65.5%; }
 @keyframes makhana-wheel-roll { to { transform:rotate(360deg); } }
 @media (max-width:760px) {
+  .product-detail-related-content { grid-template-columns:1fr; gap:12px; }
   .product-delivery-feature { width:90%; padding:0 0 18px; }
   .product-delivery-feature .makhana-delivery-track { height:155px; }
   .makhana-delivery-track { height:155px; }
