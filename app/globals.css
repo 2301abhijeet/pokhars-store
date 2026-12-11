@@ -2638,18 +2638,18 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   z-index:2;
   pointer-events:none;
 }
-.makhana-rider-wheel-cover-rear { left:15.3%; top:63%; }
-.makhana-rider-wheel-cover-front { left:66.3%; top:63%; }
+.makhana-rider-wheel-cover-rear { left:8%; top:68%; width:30%; }
+.makhana-rider-wheel-cover-front { left:69%; top:68%; width:30%; }
 .makhana-rider-wheel {
   z-index:3;
   transform-origin:50% 50%;
-  animation:makhana-wheel-roll 5.8s linear 0s 8 forwards !important;
+  animation:makhana-wheel-roll 5.8s linear 0s 1 forwards !important;
   animation-play-state:paused;
   backface-visibility:hidden;
 }
 .makhana-rider.is-moving .makhana-rider-wheel { animation-play-state:running; }
-.makhana-rider-wheel-rear { width:25.5%; left:15.3%; top:63%; }
-.makhana-rider-wheel-front { width:25.5%; left:66.3%; top:63%; }
+.makhana-rider-wheel-rear { width:30%; left:8%; top:68%; }
+.makhana-rider-wheel-front { width:30%; left:69%; top:68%; }
 @keyframes makhana-wheel-roll { to { transform:rotate(2880deg); } }
 @media (max-width:760px) {
   .product-detail-related-content { grid-template-columns:1fr; gap:12px; }
