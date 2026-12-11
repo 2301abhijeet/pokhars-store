@@ -6,7 +6,7 @@ import { useParams } from "next/navigation";
 import { AccountMenu } from "@/components/auth/account-menu";
 import { ShippingChecker } from "@/components/store/shipping-checker";
 import { MakhanaDeliveryAnimation } from "@/components/store/makhana-delivery-animation";
-import { MakhanaDeliveryAnimation } from "@/components/store/makhana-delivery-animation";
+
 import { useAuth } from "@/components/auth/auth-provider";
 import { mergeGuestCartIntoCloud, saveCloudCartItem, subscribeToCloudCart } from "@/lib/firebase/cart";
 import type { CartQuantities } from "@/lib/firebase/cart";
