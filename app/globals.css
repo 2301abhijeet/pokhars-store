@@ -2594,3 +2594,48 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 @media (prefers-reduced-motion: reduce) {
   .pokhars-trend-leaf { animation: none !important; }
 }
+
+
+/* POKHAR'S delivery rider — one-shot straight-line journey below recommendations */
+.makhana-delivery-track {
+  position: relative;
+  width: 100%;
+  height: clamp(150px, 22vw, 260px);
+  margin-top: clamp(18px, 3vw, 34px);
+  overflow: hidden;
+  pointer-events: none;
+}
+.makhana-delivery-rider {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: clamp(190px, 24vw, 300px);
+  aspect-ratio: 1448 / 1086;
+  transform: translateX(-115%);
+  will-change: transform;
+}
+.makhana-delivery-rider.is-moving {
+  transform: translateX(calc(100cqw - 100%));
+  transition: transform 5.8s cubic-bezier(.22,.72,.24,1);
+}
+.makhana-rider-body,.makhana-rider-wheel {
+  position:absolute;
+  display:block;
+  height:auto;
+  object-fit:contain;
+}
+.makhana-rider-body { inset:0; width:100%; z-index:2; }
+.makhana-rider-wheel { z-index:1; animation: makhana-wheel-roll .72s linear infinite; animation-play-state:paused; }
+.makhana-rider.is-moving .makhana-rider-wheel { animation-play-state:running; }
+.makhana-rider-wheel-rear { width:27.5%; left:13.4%; top:65.5%; }
+.makhana-rider-wheel-front { width:27.5%; left:64.5%; top:65.5%; }
+@keyframes makhana-wheel-roll { to { transform:rotate(360deg); } }
+@media (max-width:760px) {
+  .makhana-delivery-track { height:150px; margin-top:18px; }
+  .makhana-delivery-rider { width:190px; }
+  .makhana-delivery-rider.is-moving { transform:translateX(calc(100cqw - 100%)); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .makhana-delivery-rider.is-moving { transition:none; transform:translateX(calc(100cqw - 100%)); }
+  .makhana-rider-wheel { animation:none !important; }
+}
