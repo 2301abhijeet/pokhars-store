@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { AccountMenu } from "@/components/auth/account-menu";
 import { ShippingChecker } from "@/components/store/shipping-checker";
+import { MakhanaDeliveryAnimation } from "@/components/store/makhana-delivery-animation";
 import { useAuth } from "@/components/auth/auth-provider";
 import { mergeGuestCartIntoCloud, saveCloudCartItem, subscribeToCloudCart } from "@/lib/firebase/cart";
 import type { CartQuantities } from "@/lib/firebase/cart";
@@ -298,6 +299,7 @@ export default function ProductDetailPage() {
             <p>As soon as other approved POKHAR’S flavours are published, you’ll find them here.</p>
           </div>
         )}
+        <MakhanaDeliveryAnimation />
       </section>
     </main>
   );
