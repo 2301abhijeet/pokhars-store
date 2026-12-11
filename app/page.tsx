@@ -613,21 +613,19 @@ export default function HomePage() {
       {featuredProducts.length > 0 && (
         <section className="featured-showcase" aria-label="Featured POKHAR'S products">
           <div className="featured-showcase-inner">
-            <img className="featured-floral featured-floral-left" src="https://raw.githubusercontent.com/2301abhijeet/pokhars-store/feature/scroll-driven-cinematic-hero/public/images/pokhars-floral-art.webp" alt="" aria-hidden="true" />
-            <img className="featured-floral featured-floral-right" src="https://raw.githubusercontent.com/2301abhijeet/pokhars-store/feature/scroll-driven-cinematic-hero/public/images/pokhars-floral-art.webp" alt="" aria-hidden="true" />
+            <div className="featured-botanical-backdrop" aria-hidden="true" />
             {(() => {
               const product = featuredProducts[featuredIndex % featuredProducts.length];
               return (
                 <div className="featured-slide" key={product.id}>
                   <div className="featured-slide-visual" style={{ "--flavour": product.accent, "--flavour-ink": product.ink } as React.CSSProperties}>
-                    {product.imageUrl ? (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img src={product.imageUrl} alt={product.name + " makhana pack"} />
-                    ) : (
-                      <div className="featured-pack-fallback">
-                        <span>POKHAR’S</span><b>{product.name}</b><small>ROASTED MAKHANA · {product.weight}</small><i>{product.symbol}</i>
-                      </div>
-                    )}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      className="featured-botanical-product"
+                      src="/images/Madhubani%20Makhana%20Botanical%20Arrangement.png"
+                      alt="POKHAR’S roasted makhana jar framed by illustrated Madhubani leaves"
+                      fetchPriority="high"
+                    />
                     {product.tag && <span className="featured-slide-tag">{product.tag}</span>}
                   </div>
                   <div className="featured-slide-copy">
