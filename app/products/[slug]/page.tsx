@@ -301,6 +301,8 @@ export default function ProductDetailPage() {
             <p>As soon as other approved POKHAR’S flavours are published, you’ll find them here.</p>
           </div>
         )}
+        </div>
+        <div className="product-delivery-feature">
           <MakhanaDeliveryAnimation />
         </div>
       </section>
