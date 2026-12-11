@@ -277,6 +277,7 @@ export default function ProductDetailPage() {
           <div><p className="section-kicker">MORE TO LOVE</p><h2>You may also like</h2></div>
           <Link href="/#flavours" className="story-link">ALL FLAVOURS ↗</Link>
         </div>
+        <div className="product-detail-related-content">
         {recommendations.length > 0 ? (
           <div className="product-detail-related-grid">
             {recommendations.map((item) => (
@@ -300,6 +301,7 @@ export default function ProductDetailPage() {
           </div>
         )}
         <MakhanaDeliveryAnimation />
+        </div>
       </section>
     </main>
   );
