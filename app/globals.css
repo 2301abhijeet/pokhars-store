@@ -1242,14 +1242,66 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   height: 100%;
   min-height: 300px;
   padding: 30px;
+  overflow: hidden;
+  isolation: isolate;
   background: color-mix(in srgb, var(--flavour, #d9b56a) 12%, #fff0dc);
 }
-.featured-slide-visual > img {
+.featured-slide-visual > .featured-botanical-leaves {
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: 50%;
+  display: block;
+  width: min(92%, 570px);
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+  filter: none;
+  pointer-events: none;
+  user-select: none;
+  transform: translate(-50%, -50%);
+  transform-origin: 50% 50%;
+  animation: featuredBotanicalSway 13s ease-in-out infinite;
+}
+.featured-slide-visual > .featured-product-jar {
+  position: relative;
+  z-index: 1;
   display: block;
   width: 100%;
   height: clamp(260px, 31vw, 420px);
   object-fit: contain;
   filter: drop-shadow(0 15px 20px rgba(50,28,16,.16));
+  transform-origin: 50% 86%;
+  animation: featuredJarFloat 5.8s ease-in-out infinite;
+  will-change: transform;
+}
+@keyframes featuredBotanicalSway {
+  0%, 100% { transform: translate(-50%, -50%) rotate(-1.2deg) scale(1); }
+  50% { transform: translate(-50%, -50%) rotate(1.2deg) scale(1.025); }
+}
+@keyframes featuredJarFloat {
+  0%, 100% { transform: translateY(0) rotate(-.35deg); }
+  50% { transform: translateY(-9px) rotate(.45deg); }
+}
+@keyframes featuredVisualParallax {
+  from { transform: translateY(16px) scale(.99); }
+  to { transform: translateY(-16px) scale(1.01); }
+}
+@supports (animation-timeline: view()) {
+  .featured-slide-visual {
+    animation: featuredVisualParallax linear both;
+    animation-timeline: view();
+    animation-range: cover 0% cover 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .featured-slide-visual,
+  .featured-slide-visual > .featured-botanical-leaves,
+  .featured-slide-visual > .featured-product-jar {
+    animation: none !important;
+    transform: none !important;
+    will-change: auto;
+  }
 }
 .featured-slide-tag {
   position: absolute;
@@ -1302,6 +1354,8 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   .featured-slide { grid-template-columns: 1fr; min-height: 0; border-radius: 14px; }
   .featured-slide-visual { min-height: 230px; padding: 18px; }
   .featured-slide-visual > img { height: clamp(210px, 62vw, 300px); }
+  .featured-slide-visual > .featured-botanical-leaves { width: min(96%, 430px); height: auto; max-height: 100%; }
+  .featured-slide-visual > .featured-product-jar { height: clamp(210px, 62vw, 300px); }
   .featured-pack-fallback { width: 42%; min-height: 215px; }
   .featured-slide-copy { padding: 23px 22px 26px; }
   .featured-slide-copy h2 { font-size: clamp(31px, 9vw, 44px); }
