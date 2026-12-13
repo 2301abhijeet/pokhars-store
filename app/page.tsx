@@ -620,12 +620,9 @@ export default function HomePage() {
               return (
                 <div className="featured-slide" key={product.id}>
                   <div className="featured-slide-visual" style={{ "--flavour": product.accent, "--flavour-ink": product.ink } as React.CSSProperties}>
-                    {/* Transparent Mithila botanical artwork only; product photo stays admin-controlled. */}
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img className="featured-botanical-leaves" src="/images/pokhars-mithila-leaves.png" alt="" aria-hidden="true" />
                     {product.imageUrl ? (
                       /* eslint-disable-next-line @next/next/no-img-element */
-                      <img className="featured-product-jar" src={product.imageUrl} alt={product.name} />
+                      <img src={product.imageUrl} alt={product.name} />
                     ) : (
                       <div className="featured-pack-fallback">
                         <span>POKHAR’S</span><b>{product.name}</b><small>ROASTED MAKHANA · {product.weight}</small><i>{product.symbol}</i>
