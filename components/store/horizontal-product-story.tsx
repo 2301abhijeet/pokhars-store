@@ -213,7 +213,7 @@ export function HorizontalProductStory({
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     className="pokhars-horizontal-product-leaves"
-                    src="/images/pokhars-product-botanical-leaves.svg"
+                    src="/images/Madhubani%20Makhana%20Botanical%20Arrangement.png"
                     alt=""
                     aria-hidden="true"
                   />
