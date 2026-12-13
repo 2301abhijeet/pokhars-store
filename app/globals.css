@@ -2738,3 +2738,67 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
     background: #86191f !important;
   }
 }
+
+
+/* Real product showcase: admin-uploaded pack image with subtle botanical motion. */
+.pokhars-horizontal-art {
+  --product-tilt-x: 0deg;
+  --product-tilt-y: 0deg;
+  --product-shift-x: 0px;
+  --product-shift-y: 0px;
+  isolation: isolate;
+  perspective: 1100px;
+}
+.pokhars-horizontal-product-leaves {
+  position: absolute;
+  z-index: 1;
+  inset: 3% 0 0;
+  width: min(100%, 590px);
+  height: 94%;
+  margin: auto;
+  object-fit: contain;
+  pointer-events: none;
+  opacity: .92;
+  animation: pokhars-product-leaves-drift 11s ease-in-out infinite;
+}
+.pokhars-horizontal-product-float {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  transform: translate3d(var(--product-shift-x), var(--product-shift-y), 0)
+    rotateX(var(--product-tilt-x)) rotateY(var(--product-tilt-y));
+  transform-style: preserve-3d;
+  animation: pokhars-product-hover 5.8s ease-in-out infinite;
+  transition: transform .28s ease-out;
+  will-change: transform;
+}
+.pokhars-horizontal-product-image {
+  display: block;
+  position: relative;
+  z-index: 2;
+  width: min(78%, 470px);
+  height: 100%;
+  max-height: 620px;
+  object-fit: contain;
+  filter: drop-shadow(0 26px 25px rgba(69,16,20,.18));
+}
+@keyframes pokhars-product-hover {
+  0%,100% { transform: translate3d(var(--product-shift-x),calc(var(--product-shift-y) + 0px),0) rotateX(var(--product-tilt-x)) rotateY(var(--product-tilt-y)); }
+  50% { transform: translate3d(var(--product-shift-x),calc(var(--product-shift-y) - 11px),0) rotateX(var(--product-tilt-x)) rotateY(var(--product-tilt-y)); }
+}
+@keyframes pokhars-product-leaves-drift {
+  0%,100% { transform: translate3d(0,0,0) rotate(-1deg); }
+  50% { transform: translate3d(5px,-8px,0) rotate(1.2deg); }
+}
+@media (max-width:760px) {
+  .pokhars-horizontal-product-leaves { width: 108%; height: 96%; }
+  .pokhars-horizontal-product-image { width: auto; max-width: 68%; height: 100%; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .pokhars-horizontal-product-leaves,.pokhars-horizontal-product-float { animation:none !important; }
+  .pokhars-horizontal-product-float { transform:none !important; transition:none !important; }
+}
