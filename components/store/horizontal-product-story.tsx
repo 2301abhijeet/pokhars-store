@@ -218,14 +218,22 @@ export function HorizontalProductStory({
                     aria-hidden="true"
                   />
                   <div className="pokhars-horizontal-product-float">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      className="pokhars-horizontal-product-image"
-                      src={product.imageUrl || "/images/Madhubhani%20Roasted%20Makhana%20Jar%20Packaging-2.png"}
-                      alt={product.name + " roasted makhana pack"}
-                      loading={index === 0 ? "eager" : "lazy"}
-                      decoding="async"
-                    />
+                    {product.imageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        className="pokhars-horizontal-product-image"
+                        src={product.imageUrl}
+                        alt={product.name + " roasted makhana pack"}
+                        loading={index === 0 ? "eager" : "lazy"}
+                        decoding="async"
+                      />
+                    ) : (
+                      <div className="pokhars-horizontal-image-prompt">
+                        <span>✳</span>
+                        <strong>YOUR PRODUCT IMAGE</strong>
+                        <small>UPLOAD FROM ADMIN PANEL</small>
+                      </div>
+                    )}
                   </div>
                   <span className="pokhars-horizontal-art-caption">MAKHANA WITH A MOOD</span>
                 </div>
