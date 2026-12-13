@@ -641,7 +641,7 @@ export default function HomePage() {
                     >
                       {/* Decorative transparent botanical layer; product artwork remains admin-controlled. */}
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img className="featured-product-leaves" src="/images/pokhars-product-botanical-leaves.svg" alt="" aria-hidden="true" />
+                      <img className="featured-product-leaves" src="/images/Madhubani%20Makhana%20Botanical%20Arrangement.png" alt="" aria-hidden="true" />
                       <div className="featured-product-float">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
