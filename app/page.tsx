@@ -620,14 +620,9 @@ export default function HomePage() {
               return (
                 <div className="featured-slide" key={product.id}>
                   <div className="featured-slide-visual" style={{ "--flavour": product.accent, "--flavour-ink": product.ink } as React.CSSProperties}>
-                    {product.imageUrl ? (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img src={product.imageUrl} alt={product.name} />
-                    ) : (
-                      <div className="featured-pack-fallback">
-                        <span>POKHAR’S</span><b>{product.name}</b><small>ROASTED MAKHANA · {product.weight}</small><i>{product.symbol}</i>
-                      </div>
-                    )}
+                    {/* Admin-uploaded product image, with the original POKHAR jar as a safe fallback. */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={product.imageUrl || "/images/Madhubani%20Roasted%20Makhana%20Jar%20Packaging-2.png"} alt={product.name + " makhana pack"} />
                     {product.tag && <span className="featured-slide-tag">{product.tag}</span>}
                   </div>
                   <div className="featured-slide-copy">
