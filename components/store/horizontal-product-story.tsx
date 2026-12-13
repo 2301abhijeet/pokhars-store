@@ -187,27 +187,46 @@ export function HorizontalProductStory({
                   </div>
                 </div>
 
-                <div className="pokhars-horizontal-art">
+                <div
+                  className="pokhars-horizontal-art"
+                  onPointerMove={(event) => {
+                    if (event.pointerType !== "mouse") return;
+                    const bounds = event.currentTarget.getBoundingClientRect();
+                    const x = (event.clientX - bounds.left) / bounds.width;
+                    const y = (event.clientY - bounds.top) / bounds.height;
+                    event.currentTarget.style.setProperty("--product-tilt-x", ((0.5 - y) * 6).toFixed(2) + "deg");
+                    event.currentTarget.style.setProperty("--product-tilt-y", ((x - 0.5) * 8).toFixed(2) + "deg");
+                    event.currentTarget.style.setProperty("--product-shift-x", ((x - 0.5) * 9).toFixed(2) + "px");
+                    event.currentTarget.style.setProperty("--product-shift-y", ((y - 0.5) * -7).toFixed(2) + "px");
+                  }}
+                  onPointerLeave={(event) => {
+                    event.currentTarget.style.setProperty("--product-tilt-x", "0deg");
+                    event.currentTarget.style.setProperty("--product-tilt-y", "0deg");
+                    event.currentTarget.style.setProperty("--product-shift-x", "0px");
+                    event.currentTarget.style.setProperty("--product-shift-y", "0px");
+                  }}
+                >
                   <span className="pokhars-horizontal-orbit pokhars-horizontal-orbit-one" />
                   <span className="pokhars-horizontal-orbit pokhars-horizontal-orbit-two" />
                   <span className="pokhars-horizontal-art-stamp">ROOTED IN<br />BIHAR</span>
-                  {product.imageUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
+                  {/* Botanical artwork stays behind the real, admin-managed product image. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    className="pokhars-horizontal-product-leaves"
+                    src="/images/pokhars-product-botanical-leaves.svg"
+                    alt=""
+                    aria-hidden="true"
+                  />
+                  <div className="pokhars-horizontal-product-float">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={product.imageUrl}
+                      className="pokhars-horizontal-product-image"
+                      src={product.imageUrl || "/images/Madhubhani%20Roasted%20Makhana%20Jar%20Packaging-2.png"}
                       alt={product.name + " roasted makhana pack"}
                       loading={index === 0 ? "eager" : "lazy"}
                       decoding="async"
                     />
-                  ) : (
-                    <div className="pokhars-horizontal-pack" aria-label={product.name + " pack preview"}>
-                      <span className="pokhars-horizontal-pack-brand">POKHAR’S</span>
-                      <span className="pokhars-horizontal-pack-rule" />
-                      <strong>{product.name}</strong>
-                      <span className="pokhars-horizontal-pack-symbol">{product.symbol || "✳"}</span>
-                      <small>ROASTED MAKHANA · {product.weight}</small>
-                    </div>
-                  )}
+                  </div>
                   <span className="pokhars-horizontal-art-caption">MAKHANA WITH A MOOD</span>
                 </div>
               </div>
