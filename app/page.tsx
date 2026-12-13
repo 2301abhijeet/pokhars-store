@@ -622,7 +622,7 @@ export default function HomePage() {
                   <div className="featured-slide-visual" style={{ "--flavour": product.accent, "--flavour-ink": product.ink } as React.CSSProperties}>
                     {/* Transparent Mithila botanical artwork only; product photo stays admin-controlled. */}
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img className="featured-botanical-leaves" src="/images/pokhars-mithila-leaves.png" alt="" aria-hidden="true" />
+                    <img className="featured-botanical-leaves" src="/images/Madhubani%20Makhana%20Botanical%20Arrangement.png" alt="" aria-hidden="true" />
                     {product.imageUrl ? (
                       /* eslint-disable-next-line @next/next/no-img-element */
                       <img className="featured-product-jar" src={product.imageUrl} alt={product.name} />
