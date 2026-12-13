@@ -1251,6 +1251,51 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   object-fit: contain;
   filter: drop-shadow(0 15px 20px rgba(50,28,16,.16));
 }
+.featured-slide-tag {
+  position: absolute;
+  top: 22px;
+  left: 22px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: #86191f;
+  color: #fff3df;
+  font: 800 9px var(--font-body);
+  letter-spacing: .1em;
+}
+.featured-pack-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: min(46%, 210px);
+  min-height: 270px;
+  padding: 24px 15px;
+  border: 5px double rgba(255,240,207,.7);
+  border-radius: 13px 13px 20px 20px;
+  background: linear-gradient(135deg, var(--flavour, #a92725), color-mix(in srgb, var(--flavour, #a92725) 65%, #4b1717));
+  color: #fff2d5;
+  box-shadow: 0 18px 28px rgba(50,28,16,.2);
+  text-align: center;
+}
+.featured-pack-fallback span { font: 900 17px var(--font-display); letter-spacing: .05em; }
+.featured-pack-fallback b { margin-top: 22px; font: 800 25px/1.05 var(--font-display); }
+.featured-pack-fallback small { margin-top: 10px; font: 800 8px var(--font-body); letter-spacing: .1em; }
+.featured-pack-fallback i { margin-top: 18px; font: normal 46px var(--font-display); }
+.featured-slide-copy { padding: clamp(28px, 5vw, 72px); }
+.featured-slide-eyebrow { margin: 0 0 13px; color: #a54d39; font: 900 10px var(--font-body); letter-spacing: .16em; }
+.featured-slide-copy h2 { margin: 0; color: #4a211d; font: 500 clamp(34px, 4.2vw, 62px)/1.04 var(--font-display); }
+.featured-slide-copy > p:not(.featured-slide-eyebrow) { max-width: 440px; margin: 15px 0 26px; color: rgba(74,33,29,.78); font-size: clamp(14px, 1.35vw, 18px); line-height: 1.6; }
+.featured-slide-buy { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 18px; }
+.featured-slide-buy > strong { color: #86191f; font: 900 22px var(--font-body); }
+.featured-slide-buy > span { color: rgba(74,33,29,.6); font-size: 12px; }
+.featured-view-link { color: #86191f; font: 900 9px var(--font-body); letter-spacing: .09em; text-decoration: none; }
+.featured-add-button { min-height: 43px; padding: 0 19px; border: 0; border-radius: 999px; background: #86191f; color: #fff4e5; font: 900 9px var(--font-body); letter-spacing: .09em; cursor: pointer; }
+.featured-add-button:disabled { opacity: .5; cursor: not-allowed; }
+.featured-showcase-controls { display: flex; align-items: center; justify-content: center; gap: 22px; padding-top: 15px; }
+.featured-showcase-controls > button { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid rgba(134,25,31,.3); border-radius: 50%; background: transparent; color: #86191f; font-size: 17px; cursor: pointer; }
+.featured-showcase-dots { display: flex; align-items: center; gap: 9px; }
+.featured-showcase-dots button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 50%; background: rgba(74,33,29,.25); cursor: pointer; }
+.featured-showcase-dots button.is-active { width: 23px; border-radius: 99px; background: #86191f; }
 @media (max-width: 700px) {
   .featured-showcase { padding: 22px 14px 14px; }
   .featured-showcase-heading { margin-bottom: 12px; }
@@ -1266,6 +1311,7 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   .featured-add-button { min-height: 39px; }
   .featured-slide-tag { top: 13px; left: 13px; }
 }
+
 
 
 /* Original POKHAR'S graphic interlude — temporary artwork slot for the brand SVG. */
