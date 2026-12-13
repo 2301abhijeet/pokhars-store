@@ -2802,3 +2802,26 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   .pokhars-horizontal-product-leaves,.pokhars-horizontal-product-float { animation:none !important; }
   .pokhars-horizontal-product-float { transform:none !important; transition:none !important; }
 }
+
+.pokhars-horizontal-image-prompt {
+  width: min(58%, 300px);
+  min-height: 270px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  border: 1px dashed rgba(134,25,31,.32);
+  border-radius: 24px;
+  background: rgba(255,255,255,.24);
+  color: #86191f;
+  text-align: center;
+  transform: rotate(-3deg);
+}
+.pokhars-horizontal-image-prompt span { font-size: 64px; line-height: 1; }
+.pokhars-horizontal-image-prompt strong { font: 900 11px var(--font-body); letter-spacing: .12em; }
+.pokhars-horizontal-image-prompt small { font: 800 8px var(--font-body); letter-spacing: .1em; }
+@media (max-width:760px) {
+  .pokhars-horizontal-image-prompt { width: min(55%, 210px); min-height: 160px; gap: 9px; }
+  .pokhars-horizontal-image-prompt span { font-size: 42px; }
+}
