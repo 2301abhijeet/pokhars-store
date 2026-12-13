@@ -620,9 +620,37 @@ export default function HomePage() {
               return (
                 <div className="featured-slide" key={product.id}>
                   <div className="featured-slide-visual" style={{ "--flavour": product.accent, "--flavour-ink": product.ink } as React.CSSProperties}>
-                    {/* Admin-uploaded product image, with the original POKHAR jar as a safe fallback. */}
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={product.imageUrl || "/images/Madhubani%20Roasted%20Makhana%20Jar%20Packaging-2.png"} alt={product.name + " makhana pack"} />
+                    <div
+                      className="featured-product-stage"
+                      onPointerMove={(event) => {
+                        if (event.pointerType !== "mouse") return;
+                        const bounds = event.currentTarget.getBoundingClientRect();
+                        const x = (event.clientX - bounds.left) / bounds.width;
+                        const y = (event.clientY - bounds.top) / bounds.height;
+                        event.currentTarget.style.setProperty("--product-tilt-x", ((0.5 - y) * 7).toFixed(2) + "deg");
+                        event.currentTarget.style.setProperty("--product-tilt-y", ((x - 0.5) * 9).toFixed(2) + "deg");
+                        event.currentTarget.style.setProperty("--product-shift-x", ((x - 0.5) * 10).toFixed(2) + "px");
+                        event.currentTarget.style.setProperty("--product-shift-y", ((y - 0.5) * -8).toFixed(2) + "px");
+                      }}
+                      onPointerLeave={(event) => {
+                        event.currentTarget.style.setProperty("--product-tilt-x", "0deg");
+                        event.currentTarget.style.setProperty("--product-tilt-y", "0deg");
+                        event.currentTarget.style.setProperty("--product-shift-x", "0px");
+                        event.currentTarget.style.setProperty("--product-shift-y", "0px");
+                      }}
+                    >
+                      {/* Decorative transparent botanical layer; product artwork remains admin-controlled. */}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img className="featured-product-leaves" src="/images/pokhars-product-botanical-leaves.svg" alt="" aria-hidden="true" />
+                      <div className="featured-product-float">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          className="featured-product-image"
+                          src={product.imageUrl || "/images/Madhubani%20Roasted%20Makhana%20Jar%20Packaging-2.png"}
+                          alt={product.name + " makhana pack"}
+                        />
+                      </div>
+                    </div>
                     {product.tag && <span className="featured-slide-tag">{product.tag}</span>}
                   </div>
                   <div className="featured-slide-copy">
