@@ -1246,7 +1246,20 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   isolation: isolate;
   background: color-mix(in srgb, var(--flavour, #d9b56a) 12%, #fff0dc);
 }
-.featured-slide-visual > img {
+.featured-slide-visual > .featured-botanical-leaves {
+  position: absolute;
+  z-index: 0;
+  width: min(88%, 520px);
+  height: 88%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  animation: featuredLeavesSway 12s ease-in-out infinite;
+  transform-origin: 50% 60%;
+}
+.featured-slide-visual > .featured-product-jar {
+  position: relative;
+  z-index: 1;
   display: block;
   width: 100%;
   height: clamp(260px, 31vw, 420px);
@@ -1256,12 +1269,17 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   animation: featuredJarFloat 5.8s ease-in-out infinite;
   will-change: transform;
 }
+@keyframes featuredLeavesSway {
+  0%, 100% { transform: rotate(-1deg) scale(1); }
+  50% { transform: rotate(1deg) scale(1.025); }
+}
 @keyframes featuredJarFloat {
   0%, 100% { transform: translateY(0) rotate(-.35deg); }
   50% { transform: translateY(-9px) rotate(.45deg); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .featured-slide-visual > img {
+  .featured-slide-visual > .featured-botanical-leaves,
+  .featured-slide-visual > .featured-product-jar {
     animation: none !important;
     transform: none !important;
     will-change: auto;
@@ -1272,7 +1290,8 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   .featured-showcase-heading { margin-bottom: 12px; }
   .featured-slide { grid-template-columns: 1fr; min-height: 0; border-radius: 14px; }
   .featured-slide-visual { min-height: 230px; padding: 18px; }
-  .featured-slide-visual > img { height: clamp(210px, 62vw, 300px); }
+  .featured-slide-visual > .featured-product-jar { height: clamp(210px, 62vw, 300px); }
+  .featured-slide-visual > .featured-botanical-leaves { width: 96%; height: 88%; }
   .featured-slide-visual > img { height: clamp(210px, 62vw, 300px); }
   .featured-pack-fallback { width: 42%; min-height: 215px; }
   .featured-slide-copy { padding: 23px 22px 26px; }
