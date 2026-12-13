@@ -622,7 +622,7 @@ export default function HomePage() {
                   <div className="featured-slide-visual" style={{ "--flavour": product.accent, "--flavour-ink": product.ink } as React.CSSProperties}>
                     {product.imageUrl ? (
                       /* eslint-disable-next-line @next/next/no-img-element */
-                      <img src={product.imageUrl} alt={product.name + " makhana pack"} />
+                      <img src="/images/Madhubani%20Roasted%20Makhana%20Jar%20Packaging-2.png" alt="POKHAR’S Madhubani roasted makhana jar" />
                     ) : (
                       <div className="featured-pack-fallback">
                         <span>POKHAR’S</span><b>{product.name}</b><small>ROASTED MAKHANA · {product.weight}</small><i>{product.symbol}</i>
