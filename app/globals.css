@@ -2595,3 +2595,87 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 @media (prefers-reduced-motion: reduce) {
   .pokhars-trend-leaf { animation: none !important; }
 }
+
+
+/* Hard restore: match the original desktop featured carousel composition. */
+@media (min-width: 701px) {
+  .featured-slide-copy { padding: clamp(28px, 5vw, 72px) !important; }
+  .featured-slide-copy h2 {
+    margin: 0 !important;
+    color: #4a211d !important;
+    font: 500 clamp(34px, 4.2vw, 62px)/1.04 var(--font-display) !important;
+  }
+  .featured-slide-copy > p:not(.featured-slide-eyebrow) {
+    max-width: 440px !important;
+    margin: 15px 0 26px !important;
+    color: rgba(74,33,29,.78) !important;
+    font-size: clamp(14px, 1.35vw, 18px) !important;
+    line-height: 1.6 !important;
+  }
+  .featured-slide-buy {
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 12px 18px !important;
+  }
+  .featured-slide-buy > strong {
+    color: #86191f !important;
+    font: 900 22px var(--font-body) !important;
+  }
+  .featured-slide-buy > span {
+    color: rgba(74,33,29,.6) !important;
+    font-size: 12px !important;
+  }
+  .featured-add-button {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 43px !important;
+    padding: 0 19px !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: #86191f !important;
+    color: #fff4e5 !important;
+    font: 900 9px var(--font-body) !important;
+    letter-spacing: .09em !important;
+  }
+  .featured-showcase-controls {
+    display: flex !important;
+    position: relative !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 22px !important;
+    width: 100% !important;
+    padding-top: 15px !important;
+  }
+  .featured-showcase-controls > button {
+    display: grid !important;
+    place-items: center !important;
+    flex: 0 0 34px !important;
+    width: 34px !important;
+    height: 34px !important;
+    border: 1px solid rgba(134,25,31,.3) !important;
+    border-radius: 50% !important;
+    background: transparent !important;
+    color: #86191f !important;
+    font-size: 17px !important;
+  }
+  .featured-showcase-dots {
+    display: flex !important;
+    align-items: center !important;
+    gap: 9px !important;
+  }
+  .featured-showcase-dots button {
+    width: 7px !important;
+    height: 7px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: rgba(74,33,29,.25) !important;
+  }
+  .featured-showcase-dots button.is-active {
+    width: 23px !important;
+    border-radius: 99px !important;
+    background: #86191f !important;
+  }
+}
