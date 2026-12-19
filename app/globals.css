@@ -1228,7 +1228,7 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
   align-items: center;
   min-height: clamp(300px, 34vw, 470px);
-  background: #FAE7C7;
+  background: #fff3e3;
   border-radius: 20px;
   overflow: hidden;
   animation: featuredSlideIn .45s ease both;
