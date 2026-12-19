@@ -1250,7 +1250,6 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   place-items: center;
   width: 100%;
   height: clamp(260px, 31vw, 420px);
-  perspective: 1000px;
   isolation: isolate;
   touch-action: pan-y;
 }
@@ -1286,17 +1285,8 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   object-fit: contain;
   background: transparent;
   filter: drop-shadow(0 18px 18px rgba(50,28,16,.19));
-  transform: translate3d(var(--product-shift-x, 0px), var(--product-shift-y, 0px), 0)
-    perspective(1000px)
-    rotateX(var(--product-tilt-x, 0deg))
-    rotateY(var(--product-tilt-y, 0deg))
-    rotateZ(-1.8deg);
+  transform: rotateZ(-1.8deg);
   transform-origin: 50% 82%;
-  transition: transform .42s cubic-bezier(.2,.75,.25,1), filter .42s ease;
-  will-change: transform;
-}
-.featured-product-stage:hover .featured-product-image {
-  filter: drop-shadow(0 24px 24px rgba(50,28,16,.23));
 }
 @keyframes pokharLeavesSway {
   0%, 100% { transform: translate3d(calc(var(--product-shift-x, 0px) * -.35), calc(var(--product-shift-y, 0px) * -.35), 0) rotate(-.6deg) scale(1); }
@@ -1309,7 +1299,7 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 @media (prefers-reduced-motion: reduce) {
   .featured-product-leaves,
   .featured-product-float { animation: none !important; }
-  .featured-product-image { transition: none !important; transform: rotateZ(-1deg); }
+  .featured-product-image { transform: none; }
 }
 .featured-slide-tag {
   position: absolute;
