@@ -2569,10 +2569,10 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 .pokhars-horizontal-panel-number { right:28px; bottom:70px; color:#a17c62; }
 .pokhars-horizontal-learn {
   position:absolute; z-index:4; left:0; right:0; bottom:0; width:100%; height:55px; display:flex; align-items:center; justify-content:center; gap:12px;
-  border:0; border-radius:0 0 22px 22px; background:#f8b4b5; color:#86191f; font:900 14px var(--font-body); font-weight:900; letter-spacing:.04em;
+  border:0; border-radius:0 0 22px 22px; background:#86191f; color:#fff7e9; font:900 14px var(--font-body); font-weight:900; letter-spacing:.04em;
   text-transform:none; cursor:pointer; transition:background .2s ease, transform .2s ease;
 }
-.pokhars-horizontal-learn:hover:not(:disabled) { background:#f3a0a3; }
+.pokhars-horizontal-learn:hover:not(:disabled) { background:#6f1218; }
 .pokhars-horizontal-learn:disabled { cursor:not-allowed; opacity:1; }
 @media (max-width:760px) {
   .pokhars-horizontal-trend-panel { padding:82px 7vw 42px; grid-template-columns:1fr; grid-template-rows:auto minmax(180px,.8fr); }
