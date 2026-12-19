@@ -2819,9 +2819,10 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   max-height: 660px;
   object-fit: contain;
   object-position: center;
-  transform: none;
+  /* Restore the previous large pack scale and centre it over the botanical flower. */
+  transform: translateX(-250px) scale(3.2);
   transform-origin: center center;
-  transition: transform .3s ease, filter .3s ease;
+  transition: filter .3s ease;
   filter: drop-shadow(0 18px 20px rgba(69,16,20,.14));
 }
 @media (max-width: 760px) {
@@ -2829,11 +2830,14 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
     width: min(100%, 420px);
     max-width: 100%;
     max-height: 460px;
-    transform: none;
+    transform: translateX(-75px) scale(1.5);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pokhars-horizontal-product-image { transform: none; }
+  .pokhars-horizontal-product-image { transform: translateX(-250px) scale(3.2); }
+  @media (max-width: 760px) {
+    .pokhars-horizontal-product-image { transform: translateX(-75px) scale(1.5); }
+  }
 }
 
 .pokhars-horizontal-image-prompt {
