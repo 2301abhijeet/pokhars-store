@@ -2805,6 +2805,32 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   .pokhars-horizontal-product-float { transform:none !important; transition:none !important; }
 }
 
+
+/* Centre and enlarge the admin-uploaded pack over the botanical artwork.
+   The image file includes transparent breathing room, so compensate visually. */
+.pokhars-horizontal-product-float {
+  overflow: visible;
+}
+.pokhars-horizontal-product-image {
+  width: min(100%, 590px);
+  max-height: 660px;
+  object-fit: contain;
+  object-position: center;
+  transform: translateX(-34%) scale(1.55);
+  transform-origin: center center;
+}
+@media (max-width: 760px) {
+  .pokhars-horizontal-product-image {
+    width: min(100%, 420px);
+    max-width: 100%;
+    max-height: 460px;
+    transform: translateX(-16%) scale(1.2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pokhars-horizontal-product-image { transform: none; }
+}
+
 .pokhars-horizontal-image-prompt {
   width: min(58%, 300px);
   min-height: 270px;
