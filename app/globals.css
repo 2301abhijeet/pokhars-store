@@ -2818,7 +2818,7 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   max-height: 660px;
   object-fit: contain;
   object-position: center;
-  transform: translateX(0) scale(5.8);
+  transform: translateX(0) scale(3.2);
   transform-origin: center center;
 }
 @media (max-width: 760px) {
@@ -2826,13 +2826,13 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
     width: min(100%, 420px);
     max-width: 100%;
     max-height: 460px;
-    transform: translateX(0) scale(2.4);
+    transform: translateX(0) scale(1.5);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pokhars-horizontal-product-image { transform: translateX(0) scale(5.8); }
+  .pokhars-horizontal-product-image { transform: translateX(0) scale(3.2); }
   @media (max-width: 760px) {
-    .pokhars-horizontal-product-image { transform: translateX(0) scale(2.4); }
+    .pokhars-horizontal-product-image { transform: translateX(0) scale(1.5); }
   }
 }
 
