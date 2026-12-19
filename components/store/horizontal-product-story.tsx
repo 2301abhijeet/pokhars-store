@@ -242,8 +242,9 @@ export function HorizontalProductStory({
               <button
                 type="button"
                 className="pokhars-horizontal-learn"
-                disabled={cartIsBusy || product.isDemo}
-                title={product.isDemo ? "This demo product is not available for purchase" : "Add " + product.name + " to cart"}
+                disabled={cartIsBusy}
+                aria-label={"Add " + product.name + " to cart"}
+                title={"Add " + product.name + " to cart"}
                 onClick={() => onAddToCart(product.id)}
               >
                 ADD TO CART
