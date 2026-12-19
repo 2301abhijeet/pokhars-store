@@ -2816,7 +2816,7 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   max-height: 660px;
   object-fit: contain;
   object-position: center;
-  transform: translateX(-34%) scale(1.55);
+  transform: translateX(-64%) scale(1.55);
   transform-origin: center center;
 }
 @media (max-width: 760px) {
