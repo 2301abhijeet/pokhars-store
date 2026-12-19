@@ -239,7 +239,15 @@ export function HorizontalProductStory({
                 </div>
               </div>
               <span className="pokhars-horizontal-panel-number">POKHAR’S · {String(index + 1).padStart(2, "0")}</span>
-              <Link className="pokhars-horizontal-learn" href={"/products/" + encodeURIComponent(product.slug || product.id)}>LEARN MORE <span>↗</span></Link>
+              <button
+                type="button"
+                className="pokhars-horizontal-learn"
+                disabled={cartIsBusy || product.isDemo}
+                title={product.isDemo ? "This demo product is not available for purchase" : "Add " + product.name + " to cart"}
+                onClick={() => onAddToCart(product.id)}
+              >
+                ADD TO CART
+              </button>
             </div>
             </article>
           ))}
