@@ -561,7 +561,25 @@ export default function HomePage() {
               return (
                 <div className="featured-slide" key={product.id}>
                   <div className="featured-slide-visual" style={{ "--flavour": product.accent, "--flavour-ink": product.ink } as React.CSSProperties}>
-                    <div className="featured-product-stage">
+                    <div
+                      className="featured-product-stage"
+                      onPointerMove={(event) => {
+                        if (event.pointerType !== "mouse") return;
+                        const bounds = event.currentTarget.getBoundingClientRect();
+                        const x = (event.clientX - bounds.left) / bounds.width;
+                        const y = (event.clientY - bounds.top) / bounds.height;
+                        event.currentTarget.style.setProperty("--product-tilt-x", ((0.5 - y) * 7).toFixed(2) + "deg");
+                        event.currentTarget.style.setProperty("--product-tilt-y", ((x - 0.5) * 9).toFixed(2) + "deg");
+                        event.currentTarget.style.setProperty("--product-shift-x", ((x - 0.5) * 10).toFixed(2) + "px");
+                        event.currentTarget.style.setProperty("--product-shift-y", ((y - 0.5) * -8).toFixed(2) + "px");
+                      }}
+                      onPointerLeave={(event) => {
+                        event.currentTarget.style.setProperty("--product-tilt-x", "0deg");
+                        event.currentTarget.style.setProperty("--product-tilt-y", "0deg");
+                        event.currentTarget.style.setProperty("--product-shift-x", "0px");
+                        event.currentTarget.style.setProperty("--product-shift-y", "0px");
+                      }}
+                    >
                       {/* Decorative transparent botanical layer; product artwork remains admin-controlled. */}
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img className="featured-product-leaves" src="/images/Madhubani%20Makhana%20Botanical%20Arrangement.png" alt="" aria-hidden="true" />
