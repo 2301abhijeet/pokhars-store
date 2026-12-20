@@ -34,7 +34,8 @@ function readableAuthError(cause: unknown): string {
   const error = cause as { code?: string; message?: string };
   switch (error?.code) {
     case "auth/unauthorized-domain":
-      return "This website domain is not authorized in Firebase Authentication. Add pokhars-store.vercel.app under Authentication → Settings → Authorized domains.";
+      const host = typeof window !== "undefined" ? window.location.hostname : "the current preview hostname";
+      return `This website domain (${host}) is not authorized in Firebase Authentication. In Firebase Console → Authentication → Settings → Authorized domains, add this exact hostname: ${host} (without https:// or any path). Then reload this page.`;
     case "auth/operation-not-allowed":
       return "Google sign-in is disabled. Enable Google under Authentication → Sign-in method.";
     case "auth/invalid-api-key":

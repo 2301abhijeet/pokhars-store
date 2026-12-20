@@ -90,7 +90,7 @@ function missingPublishDetails(product: ProductForm | AdminProduct) {
 }
 
 export default function AdminPage() {
-  const { user, loading, configured, signInWithGoogle, signOut } = useAuth();
+  const { user, loading, configured, error: authError, signInWithGoogle, signOut } = useAuth();
   const [authorized, setAuthorized] = useState(false);
   const [checking, setChecking] = useState(false);
   const [products, setProducts] = useState<AdminProduct[]>([]);
@@ -462,7 +462,7 @@ export default function AdminPage() {
 
   if (loading || checking) return <main className="admin-gate"><div className="admin-gate-card"><span className="admin-mark">P</span><p>Checking secure access…</p></div></main>;
   if (!configured) return <main className="admin-gate"><div className="admin-gate-card"><span className="admin-mark">P</span><h1>Admin setup needed</h1><p>Connect Firebase Authentication before using the dashboard.</p><Link href="/">Return to store</Link></div></main>;
-  if (!user) return <main className="admin-gate"><div className="admin-gate-card"><span className="admin-mark">P</span><p className="admin-eyebrow">POKHAR’S STORE</p><h1>Admin sign in</h1><p>Sign in with the owner account configured for this dashboard.</p><button className="admin-primary" onClick={() => void signInWithGoogle()}>Continue with Google</button><Link href="/">Back to storefront</Link></div></main>;
+  if (!user) return <main className="admin-gate"><div className="admin-gate-card"><span className="admin-mark">P</span><p className="admin-eyebrow">POKHAR’S STORE</p><h1>Admin sign in</h1><p>Sign in with the owner account configured for this dashboard.</p>{authError && <p className="admin-error" role="alert">{authError}</p>}<button className="admin-primary" onClick={() => void signInWithGoogle()}>Continue with Google</button><Link href="/">Back to storefront</Link></div></main>;
   if (!authorized) return <main className="admin-gate"><div className="admin-gate-card"><span className="admin-mark">P</span><p className="admin-eyebrow">RESTRICTED AREA</p><h1>Admin access required</h1><p>Your signed-in account is not on the server’s admin allowlist and does not have the admin claim.</p>{error && <p className="admin-error">{error}</p>}<div className="admin-gate-actions"><button className="admin-primary" onClick={() => void loadData()}>Try again</button><button className="admin-secondary" onClick={() => void signOut()}>Sign out</button></div><Link href="/">Back to storefront</Link></div></main>;
 
   return (

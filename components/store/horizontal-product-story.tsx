@@ -187,32 +187,68 @@ export function HorizontalProductStory({
                   </div>
                 </div>
 
-                <div className="pokhars-horizontal-art">
+                <div
+                  className="pokhars-horizontal-art"
+                  onPointerMove={(event) => {
+                    if (event.pointerType !== "mouse") return;
+                    const bounds = event.currentTarget.getBoundingClientRect();
+                    const x = (event.clientX - bounds.left) / bounds.width;
+                    const y = (event.clientY - bounds.top) / bounds.height;
+                    event.currentTarget.style.setProperty("--product-tilt-x", ((0.5 - y) * 6).toFixed(2) + "deg");
+                    event.currentTarget.style.setProperty("--product-tilt-y", ((x - 0.5) * 8).toFixed(2) + "deg");
+                    event.currentTarget.style.setProperty("--product-shift-x", ((x - 0.5) * 9).toFixed(2) + "px");
+                    event.currentTarget.style.setProperty("--product-shift-y", ((y - 0.5) * -7).toFixed(2) + "px");
+                  }}
+                  onPointerLeave={(event) => {
+                    event.currentTarget.style.setProperty("--product-tilt-x", "0deg");
+                    event.currentTarget.style.setProperty("--product-tilt-y", "0deg");
+                    event.currentTarget.style.setProperty("--product-shift-x", "0px");
+                    event.currentTarget.style.setProperty("--product-shift-y", "0px");
+                  }}
+                >
                   <span className="pokhars-horizontal-orbit pokhars-horizontal-orbit-one" />
                   <span className="pokhars-horizontal-orbit pokhars-horizontal-orbit-two" />
                   <span className="pokhars-horizontal-art-stamp">ROOTED IN<br />BIHAR</span>
-                  {product.imageUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={product.imageUrl}
-                      alt={product.name + " roasted makhana pack"}
-                      loading={index === 0 ? "eager" : "lazy"}
-                      decoding="async"
-                    />
-                  ) : (
-                    <div className="pokhars-horizontal-pack" aria-label={product.name + " pack preview"}>
-                      <span className="pokhars-horizontal-pack-brand">POKHAR’S</span>
-                      <span className="pokhars-horizontal-pack-rule" />
-                      <strong>{product.name}</strong>
-                      <span className="pokhars-horizontal-pack-symbol">{product.symbol || "✳"}</span>
-                      <small>ROASTED MAKHANA · {product.weight}</small>
-                    </div>
-                  )}
+                  {/* Botanical artwork stays behind the real, admin-managed product image. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    className="pokhars-horizontal-product-leaves"
+                    src="/images/Madhubani%20Makhana%20Botanical%20Arrangement.png"
+                    alt=""
+                    aria-hidden="true"
+                  />
+                  <div className="pokhars-horizontal-product-float">
+                    {product.imageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        className="pokhars-horizontal-product-image"
+                        src={product.imageUrl}
+                        alt={product.name + " roasted makhana pack"}
+                        loading={index === 0 ? "eager" : "lazy"}
+                        decoding="async"
+                      />
+                    ) : (
+                      <div className="pokhars-horizontal-image-prompt">
+                        <span>✳</span>
+                        <strong>YOUR PRODUCT IMAGE</strong>
+                        <small>UPLOAD FROM ADMIN PANEL</small>
+                      </div>
+                    )}
+                  </div>
                   <span className="pokhars-horizontal-art-caption">MAKHANA WITH A MOOD</span>
                 </div>
               </div>
               <span className="pokhars-horizontal-panel-number">POKHAR’S · {String(index + 1).padStart(2, "0")}</span>
-              <Link className="pokhars-horizontal-learn" href={"/products/" + encodeURIComponent(product.slug || product.id)}>LEARN MORE <span>↗</span></Link>
+              <button
+                type="button"
+                className="pokhars-horizontal-learn"
+                disabled={cartIsBusy}
+                aria-label={"Add " + product.name + " to cart"}
+                title={"Add " + product.name + " to cart"}
+                onClick={() => onAddToCart(product.id)}
+              >
+                ADD TO CART
+              </button>
             </div>
             </article>
           ))}

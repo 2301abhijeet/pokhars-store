@@ -1228,7 +1228,7 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
   align-items: center;
   min-height: clamp(300px, 34vw, 470px);
-  background: #fff3e3;
+  background: #fbe7c6;
   border-radius: 20px;
   overflow: hidden;
   animation: featuredSlideIn .45s ease both;
@@ -1244,12 +1244,72 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   padding: 30px;
   background: color-mix(in srgb, var(--flavour, #d9b56a) 12%, #fff0dc);
 }
-.featured-slide-visual > img {
-  display: block;
+.featured-product-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
   width: 100%;
   height: clamp(260px, 31vw, 420px);
+  perspective: 1000px;
+  isolation: isolate;
+  touch-action: pan-y;
+}
+.featured-product-leaves {
+  position: absolute;
+  z-index: 1;
+  width: min(100%, 560px);
+  height: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 15px 20px rgba(50,28,16,.16));
+  pointer-events: none;
+  user-select: none;
+  transform: translate3d(calc(var(--product-shift-x, 0px) * -.35), calc(var(--product-shift-y, 0px) * -.35), 0);
+  transform-origin: 50% 60%;
+  animation: pokharLeavesSway 13s ease-in-out infinite;
+  will-change: transform;
+}
+.featured-product-float {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: min(58%, 340px);
+  height: 94%;
+  animation: pokharProductFloat 5.8s ease-in-out infinite;
+  will-change: transform;
+}
+.featured-product-image {
+  position: relative;
+  z-index: 4;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: transparent;
+  filter: drop-shadow(0 18px 18px rgba(50,28,16,.19));
+  transform: translate3d(var(--product-shift-x, 0px), var(--product-shift-y, 0px), 0)
+    perspective(1000px)
+    rotateX(var(--product-tilt-x, 0deg))
+    rotateY(var(--product-tilt-y, 0deg))
+    rotateZ(-1.8deg);
+  transform-origin: 50% 82%;
+  transition: transform .42s cubic-bezier(.2,.75,.25,1), filter .42s ease;
+  will-change: transform;
+}
+.featured-product-stage:hover .featured-product-image {
+  filter: drop-shadow(0 24px 24px rgba(50,28,16,.23));
+}
+@keyframes pokharLeavesSway {
+  0%, 100% { transform: translate3d(calc(var(--product-shift-x, 0px) * -.35), calc(var(--product-shift-y, 0px) * -.35), 0) rotate(-.6deg) scale(1); }
+  50% { transform: translate3d(calc(var(--product-shift-x, 0px) * -.35), calc(var(--product-shift-y, 0px) * -.35), 0) rotate(.6deg) scale(1.015); }
+}
+@keyframes pokharProductFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .featured-product-leaves,
+  .featured-product-float { animation: none !important; }
+  .featured-product-image { transition: none !important; transform: rotateZ(-1deg); }
 }
 .featured-slide-tag {
   position: absolute;
@@ -1301,7 +1361,8 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   .featured-showcase-heading { margin-bottom: 12px; }
   .featured-slide { grid-template-columns: 1fr; min-height: 0; border-radius: 14px; }
   .featured-slide-visual { min-height: 230px; padding: 18px; }
-  .featured-slide-visual > img { height: clamp(210px, 62vw, 300px); }
+  .featured-product-stage { height: clamp(210px, 62vw, 300px); }
+  .featured-product-float { width: min(82%, 330px); }
   .featured-pack-fallback { width: 42%; min-height: 215px; }
   .featured-slide-copy { padding: 23px 22px 26px; }
   .featured-slide-copy h2 { font-size: clamp(31px, 9vw, 44px); }
@@ -2507,11 +2568,12 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 .pokhars-horizontal-art-stamp { background:#fdeaea; }
 .pokhars-horizontal-panel-number { right:28px; bottom:70px; color:#a17c62; }
 .pokhars-horizontal-learn {
-  position:absolute; z-index:4; left:0; right:0; bottom:0; height:55px; display:flex; align-items:center; justify-content:center; gap:12px;
-  background:#f8b4b5; color:#171111; font:900 11px var(--font-body); letter-spacing:.08em; text-decoration:none;
-  transition:background .2s ease;
+  position:absolute; z-index:4; left:0; right:0; bottom:0; width:100%; height:55px; display:flex; align-items:center; justify-content:center; gap:12px;
+  border:0; border-radius:0 0 22px 22px; background:#86191f; color:#fff7e9; font:900 14px var(--font-body); font-weight:900; letter-spacing:.04em;
+  text-transform:none; cursor:pointer; transition:background .2s ease, transform .2s ease;
 }
-.pokhars-horizontal-learn:hover { background:#f3a0a3; }
+.pokhars-horizontal-learn:hover:not(:disabled) { background:#6f1218; }
+.pokhars-horizontal-learn:disabled { cursor:not-allowed; opacity:1; }
 @media (max-width:760px) {
   .pokhars-horizontal-trend-panel { padding:82px 7vw 42px; grid-template-columns:1fr; grid-template-rows:auto minmax(180px,.8fr); }
   .pokhars-horizontal-trend-copy h2 { font-size:clamp(64px,17vw,108px); }
@@ -2678,4 +2740,125 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
     border-radius: 99px !important;
     background: #86191f !important;
   }
+}
+
+
+/* Real product showcase: admin-uploaded pack image with subtle botanical motion. */
+.pokhars-horizontal-art {
+  --product-tilt-x: 0deg;
+  --product-tilt-y: 0deg;
+  --product-shift-x: 0px;
+  --product-shift-y: 0px;
+  isolation: isolate;
+  perspective: 1100px;
+}
+.pokhars-horizontal-product-leaves {
+  position: absolute;
+  z-index: 1;
+  inset: 3% 0 0;
+  width: min(100%, 590px);
+  height: 94%;
+  margin: auto;
+  object-fit: contain;
+  pointer-events: none;
+  opacity: .92;
+  animation: pokhars-product-leaves-drift 11s ease-in-out infinite;
+}
+.pokhars-horizontal-product-float {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  transform: translate3d(var(--product-shift-x), var(--product-shift-y), 0)
+    rotateX(var(--product-tilt-x)) rotateY(var(--product-tilt-y));
+  transform-style: preserve-3d;
+  animation: pokhars-product-hover 5.8s ease-in-out infinite;
+  transition: transform .28s ease-out;
+  will-change: transform;
+}
+.pokhars-horizontal-product-image {
+  display: block;
+  position: relative;
+  z-index: 2;
+  width: min(78%, 470px);
+  height: 100%;
+  max-height: 620px;
+  object-fit: contain;
+  filter: drop-shadow(0 26px 25px rgba(69,16,20,.18));
+}
+@keyframes pokhars-product-hover {
+  0%,100% { transform: translate3d(var(--product-shift-x),calc(var(--product-shift-y) + 0px),0) rotateX(var(--product-tilt-x)) rotateY(var(--product-tilt-y)); }
+  50% { transform: translate3d(var(--product-shift-x),calc(var(--product-shift-y) - 11px),0) rotateX(var(--product-tilt-x)) rotateY(var(--product-tilt-y)); }
+}
+@keyframes pokhars-product-leaves-drift {
+  0%,100% { transform: translate3d(0,0,0) rotate(-1deg); }
+  50% { transform: translate3d(5px,-8px,0) rotate(1.2deg); }
+}
+@media (max-width:760px) {
+  .pokhars-horizontal-product-leaves { width: 108%; height: 96%; }
+  .pokhars-horizontal-product-image { width: auto; max-width: 68%; height: 100%; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .pokhars-horizontal-product-leaves,.pokhars-horizontal-product-float { animation:none !important; }
+  .pokhars-horizontal-product-float { transform:none !important; transition:none !important; }
+}
+
+
+/* Centre the live admin-uploaded pack over the botanical flower.
+   Keep the image in the centre of the art stage; no horizontal offset. */
+.pokhars-horizontal-product-float {
+  overflow: visible;
+  align-items: center;
+  justify-content: center;
+}
+.pokhars-horizontal-product-image {
+  width: min(100%, 590px);
+  max-height: 660px;
+  object-fit: contain;
+  object-position: center;
+  /* Restore the previous large pack scale and centre it over the botanical flower. */
+  transform: translateX(-250px) scale(3.2);
+  transform-origin: center center;
+  transition: filter .3s ease;
+  filter: drop-shadow(0 18px 20px rgba(69,16,20,.14));
+}
+@media (max-width: 760px) {
+  .pokhars-horizontal-product-image {
+    width: min(100%, 420px);
+    max-width: 100%;
+    max-height: 460px;
+    transform: translateX(-75px) scale(1.5);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pokhars-horizontal-product-image { transform: translateX(-250px) scale(3.2); }
+  @media (max-width: 760px) {
+    .pokhars-horizontal-product-image { transform: translateX(-75px) scale(1.5); }
+  }
+}
+
+.pokhars-horizontal-image-prompt {
+  width: min(58%, 300px);
+  min-height: 270px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  border: 1px dashed rgba(134,25,31,.32);
+  border-radius: 24px;
+  background: rgba(255,255,255,.24);
+  color: #86191f;
+  text-align: center;
+  transform: rotate(-3deg);
+}
+.pokhars-horizontal-image-prompt span { font-size: 64px; line-height: 1; }
+.pokhars-horizontal-image-prompt strong { font: 900 11px var(--font-body); letter-spacing: .12em; }
+.pokhars-horizontal-image-prompt small { font: 800 8px var(--font-body); letter-spacing: .1em; }
+@media (max-width:760px) {
+  .pokhars-horizontal-image-prompt { width: min(55%, 210px); min-height: 160px; gap: 9px; }
+  .pokhars-horizontal-image-prompt span { font-size: 42px; }
 }

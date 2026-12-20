@@ -67,65 +67,6 @@ const heroes = [
 
 const filters: Filter[] = ["All", "Classic", "Masala", "Fresh", "Cheesy", "Premium"];
 
-const horizontalDemoProducts: Product[] = [
-  {
-    id: "demo-roasted-makhana",
-    isDemo: true,
-    name: "Roasted Makhana",
-    flavour: "Peri-Peri",
-    category: "Masala",
-    price: 189,
-    weight: "83 g",
-    weightGrams: 83,
-    note: "A bold, tangy Peri-Peri flavour for a lively snack break.",
-    accent: "#f05a32",
-    ink: "#b83e24",
-    symbol: "✹",
-    mood: "PERI-PERI",
-    tagline: "A little heat. A lot of crunch.",
-    tag: "DEMO · NOT FOR SALE",
-    slug: "roasted-makhana",
-  },
-  {
-    id: "demo-classic-salted-makhana",
-    isDemo: true,
-    name: "Classic Salted Makhana",
-    flavour: "Lightly Salted",
-    category: "Classic",
-    price: 149,
-    mrp: 180,
-    weight: "83 g",
-    weightGrams: 83,
-    note: "A simple, lightly salted classic for everyday crunch.",
-    accent: "#0b694f",
-    ink: "#07543f",
-    symbol: "✳",
-    mood: "CLASSIC",
-    tagline: "Simple. Crisp. Always a classic.",
-    tag: "DEMO · NOT FOR SALE",
-    slug: "classic-salted-makhana",
-  },
-  {
-    id: "demo-classic-salted-makhana-03",
-    isDemo: true,
-    name: "Classic Salted Makhana",
-    flavour: "Lightly Salted",
-    category: "Classic",
-    price: 149,
-    mrp: 180,
-    weight: "83 g",
-    weightGrams: 83,
-    note: "A simple, lightly salted classic for everyday crunch.",
-    accent: "#0b694f",
-    ink: "#07543f",
-    symbol: "✳",
-    mood: "CLASSIC",
-    tagline: "Simple. Crisp. Always a classic.",
-    tag: "DEMO · NOT FOR SALE",
-    slug: "classic-salted-makhana",
-  },
-];
-
 function formatPrice(value: number) {
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
@@ -620,9 +561,37 @@ export default function HomePage() {
               return (
                 <div className="featured-slide" key={product.id}>
                   <div className="featured-slide-visual" style={{ "--flavour": product.accent, "--flavour-ink": product.ink } as React.CSSProperties}>
-                    {/* Admin-uploaded product image, with the original POKHAR jar as a safe fallback. */}
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={product.imageUrl || "/images/Madhubani%20Roasted%20Makhana%20Jar%20Packaging-2.png"} alt={product.name + " makhana pack"} />
+                    <div
+                      className="featured-product-stage"
+                      onPointerMove={(event) => {
+                        if (event.pointerType !== "mouse") return;
+                        const bounds = event.currentTarget.getBoundingClientRect();
+                        const x = (event.clientX - bounds.left) / bounds.width;
+                        const y = (event.clientY - bounds.top) / bounds.height;
+                        event.currentTarget.style.setProperty("--product-tilt-x", ((0.5 - y) * 7).toFixed(2) + "deg");
+                        event.currentTarget.style.setProperty("--product-tilt-y", ((x - 0.5) * 9).toFixed(2) + "deg");
+                        event.currentTarget.style.setProperty("--product-shift-x", ((x - 0.5) * 10).toFixed(2) + "px");
+                        event.currentTarget.style.setProperty("--product-shift-y", ((y - 0.5) * -8).toFixed(2) + "px");
+                      }}
+                      onPointerLeave={(event) => {
+                        event.currentTarget.style.setProperty("--product-tilt-x", "0deg");
+                        event.currentTarget.style.setProperty("--product-tilt-y", "0deg");
+                        event.currentTarget.style.setProperty("--product-shift-x", "0px");
+                        event.currentTarget.style.setProperty("--product-shift-y", "0px");
+                      }}
+                    >
+                      {/* Decorative transparent botanical layer; product artwork remains admin-controlled. */}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img className="featured-product-leaves" src="/images/Madhubani%20Makhana%20Botanical%20Arrangement.png" alt="" aria-hidden="true" />
+                      <div className="featured-product-float">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          className="featured-product-image"
+                          src={product.imageUrl || "/images/Madhubani%20Roasted%20Makhana%20Jar%20Packaging-2.png"}
+                          alt={product.name + " makhana pack"}
+                        />
+                      </div>
+                    </div>
                     {product.tag && <span className="featured-slide-tag">{product.tag}</span>}
                   </div>
                   <div className="featured-slide-copy">
@@ -652,7 +621,8 @@ export default function HomePage() {
         </section>
       )}
 
-      <HorizontalProductStory products={horizontalDemoProducts} onAddToCart={addToCart} cartIsBusy={cartIsBusy} />
+      {/* Keep the animated flavour panels in sync with the same published Firestore catalogue used by the featured showcase and admin panel. */}
+      <HorizontalProductStory products={catalogueProducts} onAddToCart={addToCart} cartIsBusy={cartIsBusy} />
 
       <section className="brand-graphic-interlude" aria-labelledby="brand-graphic-title">
         <svg className="brand-graphic-wave" viewBox="0 0 1440 190" preserveAspectRatio="none" aria-hidden="true">
