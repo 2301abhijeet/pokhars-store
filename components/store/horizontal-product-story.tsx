@@ -8,7 +8,6 @@ import type { Product } from "@/lib/products";
 type HorizontalProductStoryProps = {
   products: Product[];
   onAddToCart: (productId: string) => void;
-  onOpenCart: () => void;
   cartIsBusy?: boolean;
 };
 
@@ -28,7 +27,6 @@ function formatPrice(value: number) {
 export function HorizontalProductStory({
   products,
   onAddToCart,
-  onOpenCart,
   cartIsBusy = false,
 }: HorizontalProductStoryProps) {
   const sectionRef = useRef<HTMLElement>(null);
@@ -247,12 +245,9 @@ export function HorizontalProductStory({
                 disabled={cartIsBusy}
                 aria-label={"Add " + product.name + " to cart"}
                 title={"Add " + product.name + " to cart"}
-                onClick={() => {
-                  onAddToCart(product.id);
-                  onOpenCart();
-                }}
+                onClick={() => onAddToCart(product.id)}
               >
-                GO TO CART
+                ADD TO CART
               </button>
             </div>
             </article>
