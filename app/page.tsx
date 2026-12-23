@@ -622,7 +622,7 @@ export default function HomePage() {
       )}
 
       {/* Keep the animated flavour panels in sync with the same published Firestore catalogue used by the featured showcase and admin panel. */}
-      <HorizontalProductStory products={catalogueProducts} onAddToCart={addToCart} cartIsBusy={cartIsBusy} />
+      <HorizontalProductStory products={catalogueProducts} onAddToCart={addToCart} onOpenCart={() => setCartOpen(true)} cartIsBusy={cartIsBusy} />
 
       <section className="brand-graphic-interlude" aria-labelledby="brand-graphic-title">
         <svg className="brand-graphic-wave" viewBox="0 0 1440 190" preserveAspectRatio="none" aria-hidden="true">
