@@ -1,5 +1,5 @@
 "use client";
-
+import { useEffect, useRef } from "react";
 import { useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/components/auth/auth-provider";
@@ -7,6 +7,32 @@ import { useAuth } from "@/components/auth/auth-provider";
 export function AccountMenu() {
   const { user, loading, configured, error, signInWithGoogle, signOut } = useAuth();
   const [open, setOpen] = useState(false);
+  const accountControlRef = useRef<HTMLDivElement>(null);
+
+useEffect(() => {
+  function handleOutsideClick(event: PointerEvent) {
+    if (
+      accountControlRef.current &&
+      !accountControlRef.current.contains(event.target as Node)
+    ) {
+      setOpen(false);
+    }
+  }
+
+  function handleEscape(event: KeyboardEvent) {
+    if (event.key === "Escape") {
+      setOpen(false);
+    }
+  }
+
+  document.addEventListener("pointerdown", handleOutsideClick);
+  document.addEventListener("keydown", handleEscape);
+
+  return () => {
+    document.removeEventListener("pointerdown", handleOutsideClick);
+    document.removeEventListener("keydown", handleEscape);
+  };
+}, []);
   const [working, setWorking] = useState(false);
 
   async function handleGoogleSignIn() {
@@ -31,16 +57,24 @@ export function AccountMenu() {
   }
 
   return (
-    <div className="account-control">
+    <div className="account-control" ref={accountControlRef}>
       <button
-        className="account-trigger"
-        type="button"
-        aria-expanded={open}
-        aria-haspopup="dialog"
-        onClick={() => setOpen((value) => !value)}
-      >
+  className="account-trigger"
+  type="button"
+  aria-expanded={open}
+  aria-haspopup="dialog"
+  onClick={() => setOpen((value) => !value)}
+  style={{
+    "--content": user ? "'MY ACCOUNT'" : "'SIGN IN'",
+  } as React.CSSProperties}
+>
+
         <span className="account-trigger-dot" />
-        {user ? "MY ACCOUNT" : "SIGN IN"}
+<span className="account-trigger-label">
+  {user ? "MY ACCOUNT" : "SIGN IN"}
+</span>
+<span className="account-trigger-left" />
+<span className="account-trigger-right" />
       </button>
 
       {open && (

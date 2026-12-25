@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+
 import Link from "next/link";
 import { ShippingChecker } from "@/components/store/shipping-checker";
 import type { Product } from "@/lib/products";
@@ -57,12 +58,12 @@ function loadRazorpayCheckout(): Promise<boolean> {
 }
 
 const heroes = [
-  { role: "THE POND KEEPERS", title: "Guardians of the Makhana Ponds", copy: "They care for the ponds through changing seasons, creating the conditions makhana needs to grow. Their patience is where every harvest begins." },
-  { role: "THE MAKHANA FARMERS", title: "Growers Rooted in Bihar", copy: "With generations of local knowledge, farmers nurture the makhana crop and protect a tradition that is deeply connected to Bihar." },
-  { role: "THE HARVESTERS", title: "The Hands Behind Every Harvest", copy: "Harvesting makhana takes skill, strength and dedication. We celebrate the people whose hard work brings this special ingredient from pond to plate." },
-  { role: "THE SEED SELECTORS", title: "Care in Every Little Detail", copy: "Careful selection and sorting help preserve the quality of each batch. Their attention makes every little fox nut count." },
-  { role: "THE LOCAL PROCESSORS", title: "Turning Harvest into Crunch", copy: "Local expertise and careful processing help transform the harvest into the makhana snack we all love." },
-  { role: "THE BIHAR COMMUNITY", title: "A Tradition Shared by Many", copy: "Behind this superfood is a wider community of growers, families and skilled hands. POKHAR’S is proud to celebrate them all." },
+  { role: "The Pond Keepers", title: "Guardians of the Makhana Ponds", copy: "They care for the ponds through changing seasons, creating the conditions makhana needs to grow. Their patience is where every harvest begins." },
+  { role: "The Makhana Farmers", title: "Growers Rooted in Bihar", copy: "With generations of local knowledge, farmers nurture the makhana crop and protect a tradition that is deeply connected to Bihar." },
+  { role: "The Harvesters", title: "The Hands Behind Every Harvest", copy: "Harvesting makhana takes skill, strength and dedication. We celebrate the people whose hard work brings this special ingredient from pond to plate." },
+  { role: "The Seed Selectors", title: "Care in Every Little Detail", copy: "Careful selection and sorting help preserve the quality of each batch. Their attention makes every little fox nut count." },
+  { role: "The Local Processors", title: "Turning Harvest into Crunch", copy: "Local expertise and careful processing help transform the harvest into the makhana snack we all love." },
+  { role: "The Bihar Community", title: "A Tradition Shared by Many", copy: "Behind this superfood is a wider community of growers, families and skilled hands. POKHAR’S is proud to celebrate them all." },
 ];
 
 const filters: Filter[] = ["All", "Classic", "Masala", "Fresh", "Cheesy", "Premium"];
@@ -115,6 +116,8 @@ export default function HomePage() {
   const [checkoutMessage, setCheckoutMessage] = useState<string | null>(null);
   const [pendingPayment, setPendingPayment] = useState<PendingPayment | null>(null);
   const [couponInput, setCouponInput] = useState("");
+  const [animatingCartId, setAnimatingCartId] = useState<string | null>(null);
+  const [cartSuccessIds, setCartSuccessIds] = useState<string[]>([]);
   const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(null);
   const [couponBusy, setCouponBusy] = useState(false);
   const [couponError, setCouponError] = useState<string | null>(null);
@@ -335,17 +338,46 @@ export default function HomePage() {
     }
   }
 
-  function addToCart(id: string) {
-    const current = cartRef.current;
-    const quantity = current[id] ?? 0;
-    if (quantity >= 20) {
-      setCartSyncError("Maximum 20 packs per flavour can be added to the bag.");
-      setCartOpen(true);
-      return;
-    }
-    commitCartChange({ ...current, [id]: quantity + 1 });
-    setCartOpen(true);
+  function addToCart(id: string, openCart = true) { 
+  const current = cartRef.current;
+  const quantity = current[id] ?? 0;
+  function addToCart(id: string, openCart = true) {
+  const current = cartRef.current;
+  const quantity = current[id] ?? 0;
+
+  if (quantity >= 20) {
+    setCartSyncError("Maximum 20 packs per flavour can be added to the bag.");
+    if (openCart) setCartOpen(true);
+    return;
   }
+
+  commitCartChange({ ...current, [id]: quantity + 1 });
+
+  if (openCart) setCartOpen(true);
+}
+
+  commitCartChange({ ...current, [id]: quantity + 1 });
+  if (openCart) setCartOpen(true);
+}
+
+function handleAnimatedAddToCart(productId: string) {
+  if (animatingCartId !== null) return;
+
+  setAnimatingCartId(productId);
+  setCartSuccessIds((current) =>
+  current.filter((id) => id !== productId)
+);
+
+  addToCart(productId, false);
+
+  window.setTimeout(() => {
+    setAnimatingCartId(null);
+   setCartSuccessIds((current) =>
+  current.includes(productId) ? current : [...current, productId]
+);
+  }, 1000);
+}
+
 
   function changeQuantity(id: string, amount: number) {
     const next = { ...cartRef.current };
@@ -519,7 +551,13 @@ export default function HomePage() {
   return (
     <main className="site-shell">
       <div className="announcement">
-        <span>MADE IN BIHAR</span><b>✳</b><span>BIG CRUNCH ENERGY</span><b>✳</b><span>SNACK HAPPY</span>
+        
+            <span>Made in Bihar</span>
+            <img src="/images/mithila-flower.png" alt="" className="announcement-flower" />
+            <span>Big Crunch Energy</span>
+            <img src="/images/mithila-flower.png" alt="" className="announcement-flower" />
+            <span>Snack Happy</span>
+
       </div>
 
       <header className="site-header">
@@ -540,14 +578,14 @@ export default function HomePage() {
         </button>
 
         <nav className={mobileMenuOpen ? "main-nav is-open" : "main-nav"}>
-          <a href="#flavours" onClick={closeMobileMenu}>FLAVOURS</a>
-          <Link href="/our-story" onClick={closeMobileMenu}>OUR STORY</Link>
-          <a href="#heritage" onClick={closeMobileMenu}>MITHILA VIBES</a>
+          <a href="#flavours" onClick={closeMobileMenu}>Flavours</a>
+          <Link href="/our-story" onClick={closeMobileMenu}>Our Story</Link>
+          <Link href="/contact" onClick={closeMobileMenu}>Contact</Link>
         </nav>
 
         <AccountMenu />
         <button className="cart-trigger" type="button" onClick={() => setCartOpen(true)}>
-          <span>YOUR BAG</span><span className="cart-count">{cartCount}</span>
+          <span>Your bag</span><span className="cart-count">{cartCount}</span>
         </button>
       </header>
 
@@ -595,14 +633,27 @@ export default function HomePage() {
                     {product.tag && <span className="featured-slide-tag">{product.tag}</span>}
                   </div>
                   <div className="featured-slide-copy">
-                    <p className="featured-slide-eyebrow">A LITTLE CRUNCH. A LOT OF LOVE.</p>
+                    <p className="featured-slide-eyebrow">A Little Crunch. A lot of Love.</p>
                     <h2>{product.name}</h2>
                     <p>{product.tagline || product.note}</p>
                     <div className="featured-slide-buy">
                       <strong>{formatPrice(product.price)}</strong>
                       <span>{product.weight}</span>
-                      <Link href={"/products/" + encodeURIComponent(product.slug || product.id)} className="featured-view-link">DISCOVER FLAVOUR ↗</Link>
-                      <button type="button" className="featured-add-button" disabled={cartIsBusy} onClick={() => addToCart(product.id)}>ADD TO BAG +</button>
+                      <Link href={"/products/" + encodeURIComponent(product.slug || product.id)} className="featured-view-link">Discover Flavour ↗</Link>
+                      <button
+                          type="button"
+                          className="featured-add-button"
+                          disabled={cartIsBusy}
+                          onClick={() => {
+                            if (cartSuccessIds.includes(product.id)) {
+                              setCartOpen(true);
+                              return;
+                            }
+                            handleAnimatedAddToCart(product.id);
+                          }}
+                        >
+                          {cartSuccessIds.includes(product.id) ? "Go to Cart" : "Add to Cart"}
+                        </button>
                     </div>
                   </div>
                 </div>
@@ -622,16 +673,25 @@ export default function HomePage() {
       )}
 
       {/* Keep the animated flavour panels in sync with the same published Firestore catalogue used by the featured showcase and admin panel. */}
-      <HorizontalProductStory products={catalogueProducts} onAddToCart={addToCart} cartIsBusy={cartIsBusy} />
+  <HorizontalProductStory
+  products={catalogueProducts}
+  onAddToCart={(id) => addToCart(id, false)}
+  onOpenCart={() => setCartOpen(true)}
+  cartIsBusy={cartIsBusy}
+/>
 
       <section className="brand-graphic-interlude" aria-labelledby="brand-graphic-title">
         <svg className="brand-graphic-wave" viewBox="0 0 1440 190" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0 56 C115 18 170 104 292 82 C415 60 442 24 562 52 C682 80 718 112 842 77 C962 42 1001 18 1118 52 C1230 84 1305 105 1440 48 L1440 190 L0 190 Z" fill="#86191f" />
         </svg>
         <div className="brand-graphic-copy">
-          <p className="brand-graphic-kicker"><span>✳</span> ROOTED IN BIHAR · MADE FOR EVERY MOOD</p>
+          <p className="brand-graphic-kicker"><span><img
+            src="/images/mithila-flower.png"
+            alt=""
+            className="brand-story-flower"
+            /></span> Rooted in Bihar · Made for every mood</p>
           <h2 id="brand-graphic-title">A little <em>desi.</em><br />A lot of <em>delight.</em></h2>
-          <a href="#story" className="brand-graphic-link">THE STORY BEHIND THE CRUNCH <span>↗</span></a>
+          <a href="#story" className="brand-graphic-link">The Story behind the crunch </a>
         </div>
         <div className="brand-graphic-art" aria-label="Original decorative makhana flower and pond illustration">
           <span className="brand-graphic-orbit orbit-a" />
@@ -686,7 +746,7 @@ export default function HomePage() {
       <section className="flavours-section" id="flavours">
         <div className="section-heading">
           <div>
-            <p className="section-kicker">THE POKHAR’S FLAVOUR CLUB</p>
+            <p className="section-kicker">The POKHAR’S flavour club</p>
             <h2>What’s your<br /><span>snack mood?</span></h2>
           </div>
           <p className="section-intro">
@@ -716,7 +776,7 @@ export default function HomePage() {
               </button>
             ))}
           </div>
-          <span className="product-count">{visibleProducts.length} FLAVOUR PICKS</span>
+          <span className="product-count">{visibleProducts.length} Flavour Picks</span>
         </div>
 
         <div className="product-grid">
@@ -773,21 +833,53 @@ export default function HomePage() {
                   </div>
                   <div className="product-card-caption">
                     <span>{product.tagline}</span>
-                    <b>VIEW DETAILS ↗</b>
+                    <b>View Details</b>
                   </div>
                 </Link>
                 <div className="product-info">
                   <div className="product-buy-row">
                     <div><strong>{formatPrice(product.price)}</strong>{product.mrp && product.mrp > product.price ? <del className="product-mrp">{formatPrice(product.mrp)}</del> : null}<span> / {product.weight}</span></div>
-                    <button
-                      className="add-button"
-                      type="button"
-                      disabled={cartIsBusy}
-                      aria-label={"Add " + product.name + " to bag"}
-                      onClick={() => addToCart(product.id)}
-                    >
-                      Add to cart <b>+</b>
-                    </button>
+                    
+<button
+  className={`add-button cart-button ${
+  animatingCartId === product.id ? "adding" : ""
+} ${
+  cartSuccessIds.includes(product.id) ? "success" : ""
+}`}
+  type="button"
+  disabled={cartIsBusy}
+  aria-label={"Add " + product.name + " to bag"}
+  onClick={() => {
+  if (cartSuccessIds.includes(product.id)) {
+    setCartOpen(true);
+    return;
+  }
+
+  handleAnimatedAddToCart(product.id);
+}}
+>
+  <svg
+    className="cart-icon"
+    viewBox="0 0 24 24"
+    width="22"
+    height="22"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="9" cy="21" r="1" />
+    <circle cx="20" cy="21" r="1" />
+    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+  </svg>
+  <span className="cart-button-text">
+  {cartSuccessIds.includes(product.id) ? "Go to Cart" : "Add to Cart"}
+</span>
+  <span className="progress-bar" aria-hidden="true" />
+</button>
+
                   </div>
                 </div>
               </article>
@@ -801,10 +893,8 @@ export default function HomePage() {
 
         <div className="all-flavours-card combo-builder" id="sunday-club">
           <div className="combo-heading">
-            <p className="section-kicker">POKHAR’S SUNDAY CLUB</p>
             <h3>BUILD YOUR <span>COMBO</span></h3>
             <p>Pick your pack size and mix your favourite roasted makhana flavours.</p>
-            <div className="combo-heading-flourish" aria-hidden="true">✳</div>
           </div>
           {catalogueProducts.length === 0 ? (
             <p className="combo-empty">Our flavour collection is being prepared. Check back soon.</p>
@@ -911,21 +1001,21 @@ export default function HomePage() {
           <span className="story-side-note" aria-hidden="true">A LITTLE ROOTS. A LOT OF HEART.</span>
         </div>
         <div className="story-copy">
-          <p className="section-kicker">OUR KIND OF CRUNCH</p>
+          <p className="section-kicker">Our kind of crunch</p>
           <h2>From our<br />side of the map<br /><span>to your snack time.</span></h2>
           <p>
             POKHAR’S takes inspiration from Bihar’s makhana and Mithila’s colourful
             spirit. We’re bringing that familiar feeling into a fresh, fun snacking
             experience — one little crunch at a time.
           </p>
-          <Link className="story-link" href="/our-story">GET TO KNOW POKHAR’S <span>↗</span></Link>
+          <Link className="story-link" href="/our-story">Get to know POKHAR’S</Link>
         </div>
       </section>
 
       <div className="mithila-border-divider" aria-hidden="true" />
 
       <section className="heritage-section" id="heritage">
-        <p className="section-kicker">A LITTLE CULTURE IN THE CRUNCH</p>
+        <p className="section-kicker">A little culture in the crunch</p>
         <h2>Our Superheroes Behind <span>Our Superfood.</span></h2>
         <p className="heroes-section-intro">
           Every little crunch has a story — and it begins with the people of Bihar.
@@ -941,13 +1031,13 @@ export default function HomePage() {
                 loading="lazy"
                 decoding="async"
               />
-              <span className="heroes-art-caption">ROOTED IN BIHAR · GROWN WITH CARE</span>
+              <span className="heroes-art-caption">Rooted in Bihar · Grown with care</span>
             </div>
             <div className="heroes-card-copy">
               <p className="heroes-card-kicker">{heroes[heroIndex].role}</p>
               <h3>{heroes[heroIndex].title}</h3>
               <p>{heroes[heroIndex].copy}</p>
-              <div className="heroes-card-signoff"><span>✿</span> FROM THE HEART OF BIHAR</div>
+              <div className="heroes-card-signoff"><span>✿</span> From the Heart of Bihar</div>
             </div>
           </article>
           <div className="heroes-slider-controls">
@@ -968,7 +1058,7 @@ export default function HomePage() {
       <section className="closing-banner">
         <p className="section-kicker">GOOD MOOD. GREAT CRUNCH.</p>
         <h2>Let’s make snack time<br /><span>a little happier.</span></h2>
-        <a className="hero-button" href="#flavours">PICK YOUR POKHAR’S <b>↗</b></a>
+        <a className="hero-button" href="#flavours">Pick your POKHAR'S</a>
         <div className="closing-socials" aria-label="Follow POKHAR’S on social media">
           <a className="closing-social-icon" href="https://www.instagram.com/graphixabhii/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><img src="/images/social-icons/instagram.svg" alt="" /></a>
           <a className="closing-social-icon" href="https://x.com/graphicsbyabhi" target="_blank" rel="noopener noreferrer" aria-label="X" title="X"><img src="/images/social-icons/x.svg" alt="" /></a>
@@ -985,12 +1075,12 @@ export default function HomePage() {
       <footer className="site-footer" id="footer">
         <section className="footer-newsletter" aria-label="POKHAR’S newsletter">
           <div>
-            <p className="footer-kicker">A LITTLE NOTE FROM BIHAR</p>
+            <p className="footer-kicker">A little note from Bihar</p>
             <h2>Good things,<br /><span>straight to your inbox.</span></h2>
             <p>New flavours, fresh batches and little stories from our side of the map.</p>
           </div>
           <form className="footer-subscribe" action="mailto:officialpokhars@gmail.com" method="post" encType="text/plain">
-            <label htmlFor="footer-email">YOUR EMAIL ADDRESS</label>
+            <label htmlFor="footer-email">Your email address</label>
             <div><input id="footer-email" type="email" name="email" placeholder="you@example.com" required /><button type="submit">SAY HELLO ↗</button></div>
             <small>We’ll only use your email to reply to your note.</small>
           </form>
@@ -1002,17 +1092,17 @@ export default function HomePage() {
               <img className="footer-logo-image" src="/images/Pokhar%E2%80%99s%20Logo%20with%20Swoosh.png" alt="POKHAR’S logo" />
             </a>
             <p>Rooted in Bihar. Made for your snack break.</p>
-            <div className="footer-socials"><a href="https://www.instagram.com/" target="_blank" rel="noreferrer">Instagram ↗</a><a href="https://www.youtube.com/" target="_blank" rel="noreferrer">YouTube ↗</a></div>
+            <div className="footer-socials"><a href="https://www.instagram.com/" target="_blank" rel="noreferrer">Instagram</a><a href="https://www.youtube.com/" target="_blank" rel="noreferrer">YouTube</a></div>
           </div>
           <div className="footer-links">
-            <div><strong>THE GOOD STUFF</strong><a href="#flavours">Shop all flavours</a><Link href="/our-story">Our story</Link><a href="#heritage">Mithila roots</a><a href="#combo-builder">Build a combo</a></div>
-            <div><strong>NEED A HAND?</strong><a href="/shipping-policy">Shipping & delivery</a><a href="mailto:officialpokhars@gmail.com">Contact us</a><a href="#top">Back to top ↑</a></div>
-            <div><strong>COME SAY HELLO</strong><a href="mailto:officialpokhars@gmail.com">officialpokhars@gmail.com</a><span>Made with roots & heart<br />in Bihar, India</span></div>
+            <div><strong>The good stuff</strong><a href="#flavours">Shop all flavours</a><Link href="/our-story">Our story</Link><a href="#heritage">Mithila roots</a><a href="#combo-builder">Build a combo</a></div>
+            <div><strong>Need a hand?</strong><a href="/shipping-policy">Shipping & delivery</a><a href="mailto:officialpokhars@gmail.com">Contact us</a><a href="#top">Back to top ↑</a></div>
+            <div><strong>Come say hello</strong><a href="mailto:officialpokhars@gmail.com">officialpokhars@gmail.com</a><span>Made with roots & heart<br />in Bihar, India</span></div>
           </div>
         </div>
         <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} POKHAR’S. ALL RIGHTS RESERVED.</span>
-          <span>GOOD MOOD. GREAT CRUNCH. · BIHAR, INDIA</span>
+          <span>© {new Date().getFullYear()} POKHAR’S. All rights reserved.</span>
+          <span>Good mood. Great crunch. · Bihar, India</span>
         </div>
       </footer>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import type { Product } from "@/lib/products";
@@ -8,6 +8,7 @@ import type { Product } from "@/lib/products";
 type HorizontalProductStoryProps = {
   products: Product[];
   onAddToCart: (productId: string) => void;
+  onOpenCart: () => void;
   cartIsBusy?: boolean;
 };
 
@@ -24,14 +25,43 @@ function formatPrice(value: number) {
  * Normal vertical page scroll is mapped to the horizontal track position.
  * No animation library or autoplay is used.
  */
+
 export function HorizontalProductStory({
   products,
   onAddToCart,
+  onOpenCart,
   cartIsBusy = false,
 }: HorizontalProductStoryProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const [animatingProductId, setAnimatingProductId] = useState<string | null>(null);
+  const [successProductId, setSuccessProductId] = useState<string | null>(null);
+  const addingTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (addingTimerRef.current !== null) window.clearTimeout(addingTimerRef.current);
+    };
+  }, []);
+
+  function handleAnimatedAddToCart(productId: string) {
+    if (cartIsBusy || animatingProductId !== null) return;
+
+    if (addingTimerRef.current !== null) window.clearTimeout(addingTimerRef.current);
+
+    setSuccessProductId(null);
+    setAnimatingProductId(productId);
+    onAddToCart(productId);
+
+    addingTimerRef.current = window.setTimeout(() => {
+      setAnimatingProductId(null);
+      // Keep GO TO CART visible after the add. The parent addToCart handler
+      // also opens the cart drawer, so the customer can review the bag.
+      setSuccessProductId(productId);
+      addingTimerRef.current = null;
+    }, 850);
+  }
 
   useEffect(() => {
     if (products.length < 2) return;
@@ -99,7 +129,7 @@ export function HorizontalProductStory({
     >
       <div ref={stageRef} className="pokhars-horizontal-stage">
         <div className="pokhars-horizontal-heading">
-          <span>SCROLL TO DISCOVER <i>↓</i></span>
+          <span>Scroll to Explore <i>↓</i></span>
         </div>
 
         <div ref={trackRef} className="pokhars-horizontal-track">
@@ -107,11 +137,11 @@ export function HorizontalProductStory({
             <img className="pokhars-trend-leaf pokhars-trend-leaf-top" src="https://raw.githubusercontent.com/2301abhijeet/pokhars-store/feature/scroll-driven-cinematic-hero/public/images/01_green_leaf_branch.webp" alt="" aria-hidden="true" />
             <img className="pokhars-trend-leaf pokhars-trend-leaf-bottom" src="https://raw.githubusercontent.com/2301abhijeet/pokhars-store/feature/scroll-driven-cinematic-hero/public/images/01_green_leaf_branch.webp" alt="" aria-hidden="true" />
             <div className="pokhars-horizontal-trend-copy">
-              <p>✳ THE POKHAR’S FLAVOUR CLUB</p>
+              <p>✳ The Pokhar's flavour club</p>
               <h2>TRENDING</h2>
               <h3>Makhana Flavours</h3>
               <span>Big crunch energy. Bihar-born flavour. Find your new snack-time favourite.</span>
-              <a href="#pokhars-horizontal-products">EXPLORE FLAVOURS <b>↗</b></a>
+              <a href="#pokhars-horizontal-products">Explore Flavours </a>
             </div>
             <div className="pokhars-horizontal-trend-art">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -140,7 +170,7 @@ export function HorizontalProductStory({
                   <p className="pokhars-horizontal-kicker">
                     <span>0{index + 1}</span> / 0{products.length} · {product.category.toUpperCase()}
                   </p>
-                  <p className="pokhars-horizontal-overline">A LITTLE CRUNCH. A LOT OF LOVE.</p>
+                  <p className="pokhars-horizontal-overline">A Little Crunch. A lot of Love.</p>
                   <h2>{product.name}</h2>
                   <p className="pokhars-horizontal-flavour">{product.flavour}</p>
                   <p className="pokhars-horizontal-description">{product.tagline || product.note}</p>
@@ -156,7 +186,7 @@ export function HorizontalProductStory({
                       href={"/products/" + encodeURIComponent(product.slug || product.id)}
                       className="pokhars-horizontal-link"
                     >
-                      EXPLORE FLAVOUR <span>↗</span>
+                      Explore flavour 
                     </Link>
                     {product.isDemo ? (
                       <span
@@ -179,9 +209,9 @@ export function HorizontalProductStory({
                         type="button"
                         className="pokhars-horizontal-add"
                         disabled={cartIsBusy}
-                        onClick={() => onAddToCart(product.id)}
+                        onClick={() => onOpenCart()}
                       >
-                        ADD TO BAG +
+                        GO TO CART
                       </button>
                     )}
                   </div>
@@ -208,7 +238,11 @@ export function HorizontalProductStory({
                 >
                   <span className="pokhars-horizontal-orbit pokhars-horizontal-orbit-one" />
                   <span className="pokhars-horizontal-orbit pokhars-horizontal-orbit-two" />
-                  <span className="pokhars-horizontal-art-stamp">ROOTED IN<br />BIHAR</span>
+                  <img
+  className="pokhars-horizontal-art-sticker"
+  src="/images/Rooted%20in%20Bihar%20Madhubani%20Sticker.png"
+  alt="Rooted in Bihar Madhubani sticker"
+/>
                   {/* Botanical artwork stays behind the real, admin-managed product image. */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -235,19 +269,59 @@ export function HorizontalProductStory({
                       </div>
                     )}
                   </div>
-                  <span className="pokhars-horizontal-art-caption">MAKHANA WITH A MOOD</span>
+                  <span className="pokhars-horizontal-art-caption">Makhana with a mood</span>
                 </div>
               </div>
               <span className="pokhars-horizontal-panel-number">POKHAR’S · {String(index + 1).padStart(2, "0")}</span>
               <button
                 type="button"
-                className="pokhars-horizontal-learn"
-                disabled={cartIsBusy}
-                aria-label={"Add " + product.name + " to cart"}
+                className={[
+                  "pokhars-horizontal-learn",
+                  animatingProductId === product.id ? "is-adding" : "",
+                  successProductId === product.id ? "is-success" : "",
+                ].filter(Boolean).join(" ")}
+                disabled={cartIsBusy || animatingProductId !== null}
+                aria-label={
+                  animatingProductId === product.id
+                    ? "Adding " + product.name + " to cart"
+                    : successProductId === product.id
+                      ? product.name + " added to cart"
+                      : "Add " + product.name + " to cart"
+                }
                 title={"Add " + product.name + " to cart"}
-                onClick={() => onAddToCart(product.id)}
+                onClick={() => {
+  if (successProductId === product.id) {
+    onOpenCart();
+    return;
+  }
+
+  handleAnimatedAddToCart(product.id);
+}}
               >
-                ADD TO CART
+                <span className="pokhars-horizontal-cart-progress" aria-hidden="true" />
+                <svg
+                  className="pokhars-horizontal-cart-icon"
+                  viewBox="0 0 24 24"
+                  width="25"
+                  height="25"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="9" cy="21" r="1" />
+                  <circle cx="20" cy="21" r="1" />
+                  <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+                </svg>
+                <span className="pokhars-horizontal-cart-label">
+                  {animatingProductId === product.id
+                    ? "ADDING TO BAG…"
+                    : successProductId === product.id
+                      ? "Go to Cart"
+                      : "Add to Cart"}
+                </span>
               </button>
             </div>
             </article>

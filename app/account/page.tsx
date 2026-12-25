@@ -167,7 +167,7 @@ export default function AccountPage() {
                 <span className="customer-account-icon">✳</span>
                 <h2>No active or completed orders yet.</h2>
                 <p>{isDemoCatalogueMode ? "Your sample bag is ready to explore. Expired demo attempts are kept separately below for your reference." : "Once you place your first order, its status and details will appear here."}</p>
-                <Link className="address-primary-button" href="/">EXPLORE FLAVOURS ↗</Link>
+                <Link className="address-primary-button" href="/">Explore Flavours ↗</Link>
               </div>
             ) : (
               <div className="customer-orders-list">
