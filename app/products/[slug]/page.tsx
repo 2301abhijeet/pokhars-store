@@ -208,7 +208,7 @@ export default function ProductDetailPage() {
       product.fssaiLicenseNumber ? "fssai licence: " + product.fssaiLicenseNumber : "",
     ].filter(Boolean).join("\n\n")],
   ].filter((item): item is [string, string] => Boolean(item[1]?.trim())) : [];
-  const faqItems = [
+  const faqItems = product ? [
     {
       question: "What ingredients are used in this flavour?",
       answer: product.ingredients?.trim() || "Please refer to the ingredient list printed on the product pack for the complete details.",
@@ -233,7 +233,7 @@ export default function ProductDetailPage() {
       question: "How much does delivery cost?",
       answer: "The applicable delivery fee and estimated delivery window are shown after you check a serviceable PIN code.",
     },
-  ];
+  ] : [];
 
   if (!catalogueReady) {
     return <main className="product-detail-shell"><div className="announcement"><span>MADE IN BIHAR</span><b>✳</b><span>SNACK HAPPY</span></div><div className="product-detail-empty"><h1>Opening the flavour jar…</h1><p>Loading the latest POKHAR’S product details.</p></div></main>;
