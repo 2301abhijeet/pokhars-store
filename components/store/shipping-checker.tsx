@@ -23,12 +23,14 @@ export function ShippingChecker({ subtotalPaise = 0, weightGrams = 0 }: { subtot
   const [pincode, setPincode] = useState("");
   const [quote, setQuote] = useState<ShippingQuote | null>(null);
   const [busy, setBusy] = useState(false);
+  const [locating, setLocating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [locationMessage, setLocationMessage] = useState("Enter your PIN code to check delivery availability.");
 
   async function check(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!/^[1-9][0-9]{5}$/.test(pincode)) {
-      setError("Enter a valid 6-digit Indian PIN code.");
+      setError("Please enter a valid 6-digit PIN code.");
       setQuote(null);
       return;
     }
@@ -43,6 +45,7 @@ export function ShippingChecker({ subtotalPaise = 0, weightGrams = 0 }: { subtot
       const data = await response.json().catch(() => ({})) as ShippingQuote & { error?: string };
       if (!response.ok) throw new Error(data.error || "Delivery availability could not be checked.");
       setQuote(data);
+      setLocationMessage(data.message);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Delivery availability could not be checked.");
     } finally {
@@ -50,53 +53,77 @@ export function ShippingChecker({ subtotalPaise = 0, weightGrams = 0 }: { subtot
     }
   }
 
-  if (process.env.NEXT_PUBLIC_CATALOGUE_DEMO_MODE === "true") {
-    return (
-      <section className="shipping-checker" aria-label="Demo checkout delivery notice">
-        <div className="shipping-checker-heading"><span>DEMO TEST MODE</span><strong>Delivery is not applicable</strong></div>
-        <p className="shipping-checker-footnote">These are sample catalogue products. Test orders are not packed or shipped, and demo payments never change inventory.</p>
-      </section>
-    );
+  async function useMyLocation() {
+    setError(null);
+    setQuote(null);
+    if (!("geolocation" in navigator)) {
+      setLocationMessage("Location is not available in this browser. Please type your PIN code.");
+      return;
+    }
+    setLocating(true);
+    setLocationMessage("Finding your location…");
+    navigator.geolocation.getCurrentPosition(async ({ coords }) => {
+      try {
+        const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&lat=${coords.latitude}&lon=${coords.longitude}`;
+        const response = await fetch(url, { headers: { Accept: "application/json" } });
+        if (!response.ok) throw new Error("Could not find the PIN code for your location.");
+        const data = await response.json() as { address?: { postcode?: string } };
+        const detected = (data.address?.postcode || "").replace(/[^0-9]/g, "").slice(0, 6);
+        if (!/^[1-9][0-9]{5}$/.test(detected)) throw new Error("We could not detect a PIN code here. Please enter it manually.");
+        setPincode(detected);
+        setLocationMessage("PIN code found. Tap check to see delivery availability.");
+      } catch (cause) {
+        setLocationMessage(cause instanceof Error ? cause.message : "Could not detect your PIN code. Please enter it manually.");
+      } finally {
+        setLocating(false);
+      }
+    }, (cause) => {
+      setLocating(false);
+      setLocationMessage(cause.code === cause.PERMISSION_DENIED
+        ? "Location access is off for this site. Please type your pincode."
+        : "We couldn't detect your location. Please type your pincode.");
+    }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
   }
 
   return (
-    <section className="shipping-checker" aria-label="Check delivery availability">
-      <div className="shipping-checker-heading"><span>DELIVERY CHECK</span><strong>Check your PIN code</strong></div>
-      <form className="shipping-checker-form" onSubmit={check}>
-        <label htmlFor="shipping-pincode">6-digit delivery PIN code</label>
-        <div className="shipping-checker-controls">
-          <input
-            id="shipping-pincode"
-            inputMode="numeric"
-            autoComplete="postal-code"
-            maxLength={6}
-            pattern="[1-9][0-9]{5}"
-            placeholder="e.g. 846001"
-            value={pincode}
-            onChange={(event) => { setPincode(event.target.value.replace(/[^0-9]/g, "").slice(0, 6)); setQuote(null); setError(null); }}
-            required
-          />
-          <button type="submit" disabled={busy || pincode.length !== 6}>{busy ? "CHECKING…" : "CHECK PIN"}</button>
-        </div>
+    <section className="shipping-checker shipping-checker-location" aria-label="Check delivery availability">
+      <div className="shipping-checker-location-top">
+        <h2>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h12v11H3zM15 10h4l3 3v5h-7zM7 18a2 2 0 1 0 4 0m7 0a2 2 0 1 0 4 0" /></svg>
+          delivery date
+        </h2>
+        <button className="shipping-checker-location-button" type="button" onClick={() => void useMyLocation()} disabled={locating}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-7.1 7-13a7 7 0 1 0-14 0c0 5.9 7 13 7 13Z" /><circle cx="12" cy="9" r="2.3" /></svg>
+          {locating ? "finding location…" : "use my location"}
+        </button>
+      </div>
+      <form className="shipping-checker-location-form" onSubmit={check}>
+        <input
+          aria-label="delivery PIN code"
+          inputMode="numeric"
+          autoComplete="postal-code"
+          maxLength={6}
+          pattern="[1-9][0-9]{5}"
+          placeholder="enter 6-digit PIN code"
+          value={pincode}
+          onChange={(event) => { setPincode(event.target.value.replace(/[^0-9]/g, "").slice(0, 6)); setQuote(null); setError(null); }}
+          required
+        />
+        <button type="submit" disabled={busy || pincode.length !== 6}>{busy ? "checking…" : "check"}</button>
       </form>
-      {error && <p className="shipping-checker-result is-error" role="alert">{error}</p>}
-      {quote && (
-        <div className={`shipping-checker-result ${quote.serviceable ? "is-success" : "is-unavailable"}`} role="status">
+      <p className={error || (quote && !quote.serviceable) ? "shipping-checker-location-message is-error" : "shipping-checker-location-message"} role="status">
+        {error || (quote ? quote.message : locationMessage)}
+      </p>
+      {quote?.serviceable && (
+        <div className="shipping-checker-result is-success" role="status">
           <strong>{quote.message}</strong>
-          {quote.serviceable && (
-            <div className="shipping-quote-details">
-              <span>{quote.source === "shiprocket" ? "Courier" : "Delivery zone"} <b>{quote.courierName || quote.zoneName || "Configured zone"}</b></span>
-              <span>Shipping fee <b>{quote.freeShippingApplied ? "FREE" : money(quote.shippingFeePaise ?? 0)}</b></span>
-              <span>Estimated delivery <b>{quote.deliveryMinDays}–{quote.deliveryMaxDays} days</b></span>
-            </div>
-          )}
+          <div className="shipping-quote-details">
+            <span>{quote.source === "shiprocket" ? "courier" : "delivery zone"} <b>{quote.courierName || quote.zoneName || "configured zone"}</b></span>
+            <span>shipping fee <b>{quote.freeShippingApplied ? "free" : money(quote.shippingFeePaise ?? 0)}</b></span>
+            <span>estimated delivery <b>{quote.deliveryMinDays}–{quote.deliveryMaxDays} days</b></span>
+          </div>
         </div>
       )}
-      <small className="shipping-checker-footnote">
-        {quote?.source === "shiprocket"
-          ? "This quote was returned live by Shiprocket for the entered PIN and estimated parcel weight. Final courier selection and charges are checked again before dispatch."
-          : "Availability and estimates use the store’s configured delivery zones unless live Shiprocket credentials, pickup PIN and parcel dimensions are configured. Product pages estimate one pack; the bag checker uses the full bag weight. Final shipping is recalculated by the server at checkout."}
-      </small>
     </section>
   );
 }
