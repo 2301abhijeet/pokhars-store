@@ -14,9 +14,10 @@ import type { Product } from "@/lib/products";
 
 const isDemoCatalogueMode = process.env.NEXT_PUBLIC_CATALOGUE_DEMO_MODE === "true";
 
-type LiveProductReview = { id: string; initials: string; quote: string; detail: string; stars: number; displayName: string; createdAt?: string | null; media?: Array<{ url: string; type: "image" | "video" }> };
+type ReviewCard = { id?: string; initials: string; quote: string; detail: string; stars: number; displayName?: string };
+type LiveProductReview = ReviewCard & { id: string; displayName: string; createdAt?: string | null; media?: Array<{ url: string; type: "image" | "video" }> };
 
-const sampleReviews = [
+const sampleReviews: ReviewCard[] = [
   { initials: "AS", quote: "Light, crunchy and full of flavour. A lovely snack to keep around for tea time.", detail: "Flavour and crunch", stars: 5 },
   { initials: "RK", quote: "The seasoning feels balanced, and the makhana has a satisfying crunch.", detail: "Taste and texture", stars: 5 },
   { initials: "MP", quote: "A thoughtful snack option. I would love to try the other flavours too.", detail: "Overall experience", stars: 4 },
@@ -259,7 +260,7 @@ export default function ProductDetailPage() {
     },
   ] : [];
 
-  const reviewSource = realReviews.length > 0 ? realReviews : sampleReviews;
+  const reviewSource: ReviewCard[] = realReviews.length > 0 ? realReviews : sampleReviews;
   const visibleReviews = reviewSource
     .filter((review) => reviewFilter === "all" || String(review.stars) === reviewFilter)
     .slice()
@@ -422,10 +423,10 @@ export default function ProductDetailPage() {
           <button className="product-reviews-arrow product-reviews-arrow-left" type="button" aria-label="Previous reviews" onClick={() => slideReviews("previous")}>‹</button>
           <div className="product-reviews-track" ref={reviewsTrackRef}>
             {visibleReviews.map((review, index) => (
-              <Link className="product-review-card product-review-card-link" href={"/products/" + encodeURIComponent(product.slug || product.id) + "/reviews?review=" + (index + 1)} key={"id" in review ? review.id : review.initials} aria-label={"Read review " + (index + 1)}>
+              <Link className="product-review-card product-review-card-link" href={"/products/" + encodeURIComponent(product.slug || product.id) + "/reviews?review=" + (index + 1)} key={review.id || review.initials} aria-label={"Read review " + (index + 1)}>
                 <div className="product-review-stars" aria-label={review.stars + " out of 5 stars"}>{"★".repeat(review.stars)}{"☆".repeat(5 - review.stars)}</div>
                 <blockquote>“{review.quote}”</blockquote>
-                <div className="product-review-person"><span>{review.initials}</span><div><strong>{"displayName" in review ? review.displayName : "A sample customer"}</strong><small>{review.detail}{realReviews.length === 0 ? " · demo review " + (index + 1) : ""}</small></div></div>
+                <div className="product-review-person"><span>{review.initials}</span><div><strong>{review.displayName || "A sample customer"}</strong><small>{review.detail}{realReviews.length === 0 ? " · demo review " + (index + 1) : ""}</small></div></div>
               </Link>
             ))}
           </div>
