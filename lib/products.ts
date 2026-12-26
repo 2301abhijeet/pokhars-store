@@ -15,6 +15,7 @@ export type Product = {
   tagline: string;
   tag?: string;
   imageUrl?: string;
+  imageUrls?: string[];
   mrp?: number;
   slug?: string;
   sku?: string;
