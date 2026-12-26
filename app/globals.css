@@ -3913,8 +3913,9 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   }
   .product-detail-gallery {
     position: sticky;
-    top: 108px;
+    top: 0;
     align-self: start;
+    z-index: 5;
   }
 }
 .product-detail-inline-details {
