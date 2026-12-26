@@ -4130,11 +4130,8 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 }
 
 
-/* Product information section: preserve sentence-case copy rather than forced lowercase. */
-.product-detail-inline-details .product-detail-section-intro > span,
-.product-detail-inline-details .product-detail-section-intro h2,
-.product-detail-inline-details .product-detail-section-intro p,
-.product-detail-inline-details .product-detail-accordion summary,
-.product-detail-inline-details .product-detail-accordion p {
+/* Product information section: override the product page's blanket lowercase rule. */
+.product-detail-main .product-detail-inline-details,
+.product-detail-main .product-detail-inline-details * {
   text-transform: none !important;
 }
