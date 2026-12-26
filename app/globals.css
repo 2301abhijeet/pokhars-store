@@ -4674,3 +4674,110 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   .pokhars-faq-footer .footer-main { flex-direction: column; gap: 28px; }
   .pokhars-faq-footer .footer-links { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 28px 18px; }
 }
+
+
+/* Click-to-open community media viewer, shared by product and review pages. */
+.product-community-media-card {
+  display: block;
+  padding: 0;
+  text-align: left;
+  cursor: zoom-in;
+}
+.product-community-media-card:focus-visible {
+  outline: 3px solid #b66b4c;
+  outline-offset: 3px;
+}
+.product-community-media-card video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.product-community-video-play {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  padding-left: 3px;
+  border: 1px solid rgba(255,255,255,.8);
+  border-radius: 50%;
+  background: rgba(74,33,28,.72);
+  color: #fff9ed;
+  font-size: 15px;
+  transform: translate(-50%,-50%);
+  pointer-events: none;
+}
+.community-media-lightbox {
+  position: fixed;
+  z-index: 10000;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 76px;
+  background: rgba(24, 15, 12, .94);
+}
+.community-media-lightbox-content {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  max-width: 100%;
+  max-height: 100%;
+}
+.community-media-lightbox-content img,
+.community-media-lightbox-content video {
+  display: block;
+  max-width: min(88vw, 1500px);
+  max-height: 82vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 5px;
+}
+.community-media-lightbox-content span {
+  color: #fff9ed;
+  font: 600 12px/1.3 var(--font-body);
+  letter-spacing: .08em;
+}
+.community-media-lightbox-close,
+.community-media-lightbox-arrow {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255,249,237,.45);
+  background: rgba(255,249,237,.12);
+  color: #fff9ed;
+  cursor: pointer;
+}
+.community-media-lightbox-close {
+  top: 20px;
+  right: 24px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font: 300 32px/1 var(--font-body);
+}
+.community-media-lightbox-arrow {
+  top: 50%;
+  width: 48px;
+  height: 58px;
+  border-radius: 12px;
+  font: 300 40px/1 var(--font-body);
+  transform: translateY(-50%);
+}
+.community-media-lightbox-arrow.is-left { left: 20px; }
+.community-media-lightbox-arrow.is-right { right: 20px; }
+.community-media-lightbox-close:hover,
+.community-media-lightbox-arrow:hover { background: rgba(255,249,237,.24); }
+@media (max-width: 620px) {
+  .community-media-lightbox { padding: 58px 14px 34px; }
+  .community-media-lightbox-content img,
+  .community-media-lightbox-content video { max-width: 94vw; max-height: 76vh; }
+  .community-media-lightbox-close { top: 10px; right: 10px; width: 38px; height: 38px; }
+  .community-media-lightbox-arrow { width: 36px; height: 44px; font-size: 30px; }
+  .community-media-lightbox-arrow.is-left { left: 7px; }
+  .community-media-lightbox-arrow.is-right { right: 7px; }
+}
