@@ -4128,3 +4128,13 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 .product-detail-main .product-detail-safe-note {
   letter-spacing: normal;
 }
+
+
+/* Product information section: preserve sentence-case copy rather than forced lowercase. */
+.product-detail-inline-details .product-detail-section-intro > span,
+.product-detail-inline-details .product-detail-section-intro h2,
+.product-detail-inline-details .product-detail-section-intro p,
+.product-detail-inline-details .product-detail-accordion summary,
+.product-detail-inline-details .product-detail-accordion p {
+  text-transform: none !important;
+}
