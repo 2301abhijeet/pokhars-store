@@ -203,7 +203,16 @@ export default function ProductDetailPage() {
   }
 
   const description = publicDescription(product.note);
-  const galleryImages = [...(product.imageUrls ?? []), ...(product.imageUrl ? [product.imageUrl] : [])].filter((url, index, all) => Boolean(url) && all.indexOf(url) === index);
+  const productImages = [product.imageUrl, ...(product.imageUrls ?? [])].filter((url, index, all): url is string => Boolean(url) && all.indexOf(url) === index);
+  const demoGalleryImages = [
+    "/images/Madhubani Roasted Makhana Jar Packaging-2.png",
+    "/images/Cream & Onion Makhana Jar Mockup-1.png",
+    "/images/pokhars_jar_transparent.png",
+    "/images/Madhubani Makhana Botanical Arrangement.png",
+  ];
+  const galleryImages = isDemoCatalogueMode && productImages.length < 2
+    ? [...productImages, ...demoGalleryImages.filter((url) => !productImages.includes(url))]
+    : productImages;
   return (
     <main className="product-detail-shell">
       <div className="announcement"><span>MADE IN BIHAR</span><b>✳</b><span>BIG CRUNCH ENERGY</span><b>✳</b><span>SNACK HAPPY</span></div>
@@ -225,7 +234,7 @@ export default function ProductDetailPage() {
           <div className="product-detail-gallery" style={{ "--flavour": product.accent } as React.CSSProperties}>
             <div className="product-detail-media">
               <span className="product-detail-image-note">A LITTLE CRUNCH. A LOT OF LOVE.</span>
-              {(isDemoCatalogueMode || product.tag) && <span className="product-detail-tag product-detail-image-tag">{isDemoCatalogueMode ? "DEMO · NOT FOR SALE" : product.tag}</span>}
+              {(isDemoCatalogueMode || product.tag) && <span className="product-detail-tag product-detail-image-tag">{isDemoCatalogueMode ? "demo · not for sale" : product.tag}</span>}
               {galleryImages.length > 0 && !imageFailed ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img className="product-detail-image" src={galleryImages[activeImageIndex] || galleryImages[0]} alt={product.name + " product view " + (activeImageIndex + 1)} onError={() => setImageFailed(true)} />
@@ -261,7 +270,7 @@ export default function ProductDetailPage() {
                 <span className="product-detail-stock-note">{cartQuantity > 0 ? String(cartQuantity) + " already in your bag" : "Freshly packed for you"}</span>
               </div>
               <button className="product-detail-add" type="button" disabled={!cartReady || adding || cartQuantity + selectedQuantity > 20} onClick={() => void addToBag()}>
-                {adding ? "ADDING TO BAG…" : isDemoCatalogueMode ? "ADD TO DEMO BAG" : "ADD TO BAG"} <b>↗</b>
+                {adding ? "adding to bag…" : isDemoCatalogueMode ? "add to demo bag" : "add to bag"} <b>↗</b>
               </button>
               <button className="product-detail-buy-now" type="button" disabled={!cartReady || adding || cartQuantity + selectedQuantity > 20} onClick={() => void addToBag(true)}>BUY IT NOW</button>
               {feedback && <p className="product-detail-feedback" role="status">{feedback}</p>}
