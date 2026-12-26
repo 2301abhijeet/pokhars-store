@@ -4149,3 +4149,14 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 .product-detail-main .product-detail-gallery-caption span {
   text-transform: none !important;
 }
+
+
+/* Align the product breadcrumb with the left edge of the product gallery card. */
+.product-detail-main .product-breadcrumb {
+  margin-left: clamp(0px, 5.85vw, 64px);
+}
+@media (max-width: 700px) {
+  .product-detail-main .product-breadcrumb {
+    margin-left: 0;
+  }
+}
