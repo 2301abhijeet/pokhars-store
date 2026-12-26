@@ -227,7 +227,6 @@ export default function ProductDetailPage() {
         <Link className="product-detail-bag" href="/?openBag=1">{isDemoCatalogueMode ? "DEMO BAG ↗" : "YOUR BAG ↗"}</Link>
       </header>
 
-      {isDemoCatalogueMode && <div className="demo-store-banner product-demo-banner" role="note"><strong>DEMO PRODUCT · NOT FOR SALE</strong><span>This is a sample listing for website development. Product image, price and food-label details are illustrative, not a final retail offer or approved food label.</span></div>}
       <section className="product-detail-main">
         <p className="product-breadcrumb"><Link href="/">HOME</Link><span> / </span><Link href="/#flavours">FLAVOURS</Link><span> / </span><strong>{product.name.toUpperCase()}</strong></p>
         <div className="product-detail-grid">
