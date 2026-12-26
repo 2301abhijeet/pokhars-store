@@ -31,6 +31,7 @@ export function validateProduct(value: unknown): string | null {
   if (typeof value.netWeightGrams !== "number" || !Number.isInteger(value.netWeightGrams) || value.netWeightGrams < 1) return "Weight must be a positive number of grams.";
   if (typeof value.stockQuantity !== "number" || !Number.isInteger(value.stockQuantity) || value.stockQuantity < 0) return "Stock must be zero or more.";
   if (typeof value.imageUrl !== "string" || (value.imageUrl && !/^https:\/\//i.test(value.imageUrl))) return "Use an HTTPS image URL or leave it blank.";
+  if (value.imageUrls !== undefined && (!Array.isArray(value.imageUrls) || value.imageUrls.length > 12 || value.imageUrls.some((url) => typeof url !== "string" || !/^https:\/\//i.test(url)))) return "Add up to 12 valid HTTPS gallery photo URLs.";
   if (typeof value.isActive !== "boolean" || !["draft", "published"].includes(String(value.visibility))) return "Choose an active state and publication status.";
   if (value.packImageVerified !== undefined && typeof value.packImageVerified !== "boolean") return "Confirm whether this is the correct POKHAR'S pack photo.";
   if (typeof value.description !== "string" || value.description.length > 2000) return "Description must be under 2,000 characters.";
