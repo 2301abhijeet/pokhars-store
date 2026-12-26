@@ -4168,3 +4168,14 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 .product-detail-main .product-breadcrumb strong {
   text-transform: capitalize !important;
 }
+
+
+/* Product-detail benefit strip: requested heading and supporting sentence sizes. */
+.product-detail-main ~ .product-detail-benefits strong,
+.product-detail-benefits strong {
+  font-size: 16px !important;
+  text-transform: none !important;
+}
+.product-detail-benefits p {
+  font-size: 13px !important;
+}
