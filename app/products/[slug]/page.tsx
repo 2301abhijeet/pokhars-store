@@ -168,11 +168,11 @@ export default function ProductDetailPage() {
   }
 
   const productDetails = product ? [
-    ["ingredients", product.ingredients],
-    ["allergen information", product.allergenInfo],
-    ["nutrition information", product.nutritionInfo],
-    ["storage & shelf life", [product.storageInstructions, product.shelfLife ? "shelf life: " + product.shelfLife : ""].filter(Boolean).join("\n\n")],
-    ["product & licensing", [
+    ["Ingredients", product.ingredients],
+    ["Allergen information", product.allergenInfo],
+    ["Nutrition information", product.nutritionInfo],
+    ["Storage & shelf life", [product.storageInstructions, product.shelfLife ? "shelf life: " + product.shelfLife : ""].filter(Boolean).join("\n\n")],
+    ["Product & licensing", [
       product.countryOfOrigin ? "country of origin: " + product.countryOfOrigin : "",
       product.manufacturerName ? "manufacturer / packer: " + product.manufacturerName : "",
       product.manufacturerAddress ? "address: " + product.manufacturerAddress : "",
@@ -276,9 +276,9 @@ export default function ProductDetailPage() {
             <ShippingChecker subtotalPaise={Math.round(product.price * selectedQuantity * 100)} weightGrams={(Number(product.weightGrams) || 0) * selectedQuantity} />
             <section className="product-detail-inline-details" aria-label="Product information">
               <div className="product-detail-section-intro">
-                <span>good to know</span>
-                <h2>before you order</h2>
-                <p>the details that matter, all in one place.</p>
+                <span>Good to know</span>
+                <h2>Before you order</h2>
+                <p>The details that matter, all in one place.</p>
               </div>
               <div className="product-detail-accordion-list">
                 {productDetails.map(([heading, value]) => (
@@ -288,8 +288,8 @@ export default function ProductDetailPage() {
                   </details>
                 ))}
                 <details className="product-detail-accordion">
-                  <summary>delivery & returns<span aria-hidden="true">＋</span></summary>
-                  <p>check delivery availability with your pin code above. shipping and return eligibility are confirmed according to the store policy at checkout.</p>
+                  <summary>Delivery & returns<span aria-hidden="true">＋</span></summary>
+                  <p>Check delivery availability with your pin code above. Shipping and return eligibility are confirmed according to the store policy at checkout.</p>
                 </details>
               </div>
             </section>
