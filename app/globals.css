@@ -4179,3 +4179,51 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 .product-detail-benefits p {
   font-size: 13px !important;
 }
+
+
+/* Review carousel: eight sample cards with a clear next-slide control. */
+.product-reviews-heading-side {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.product-reviews-next {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(134,25,31,.22);
+  border-radius: 50%;
+  background: #fff9ed;
+  color: #86191f;
+  font: 700 26px/1 var(--font-body);
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease, transform .2s ease;
+}
+.product-reviews-next:hover {
+  background: #86191f;
+  color: #fff9ed;
+  transform: translateX(2px);
+}
+.product-reviews-track {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  padding: 2px 2px 8px;
+}
+.product-reviews-track::-webkit-scrollbar { display: none; }
+.product-reviews-track .product-review-card {
+  flex: 0 0 calc((100% - 32px) / 3);
+  min-width: 0;
+  scroll-snap-align: start;
+}
+@media (max-width: 760px) {
+  .product-reviews-heading-side { gap: 10px; }
+  .product-reviews-next { width: 40px; height: 40px; flex-basis: 40px; }
+  .product-reviews-track .product-review-card { flex-basis: min(82%, 340px); }
+}
