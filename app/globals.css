@@ -4227,3 +4227,47 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   .product-reviews-next { width: 40px; height: 40px; flex-basis: 40px; }
   .product-reviews-track .product-review-card { flex-basis: min(82%, 340px); }
 }
+
+
+/* Place review carousel arrows at the outer left/right sides, never beside the rating. */
+.product-reviews-heading-side .product-reviews-next { display: none !important; }
+.product-reviews-carousel {
+  position: relative;
+  width: 100%;
+}
+.product-reviews-arrow {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  padding: 0 0 4px;
+  border: 1px solid rgba(134,25,31,.24);
+  border-radius: 50%;
+  background: #fff9ed;
+  color: #86191f;
+  box-shadow: 0 4px 14px rgba(74,33,28,.10);
+  font: 400 36px/1 var(--font-body);
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: background .2s ease, color .2s ease, box-shadow .2s ease;
+}
+.product-reviews-arrow:hover {
+  background: #86191f;
+  color: #fff9ed;
+  box-shadow: 0 6px 18px rgba(74,33,28,.16);
+}
+.product-reviews-arrow-left { left: -66px; }
+.product-reviews-arrow-right { right: -66px; }
+@media (max-width: 900px) {
+  .product-reviews-arrow-left { left: 8px; }
+  .product-reviews-arrow-right { right: 8px; }
+  .product-reviews-arrow { background: rgba(255,249,237,.96); }
+}
+@media (max-width: 480px) {
+  .product-reviews-arrow { width: 38px; height: 38px; font-size: 30px; }
+  .product-reviews-arrow-left { left: 5px; }
+  .product-reviews-arrow-right { right: 5px; }
+}
