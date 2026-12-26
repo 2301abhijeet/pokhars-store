@@ -54,6 +54,7 @@ export default function ProductDetailPage() {
   const [cartError, setCartError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  const [selectedQuantity, setSelectedQuantity] = useState(1);
 
   useEffect(() => {
     let active = true;
@@ -139,14 +140,14 @@ export default function ProductDetailPage() {
     return () => { active = false; unsubscribe?.(); };
   }, [product?.id, authLoading, user]);
 
-  async function addToBag() {
+  async function addToBag(buyNow = false) {
     if (!product || !cartReady) return;
     setAdding(true);
     setCartError(null);
     setFeedback(null);
     try {
-      if (cartQuantity >= 20) throw new Error("Maximum 20 packs of this flavour can be added.");
-      const nextQuantity = cartQuantity + 1;
+      if (cartQuantity + selectedQuantity > 20) throw new Error("You can add up to 20 packs of this flavour.");
+      const nextQuantity = cartQuantity + selectedQuantity;
       if (user) {
         await saveCloudCartItem(user.uid, product.id, nextQuantity);
       } else {
@@ -155,7 +156,8 @@ export default function ProductDetailPage() {
         window.localStorage.setItem("pokhars-cart-v1", JSON.stringify(guest));
       }
       setCartQuantity(nextQuantity);
-      setFeedback("Added to your bag.");
+      setFeedback(String(selectedQuantity) + (selectedQuantity === 1 ? " pack added to your bag." : " packs added to your bag."));
+      if (buyNow) window.location.href = "/?openBag=1";
     } catch (cause) {
       setCartError(cause instanceof Error ? cause.message : "This product could not be added to your bag.");
     } finally {
@@ -217,59 +219,74 @@ export default function ProductDetailPage() {
       <section className="product-detail-main">
         <p className="product-breadcrumb"><Link href="/">HOME</Link><span> / </span><Link href="/#flavours">FLAVOURS</Link><span> / </span><strong>{product.name.toUpperCase()}</strong></p>
         <div className="product-detail-grid">
-          <div className="product-detail-media" style={{ "--flavour": product.accent } as React.CSSProperties}>
-            {(isDemoCatalogueMode || product.tag) && <span className="product-detail-tag" style={{ position: "absolute", top: 22, left: 22 }}>{isDemoCatalogueMode ? "DEMO · NOT FOR SALE" : product.tag}</span>}
-            {product.imageUrl && !imageFailed ? (
-              /* eslint-disable-next-line @next/next/no-img-element */
-              <img className="product-detail-image" src={product.imageUrl} alt={product.name + " packaging"} onError={() => setImageFailed(true)} />
-            ) : (
-              <div className="product-detail-fallback">
-                <strong>POKHAR’S</strong><span>{product.name}</span><small>{product.weight}</small>
-              </div>
-            )}
+          <div className="product-detail-gallery" style={{ "--flavour": product.accent } as React.CSSProperties}>
+            <div className="product-detail-media">
+              <span className="product-detail-image-note">A LITTLE CRUNCH. A LOT OF LOVE.</span>
+              {(isDemoCatalogueMode || product.tag) && <span className="product-detail-tag product-detail-image-tag">{isDemoCatalogueMode ? "DEMO · NOT FOR SALE" : product.tag}</span>}
+              {product.imageUrl && !imageFailed ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img className="product-detail-image" src={product.imageUrl} alt={product.name + " packaging"} onError={() => setImageFailed(true)} />
+              ) : (
+                <div className="product-detail-fallback">
+                  <strong>POKHAR’S</strong><span>{product.name}</span><small>{product.weight}</small>
+                </div>
+              )}
+            </div>
+            <div className="product-detail-gallery-caption"><span>ROOTED IN BIHAR</span><span>✳</span><span>MADE FOR YOUR MOOD</span></div>
           </div>
 
           <div className="product-detail-info">
-            <span className="product-detail-tag">{product.category.toUpperCase()} · ROASTED MAKHANA</span>
+            <div className="product-detail-eyebrow"><span className="product-detail-live-dot" /> {product.category.toUpperCase()} · ROASTED MAKHANA</div>
             <h1>{product.name}</h1>
             <p className="product-detail-flavour">{product.flavour}</p>
-            <p className="product-detail-summary">
-              {description || "Product description is being updated. The verified ingredients and pack information are shown below."}
-            </p>
-
-            <div className="product-detail-pricing">
-              <strong>{money(product.price)}</strong>
-              {product.mrp && product.mrp > product.price && <del>{money(product.mrp)}</del>}
+            <p className="product-detail-summary">{description || "A little crunch, a lot of love. Discover the POKHAR’S take on Bihar’s much-loved makhana."}</p>
+            <div className="product-detail-price-line">
+              <div className="product-detail-pricing"><strong>{money(product.price)}</strong>{product.mrp && product.mrp > product.price && <del>{money(product.mrp)}</del>}</div>
+              <span className="product-detail-tax-note">Inclusive of applicable taxes</span>
             </div>
-            <div className="product-detail-meta">
-              <span>{product.weight}</span><span>{product.category}</span>{product.sku && <span>SKU · {product.sku}</span>}
+            <div className="product-detail-meta"><span>{product.weight}</span><span>{product.category}</span>{product.sku && <span>SKU · {product.sku}</span>}</div>
+            <div className="product-detail-buy-box">
+              <span className="product-detail-buy-label">CHOOSE YOUR QUANTITY</span>
+              <div className="product-detail-buy-row">
+                <div className="product-detail-quantity" aria-label="Choose quantity">
+                  <button type="button" aria-label="Decrease quantity" disabled={selectedQuantity <= 1} onClick={() => setSelectedQuantity((value) => Math.max(1, value - 1))}>−</button>
+                  <output aria-live="polite">{selectedQuantity}</output>
+                  <button type="button" aria-label="Increase quantity" disabled={cartQuantity + selectedQuantity >= 20} onClick={() => setSelectedQuantity((value) => Math.min(20 - cartQuantity, value + 1))}>+</button>
+                </div>
+                <span className="product-detail-stock-note">{cartQuantity > 0 ? String(cartQuantity) + " already in your bag" : "Freshly packed for you"}</span>
+              </div>
+              <button className="product-detail-add" type="button" disabled={!cartReady || adding || cartQuantity + selectedQuantity > 20} onClick={() => void addToBag()}>
+                {adding ? "ADDING TO BAG…" : isDemoCatalogueMode ? "ADD TO DEMO BAG" : "ADD TO BAG"} <b>↗</b>
+              </button>
+              <button className="product-detail-buy-now" type="button" disabled={!cartReady || adding || cartQuantity + selectedQuantity > 20} onClick={() => void addToBag(true)}>BUY IT NOW</button>
+              {feedback && <p className="product-detail-feedback" role="status">{feedback}</p>}
+              {feedback && <Link className="product-detail-viewbag" href="/?openBag=1">VIEW YOUR BAG ↗</Link>}
+              {cartError && <p className="product-detail-feedback is-error" role="alert">{cartError}</p>}
+              {!cartReady && <p className="product-detail-feedback">Preparing your saved bag…</p>}
+              <p className="product-detail-safe-note"><span>✳</span> Secure checkout <span>✳</span> Made in Bihar <span>✳</span> Packed with care</p>
             </div>
-
-            <ShippingChecker subtotalPaise={Math.round(product.price * 100)} weightGrams={Number(product.weightGrams) || 0} />
-            <button className="product-detail-add" type="button" disabled={!cartReady || adding || cartQuantity >= 20} onClick={() => void addToBag()}>
-              {adding ? "ADDING…" : cartQuantity >= 20 ? "MAXIMUM QUANTITY ADDED" : isDemoCatalogueMode ? "ADD TO DEMO BAG" : "ADD TO YOUR BAG"} <b>↗</b>
-            </button>
-            {feedback && <p className="product-detail-feedback" role="status">{feedback}</p>}
-            {feedback && <Link className="product-detail-viewbag" href="/?openBag=1">VIEW YOUR BAG ↗</Link>}
-            {cartError && <p className="product-detail-feedback" role="alert">{cartError}</p>}
-            {!cartReady && <p className="product-detail-feedback">Preparing your saved bag…</p>}
-
-            <div className="product-detail-facts">
-              {packFacts.filter(([label]) => label !== "FLAVOUR").map(([label, value]) => (
-                <div className="product-detail-fact" key={label}><span>{label}</span><strong>{value}</strong></div>
-              ))}
-            </div>
+            <ShippingChecker subtotalPaise={Math.round(product.price * selectedQuantity * 100)} weightGrams={(Number(product.weightGrams) || 0) * selectedQuantity} />
           </div>
         </div>
       </section>
 
-      {detailSections.length > 0 && (
-        <section className="product-detail-sections" aria-label="Product ingredients and pack details">
-          {detailSections.map(([heading, value]) => (
-            <article className="product-detail-section" key={heading}><h2>{heading}</h2><p>{value}</p></article>
+      <section className="product-detail-benefits" aria-label="The POKHAR’S promise">
+        <article><span>✳</span><div><strong>ROOTED IN BIHAR</strong><p>Celebrating the home of makhana in every pack.</p></div></article>
+        <article><span>✳</span><div><strong>MADE FOR THE MUNCH</strong><p>A feel-good crunch for your everyday snack break.</p></div></article>
+        <article><span>✳</span><div><strong>POKHAR’S PROMISE</strong><p>Thoughtfully presented, with product details shown clearly.</p></div></article>
+      </section>
+      <section className="product-detail-sections product-detail-accordions" aria-label="Product information">
+        <div className="product-detail-section-intro"><span>GOOD TO KNOW</span><h2>Before you order</h2><p>Everything you need to know about this pack.</p></div>
+        <div className="product-detail-accordion-list">
+          {detailSections.length > 0 ? detailSections.map(([heading, value]) => (
+            <details className="product-detail-accordion" key={heading}><summary>{heading}<span aria-hidden="true">＋</span></summary><p>{value}</p></details>
+          )) : <div className="product-detail-information-pending">Verified product information for this flavour will be added here before it is available for sale.</div>}
+          {packFacts.filter(([label]) => !["FLAVOUR", "NET WEIGHT", "SKU"].includes(label)).map(([label, value]) => (
+            <details className="product-detail-accordion" key={label}><summary>{label}<span aria-hidden="true">＋</span></summary><p>{value}</p></details>
           ))}
-        </section>
-      )}
+          <details className="product-detail-accordion"><summary>DELIVERY & RETURNS<span aria-hidden="true">＋</span></summary><p>Check delivery availability with your PIN code above. Shipping and return eligibility are confirmed according to the store policy at checkout.</p></details>
+        </div>
+      </section>
 
       <section className="product-detail-related">
         <div className="product-detail-related-heading">
