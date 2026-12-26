@@ -24,6 +24,16 @@ export async function GET(request: Request) {
     const subtotal = Number(url.searchParams.get("subtotalPaise") ?? 0);
     if (!Number.isSafeInteger(subtotal) || subtotal < 0 || subtotal > 100_000_000) return jsonError("Invalid cart subtotal.", 400);
     const weightRaw = url.searchParams.get("weightGrams");
+    // Admin delivery zones are the source of truth for storefront PIN-code availability.
+    // A PIN outside the configured zones must never appear serviceable just because
+    // a courier API happens to return a positive result.
+    const zoneQuote = quoteShipping(settings, pincode, subtotal);
+    if (!zoneQuote.serviceable) {
+      return Response.json(zoneQuote, { headers: { "cache-control": "no-store" } });
+    }
+
+    // Use live courier pricing only after the PIN has passed the Admin delivery-zone check.
+    // If Shiprocket has no quote (or reports no courier), retain the Admin zone result.
     if (weightRaw !== null) {
       const weightGrams = Number(weightRaw);
       if (!Number.isSafeInteger(weightGrams) || weightGrams < 1 || weightGrams > 100_000) return jsonError("Invalid parcel weight.", 400);
@@ -32,10 +42,11 @@ export async function GET(request: Request) {
         itemWeightGrams: weightGrams,
         declaredValuePaise: subtotal,
       });
-      if (liveQuote) return Response.json(liveQuote, { headers: { "cache-control": "no-store" } });
+      if (liveQuote?.serviceable) {
+        return Response.json(liveQuote, { headers: { "cache-control": "no-store" } });
+      }
     }
-    const quote = quoteShipping(settings, pincode, subtotal);
-    return Response.json(quote, { headers: { "cache-control": "no-store" } });
+    return Response.json(zoneQuote, { headers: { "cache-control": "no-store" } });
   } catch {
     return jsonError("Delivery availability could not be checked right now.", 503);
   }
