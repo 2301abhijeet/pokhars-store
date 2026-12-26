@@ -367,6 +367,45 @@ export default function ProductDetailPage() {
         <p className="product-reviews-disclaimer">All 8 reviews are sample content for layout testing only. They are not real customer testimonials or verified ratings.</p>
       </section>
 
+      <section className="product-faq-section" aria-labelledby="product-faq-title">
+        <div className="product-faq-art-panel">
+          <span className="product-faq-overline">A FEW THINGS, MADE CLEAR</span>
+          <div className="product-faq-flower" aria-hidden="true">
+            <svg viewBox="0 0 220 220" role="img">
+              <g fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M110 184c-5-38-4-67 0-98m0 62c-28-25-47-31-68-28 13 24 34 37 68 37m0-21c27-25 46-31 67-28-12 24-34 37-67 37"/>
+                <path d="M110 87c-30-16-37-43-18-61 13 10 20 24 18 61Zm0 0c30-16 37-43 18-61-13 10-20 24-18 61Zm0 0c-31-1-50-20-42-43 18 1 32 13 42 43Zm0 0c31-1 50-20 42-43-18 1-32 13-42 43Z"/>
+                <path d="M110 87c-14-18-11-35 0-48 11 13 14 30 0 48Zm-57 88c-12-17-7-31 8-38 8 13 5 27-8 38Zm114 0c12-17 7-31-8-38-8 13-5 27 8 38Z"/>
+                <path d="M82 184c-2 13-10 20-23 23m79-23c2 13 10 20 23 23"/>
+                <circle cx="110" cy="87" r="5"/><circle cx="53" cy="175" r="4"/><circle cx="167" cy="175" r="4"/>
+              </g>
+              <g fill="currentColor"><circle cx="110" cy="16" r="3"/><circle cx="48" cy="143" r="3"/><circle cx="172" cy="143" r="3"/></g>
+            </svg>
+          </div>
+          <span className="product-faq-side-note">ROOTED IN BIHAR · MADE WITH CARE</span>
+        </div>
+        <div className="product-faq-content">
+          <p className="product-faq-kicker">THE POKHAR’S FAQS</p>
+          <h2 id="product-faq-title">Good questions.<br/><em>Honest answers.</em></h2>
+          <p className="product-faq-intro">A little more about the crunch, what’s inside, and getting your pack home.</p>
+          <div className="product-faq-list">
+            {[
+              ["Is this makhana ready to eat?", "Yes. This is roasted makhana, made to enjoy straight from the pack. Keep the pack sealed between snack breaks to help retain its crunch."],
+              ["Which flavour and pack size am I viewing?", product.flavour + " · " + product.weight + ". The product details above show the current listing and price."],
+              ["What ingredients are used?", product.ingredients?.trim() || "Please refer to the ingredient information displayed in the product details. We only show confirmed product information here."],
+              ["Does it contain any allergens?", product.allergenInfo?.trim() || "Please check the product label for the latest allergen declaration. If you have a specific allergy, contact us before ordering."],
+              ["How should I store my pack?", product.storageInstructions?.trim() || "Store in a cool, dry place away from direct sunlight. Keep the pack tightly sealed after opening."],
+              ["Can you deliver to my PIN code?", "Use the delivery checker above to enter your 6-digit PIN code. It will show whether your area is serviceable and the available delivery estimate."],
+            ].map(([question, answer], index) => (
+              <details className="product-faq-item" key={question}>
+                <summary><span className="product-faq-number">{String(index + 1).padStart(2, "0")}</span><span>{question}</span><b aria-hidden="true">+</b></summary>
+                <p>{answer}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section className="product-detail-community-media" aria-labelledby="product-community-media-title">
         <div className="product-community-media-heading">
           <h2 id="product-community-media-title">Customer photos and videos</h2>
