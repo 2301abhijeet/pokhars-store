@@ -355,11 +355,12 @@ export default function ProductDetailPage() {
           <button className="product-reviews-arrow product-reviews-arrow-left" type="button" aria-label="Previous reviews" onClick={() => slideReviews("previous")}>‹</button>
           <div className="product-reviews-track" ref={reviewsTrackRef}>
             {sampleReviews.map((review, index) => (
-              <article className="product-review-card" key={review.initials}>
+              <Link className="product-review-card product-review-card-link" href={"/products/" + encodeURIComponent(product.slug || product.id) + "/reviews?review=" + (index + 1)} key={review.initials} aria-label={"Read review " + (index + 1)}>
                 <div className="product-review-stars" aria-label={review.stars + " out of 5 stars"}>{"★".repeat(review.stars)}{"☆".repeat(5 - review.stars)}</div>
                 <blockquote>“{review.quote}”</blockquote>
                 <div className="product-review-person"><span>{review.initials}</span><div><strong>A sample customer</strong><small>{review.detail} · demo review {index + 1}</small></div></div>
-              </article>
+                <span className="product-review-read-more">Read review details ↗</span>
+              </Link>
             ))}
           </div>
           <button className="product-reviews-arrow product-reviews-arrow-right" type="button" aria-label="Next reviews" onClick={() => slideReviews("next")}>›</button>
