@@ -23,14 +23,16 @@ export async function GET(request: Request) {
     if (!/^[1-9][0-9]{5}$/.test(pincode)) return jsonError("Enter a valid 6-digit Indian PIN code.", 400);
     const subtotal = Number(url.searchParams.get("subtotalPaise") ?? 0);
     if (!Number.isSafeInteger(subtotal) || subtotal < 0 || subtotal > 100_000_000) return jsonError("Invalid cart subtotal.", 400);
-    // Configured admin delivery zones are the source of truth.
-    // Do not let a Shiprocket response override the store's own coverage rules.
-    if (settings.enabled && settings.zones.length > 0) {
-      const adminQuote = quoteShipping(settings, pincode, subtotal);
-      return Response.json(adminQuote, { headers: { "cache-control": "no-store" } });
+    // Admin delivery zones are the source of truth for storefront PIN-code availability.
+    // A PIN outside the configured zones must never appear serviceable just because
+    // a courier API happens to return a positive result.
+    const zoneQuote = quoteShipping(settings, pincode, subtotal);
+    if (!zoneQuote.serviceable) {
+      return Response.json(zoneQuote, { headers: { "cache-control": "no-store" } });
     }
 
-    // If admin zones are not configured, fall back to live Shiprocket serviceability.
+    // Use live courier pricing only after a PIN passes the Admin zone check.
+    // If Shiprocket has no quote, retain the Admin zone result.
     const weightRaw = url.searchParams.get("weightGrams");
     if (weightRaw !== null) {
       const weightGrams = Number(weightRaw);
@@ -40,11 +42,11 @@ export async function GET(request: Request) {
         itemWeightGrams: weightGrams,
         declaredValuePaise: subtotal,
       });
-      if (liveQuote) return Response.json(liveQuote, { headers: { "cache-control": "no-store" } });
+      if (liveQuote?.serviceable) {
+        return Response.json(liveQuote, { headers: { "cache-control": "no-store" } });
+      }
     }
-
-    const quote = quoteShipping(settings, pincode, subtotal);
-    return Response.json(quote, { headers: { "cache-control": "no-store" } });
+    return Response.json(zoneQuote, { headers: { "cache-control": "no-store" } });
   } catch {
     return jsonError("Delivery availability could not be checked right now.", 503);
   }
