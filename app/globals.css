@@ -4094,3 +4094,37 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   .product-detail-shell .shipping-checker-location-form button { min-width: 82px; padding: 0 12px; font-size: 14px; }
   .product-detail-shell .shipping-checker-location-message { font-size: 12px; }
 }
+
+
+/* Requested product-detail microcopy: 13px, sentence case; keep layout and imagery unchanged. */
+.product-detail-main .product-breadcrumb,
+.product-detail-main .product-detail-image-note,
+.product-detail-main .product-detail-image-tag,
+.product-detail-main .product-detail-gallery-caption,
+.product-detail-main .product-detail-eyebrow,
+.product-detail-main .product-detail-flavour,
+.product-detail-main .product-detail-summary,
+.product-detail-main .product-detail-meta,
+.product-detail-main .product-detail-buy-label,
+.product-detail-main .product-detail-stock-note,
+.product-detail-main .product-detail-add,
+.product-detail-main .product-detail-buy-now,
+.product-detail-main .product-detail-safe-note {
+  font-size: 13px !important;
+  text-transform: none !important;
+}
+.product-detail-main .product-breadcrumb,
+.product-detail-main .product-detail-image-note,
+.product-detail-main .product-detail-image-tag,
+.product-detail-main .product-detail-gallery-caption,
+.product-detail-main .product-detail-eyebrow,
+.product-detail-main .product-detail-flavour,
+.product-detail-main .product-detail-summary,
+.product-detail-main .product-detail-meta,
+.product-detail-main .product-detail-buy-label,
+.product-detail-main .product-detail-stock-note,
+.product-detail-main .product-detail-add,
+.product-detail-main .product-detail-buy-now,
+.product-detail-main .product-detail-safe-note {
+  letter-spacing: normal;
+}
