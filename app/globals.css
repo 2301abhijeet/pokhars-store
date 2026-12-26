@@ -3978,3 +3978,119 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
     box-sizing: border-box;
   }
 }
+
+
+/* product page delivery PIN checker — reference layout */
+.product-detail-shell .shipping-checker-location {
+  width: 100%;
+  margin: 17px 0 0;
+  padding: 20px;
+  border: 1px solid #e2ddd7;
+  border-radius: 18px;
+  background: #fff;
+  color: #4a211c;
+  box-shadow: 0 1px 2px rgba(74,33,28,.03);
+}
+.product-detail-shell .shipping-checker-location-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 17px;
+}
+.product-detail-shell .shipping-checker-location-top h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: #4a211c;
+  font: 700 18px/1.25 var(--font-body);
+  letter-spacing: -.02em;
+  text-transform: lowercase;
+}
+.product-detail-shell .shipping-checker-location-top h2 svg,
+.product-detail-shell .shipping-checker-location-button svg {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: #8f2026;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.product-detail-shell .shipping-checker-location-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #8f2026;
+  font: 700 15px/1.3 var(--font-body);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-transform: lowercase;
+  cursor: pointer;
+}
+.product-detail-shell .shipping-checker-location-button:disabled { opacity: .6; cursor: wait; }
+.product-detail-shell .shipping-checker-location-button svg { width: 19px; height: 19px; }
+.product-detail-shell .shipping-checker-location-form {
+  display: flex;
+  width: 100%;
+  min-height: 56px;
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid #c9c4c1;
+  border-radius: 12px;
+  background: #fff;
+}
+.product-detail-shell .shipping-checker-location-form input {
+  flex: 1;
+  min-width: 0;
+  height: 56px;
+  padding: 0 18px;
+  border: 0;
+  outline: 0;
+  background: #fff;
+  color: #4a211c;
+  font: 500 18px/1 var(--font-body);
+  letter-spacing: .02em;
+}
+.product-detail-shell .shipping-checker-location-form input::placeholder { color: #9b8c85; opacity: 1; }
+.product-detail-shell .shipping-checker-location-form button {
+  min-width: 112px;
+  padding: 0 20px;
+  border: 0;
+  border-left: 1px solid #d7c9c7;
+  border-radius: 0;
+  background: #f4e8e8;
+  color: #8f2026;
+  font: 700 16px/1 var(--font-body);
+  text-transform: lowercase;
+  cursor: pointer;
+}
+.product-detail-shell .shipping-checker-location-form button:disabled { opacity: .55; cursor: not-allowed; }
+.product-detail-shell .shipping-checker-location-message {
+  margin: 13px 0 0;
+  color: #8f2026;
+  font: 400 14px/1.45 var(--font-body);
+}
+.product-detail-shell .shipping-checker-location-message.is-error { color: #8f2026; }
+.product-detail-shell .shipping-checker-location .shipping-checker-result {
+  color: #315c3c;
+  background: #edf7ee;
+  border-color: #c8e3ce;
+}
+.product-detail-shell .shipping-checker-location .shipping-quote-details span { color: #637467; }
+.product-detail-shell .shipping-checker-location .shipping-quote-details b { color: #315c3c; }
+@media (max-width: 600px) {
+  .product-detail-shell .shipping-checker-location { padding: 15px; border-radius: 14px; }
+  .product-detail-shell .shipping-checker-location-top { align-items: flex-start; gap: 10px; }
+  .product-detail-shell .shipping-checker-location-top h2 { font-size: 16px; }
+  .product-detail-shell .shipping-checker-location-button { gap: 5px; font-size: 12px; }
+  .product-detail-shell .shipping-checker-location-form { min-height: 49px; }
+  .product-detail-shell .shipping-checker-location-form input { height: 49px; padding: 0 12px; font-size: 16px; }
+  .product-detail-shell .shipping-checker-location-form button { min-width: 82px; padding: 0 12px; font-size: 14px; }
+  .product-detail-shell .shipping-checker-location-message { font-size: 12px; }
+}
