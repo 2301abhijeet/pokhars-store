@@ -15,7 +15,7 @@ export async function PATCH(request: Request, context: Context) {
   if (problem) return jsonError(problem, 400);
   if (!isRecord(body)) return jsonError("Product details are required.", 400);
   const product = body as {
-    name: string; description: string; flavour: string; category: string; imageUrl: string;
+    name: string; description: string; flavour: string; category: string; imageUrl: string; imageUrls?: string[];
     sku?: string; mrpPaise?: number | null; ingredients?: string; allergenInfo?: string;
     nutritionInfo?: string; storageInstructions?: string; shelfLife?: string;
     manufacturerName?: string; manufacturerAddress?: string; fssaiLicenseNumber?: string;
@@ -31,7 +31,7 @@ export async function PATCH(request: Request, context: Context) {
     description: product.description, flavour: product.flavour.trim(),
     category: product.category,
     imageUrl: product.imageUrl.trim(),
-    imageUrls: Array.isArray((product as { imageUrls?: unknown }).imageUrls) ? (product as { imageUrls: string[] }).imageUrls.filter((url) => typeof url === "string" && /^https:\/\//i.test(url)).slice(0, 12) : [],
+    imageUrls: (product.imageUrls ?? []).filter((url) => typeof url === "string" && /^https:\/\//i.test(url)).slice(0, 12),
     sku: (product.sku ?? "").trim().toUpperCase(),
     mrpPaise: Number.isInteger(product.mrpPaise) && Number(product.mrpPaise) > 0 ? product.mrpPaise : null,
     ingredients: (product.ingredients ?? "").trim(),
