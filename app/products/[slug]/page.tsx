@@ -167,22 +167,17 @@ export default function ProductDetailPage() {
     }
   }
 
-  const detailSections = product ? [
-    ["INGREDIENTS", product.ingredients],
-    ["ALLERGEN INFORMATION", product.allergenInfo],
-    ["NUTRITION INFORMATION", product.nutritionInfo],
-    ["STORAGE INSTRUCTIONS", product.storageInstructions],
-    ["SHELF LIFE", product.shelfLife],
-  ].filter((item): item is [string, string] => Boolean(item[1]?.trim())) : [];
-
-  const packFacts = product ? [
-    ["FLAVOUR", product.flavour],
-    ["NET WEIGHT", product.weight],
-    ["SKU", product.sku],
-    ["COUNTRY OF ORIGIN", product.countryOfOrigin],
-    ["MANUFACTURER / PACKER", product.manufacturerName],
-    ["MANUFACTURER ADDRESS", product.manufacturerAddress],
-    ["FSSAI LICENCE", product.fssaiLicenseNumber],
+  const productDetails = product ? [
+    ["ingredients", product.ingredients],
+    ["allergen information", product.allergenInfo],
+    ["nutrition information", product.nutritionInfo],
+    ["storage & shelf life", [product.storageInstructions, product.shelfLife ? "shelf life: " + product.shelfLife : ""].filter(Boolean).join("\n\n")],
+    ["product & licensing", [
+      product.countryOfOrigin ? "country of origin: " + product.countryOfOrigin : "",
+      product.manufacturerName ? "manufacturer / packer: " + product.manufacturerName : "",
+      product.manufacturerAddress ? "address: " + product.manufacturerAddress : "",
+      product.fssaiLicenseNumber ? "fssai licence: " + product.fssaiLicenseNumber : "",
+    ].filter(Boolean).join("\n\n")],
   ].filter((item): item is [string, string] => Boolean(item[1]?.trim())) : [];
 
   if (!catalogueReady) {
@@ -279,6 +274,25 @@ export default function ProductDetailPage() {
               <p className="product-detail-safe-note"><span>✳</span> Secure checkout <span>✳</span> Made in Bihar <span>✳</span> Packed with care</p>
             </div>
             <ShippingChecker subtotalPaise={Math.round(product.price * selectedQuantity * 100)} weightGrams={(Number(product.weightGrams) || 0) * selectedQuantity} />
+            <section className="product-detail-inline-details" aria-label="Product information">
+              <div className="product-detail-section-intro">
+                <span>good to know</span>
+                <h2>before you order</h2>
+                <p>the details that matter, all in one place.</p>
+              </div>
+              <div className="product-detail-accordion-list">
+                {productDetails.map(([heading, value]) => (
+                  <details className="product-detail-accordion" key={heading}>
+                    <summary>{heading}<span aria-hidden="true">＋</span></summary>
+                    <p>{value}</p>
+                  </details>
+                ))}
+                <details className="product-detail-accordion">
+                  <summary>delivery & returns<span aria-hidden="true">＋</span></summary>
+                  <p>check delivery availability with your pin code above. shipping and return eligibility are confirmed according to the store policy at checkout.</p>
+                </details>
+              </div>
+            </section>
           </div>
         </div>
       </section>
@@ -288,19 +302,6 @@ export default function ProductDetailPage() {
         <article><span>✳</span><div><strong>MADE FOR THE MUNCH</strong><p>A feel-good crunch for your everyday snack break.</p></div></article>
         <article><span>✳</span><div><strong>POKHAR’S PROMISE</strong><p>Thoughtfully presented, with product details shown clearly.</p></div></article>
       </section>
-      <section className="product-detail-sections product-detail-accordions" aria-label="Product information">
-        <div className="product-detail-section-intro"><span>GOOD TO KNOW</span><h2>Before you order</h2><p>Everything you need to know about this pack.</p></div>
-        <div className="product-detail-accordion-list">
-          {detailSections.length > 0 ? detailSections.map(([heading, value]) => (
-            <details className="product-detail-accordion" key={heading}><summary>{heading}<span aria-hidden="true">＋</span></summary><p>{value}</p></details>
-          )) : <div className="product-detail-information-pending">Verified product information for this flavour will be added here before it is available for sale.</div>}
-          {packFacts.filter(([label]) => !["FLAVOUR", "NET WEIGHT", "SKU"].includes(label)).map(([label, value]) => (
-            <details className="product-detail-accordion" key={label}><summary>{label}<span aria-hidden="true">＋</span></summary><p>{value}</p></details>
-          ))}
-          <details className="product-detail-accordion"><summary>DELIVERY & RETURNS<span aria-hidden="true">＋</span></summary><p>Check delivery availability with your PIN code above. Shipping and return eligibility are confirmed according to the store policy at checkout.</p></details>
-        </div>
-      </section>
-
       <section className="product-detail-reviews" aria-labelledby="product-reviews-title">
         <div className="product-reviews-heading">
           <div>
