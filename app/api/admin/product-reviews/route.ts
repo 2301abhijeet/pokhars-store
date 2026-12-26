@@ -11,7 +11,7 @@ export async function GET(request: Request) {
     const status = new URL(request.url).searchParams.get("status") || "pending";
     if (!["pending", "approved", "rejected", "all"].includes(status)) return jsonError("Invalid review status.", 400);
     const snapshot = await adminDb().collection("productReviews").orderBy("createdAt", "desc").limit(100).get();
-    const reviews = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }))
+    const reviews = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() } as Record<string, unknown> & { id: string; status?: string }))
       .filter((review) => status === "all" || review.status === status);
     return NextResponse.json({ reviews });
   } catch {
