@@ -13,6 +13,36 @@ const allowedYouTube = (value: string) => {
   } catch { return false; }
 };
 
+export async function GET(request: Request) {
+  try {
+    const productSlug = new URL(request.url).searchParams.get("productSlug")?.trim();
+    if (!productSlug) return jsonError("Product is required.", 400);
+    const snapshot = await adminDb().collection("productReviews")
+      .where("productSlug", "==", productSlug).limit(100).get();
+    const reviews = snapshot.docs
+      .map((doc) => {
+        const data = doc.data();
+        const createdAt = data.createdAt?.toDate?.();
+        return {
+          id: doc.id,
+          rating: Number(data.rating) || 0,
+          content: String(data.content || ""),
+          displayName: String(data.displayName || "Customer"),
+          anonymous: data.anonymous === true,
+          media: Array.isArray(data.media) ? data.media : [],
+          createdAt: createdAt instanceof Date ? createdAt.toISOString() : null,
+          status: String(data.status || "pending"),
+        };
+      })
+      .filter((review) => review.status === "approved")
+      .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")))
+      .map(({ status: _status, ...review }) => review);
+    return NextResponse.json({ reviews });
+  } catch {
+    return jsonError("Customer reviews could not be loaded.", 503);
+  }
+}
+
 export async function POST(request: Request) {
   const user = await verifySignedInUser(request);
   if (!user || user.email_verified !== true || !user.email) {
