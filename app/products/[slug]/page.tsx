@@ -229,7 +229,12 @@ export default function ProductDetailPage() {
     },
   ] : [];
 
-  const visibleReviews = sampleReviews\n    .filter((review) => reviewFilter === "all" || String(review.stars) === reviewFilter)\n    .slice()\n    .sort((a, b) => reviewSort === "rating" ? b.stars - a.stars : 0);\n\n  if (!catalogueReady) {
+  const visibleReviews = sampleReviews
+    .filter((review) => reviewFilter === "all" || String(review.stars) === reviewFilter)
+    .slice()
+    .sort((a, b) => reviewSort === "rating" ? b.stars - a.stars : 0);
+
+  if (!catalogueReady) {
     return <main className="product-detail-shell"><div className="announcement"><span>MADE IN BIHAR</span><b>✳</b><span>SNACK HAPPY</span></div><div className="product-detail-empty"><h1>Opening the flavour jar…</h1><p>Loading the latest POKHAR’S product details.</p></div></main>;
   }
 
