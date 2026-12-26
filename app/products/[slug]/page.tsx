@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { AccountMenu } from "@/components/auth/account-menu";
 import { ShippingChecker } from "@/components/store/shipping-checker";
+import { CommunityMediaGallery } from "@/components/store/community-media-gallery";
 import { useAuth } from "@/components/auth/auth-provider";
 import { mergeGuestCartIntoCloud, saveCloudCartItem, subscribeToCloudCart } from "@/lib/firebase/cart";
 import type { CartQuantities } from "@/lib/firebase/cart";
@@ -68,16 +69,7 @@ export default function ProductDetailPage() {
   const [adding, setAdding] = useState(false);
   const [selectedQuantity, setSelectedQuantity] = useState(1);
   const reviewsTrackRef = useRef<HTMLDivElement>(null);
-  const communityMediaTrackRef = useRef<HTMLDivElement>(null);
-  const [showAllCommunityMedia, setShowAllCommunityMedia] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
-  const slideCommunityMedia = (direction: "next" | "previous") => {
-    const track = communityMediaTrackRef.current;
-    if (!track) return;
-    const card = track.querySelector<HTMLElement>(".product-community-media-card");
-    const distance = card ? card.getBoundingClientRect().width + 14 : track.clientWidth;
-    track.scrollBy({ left: direction === "next" ? distance : -distance, behavior: "smooth" });
-  };
   const slideReviews = (direction: "next" | "previous") => {
     const track = reviewsTrackRef.current;
     if (!track) return;
@@ -394,34 +386,7 @@ export default function ProductDetailPage() {
         <p className="product-reviews-disclaimer">All 8 reviews are sample content for layout testing only. They are not real customer testimonials or verified ratings.</p>
       </section>
 
-      <section className="product-detail-community-media" aria-labelledby="product-community-media-title">
-        <div className="product-community-media-heading">
-          <h2 id="product-community-media-title">Customer photos and videos</h2>
-          <button type="button" className="product-community-see-all" onClick={() => setShowAllCommunityMedia((value) => !value)}>
-            {showAllCommunityMedia ? "Show less" : "See all"} <span aria-hidden="true">›</span>
-          </button>
-        </div>
-        {communityMediaImages.length > 0 ? (
-          <>
-            <div className={showAllCommunityMedia ? "product-community-media-grid is-expanded" : "product-community-media-carousel"}>
-              {!showAllCommunityMedia && <button className="product-community-media-arrow is-left" type="button" aria-label="Previous customer photos" onClick={() => slideCommunityMedia("previous")}>‹</button>}
-              <div className="product-community-media-track" ref={communityMediaTrackRef}>
-                {communityMediaImages.map((image, index) => (
-                  <article className="product-community-media-card" key={image}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={image} alt={product.name + " gallery preview " + (index + 1)} loading="lazy" />
-                    <span className="product-community-media-label">POKHARS product preview</span>
-                  </article>
-                ))}
-              </div>
-              {!showAllCommunityMedia && <button className="product-community-media-arrow is-right" type="button" aria-label="Next customer photos" onClick={() => slideCommunityMedia("next")}>›</button>}
-            </div>
-            <p className="product-community-media-note">Sample product images shown for preview. Customer-submitted photos and videos can appear here once available.</p>
-          </>
-        ) : (
-          <p className="product-community-media-empty">Customer photos and videos will appear here soon.</p>
-        )}
-      </section>
+      <CommunityMediaGallery media={communityMediaImages.map((src) => ({ src, type: "image" as const }))} />
 
       <section className="product-detail-faq" aria-labelledby="product-faq-title">
         <div className="product-faq-intro">
