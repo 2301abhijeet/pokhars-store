@@ -3961,3 +3961,20 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
     padding-top: 22px;
   }
 }
+
+
+/* inset the complete product gallery evenly on every side */
+@media (min-width: 761px) {
+  .product-detail-gallery {
+    width: calc(100% - 48px);
+    margin-inline: auto;
+    box-sizing: border-box;
+  }
+}
+@media (max-width: 760px) {
+  .product-detail-gallery {
+    width: calc(100% - 24px);
+    margin-inline: auto;
+    box-sizing: border-box;
+  }
+}
