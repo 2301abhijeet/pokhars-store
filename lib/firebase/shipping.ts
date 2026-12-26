@@ -116,14 +116,14 @@ export async function getShippingSettings(): Promise<ShippingSettings> {
 
 export function quoteShipping(settings: ShippingSettings, pincode: string, subtotalPaise = 0): ShippingQuote {
   if (!settings.enabled || settings.zones.length === 0) {
-    return { configured: false, serviceable: false, message: "Shipping availability is being configured. Please check again soon." };
+    return { configured: false, serviceable: false, message: "Delivery is not available at this pincode." };
   }
   if (!isIndianPincode(pincode)) {
     return { configured: true, serviceable: false, message: "Enter a valid 6-digit Indian PIN code." };
   }
   const zone = settings.zones.find((item) => item.pincodes.includes(pincode.trim()));
   if (!zone) {
-    return { configured: true, serviceable: false, message: "Delivery is not currently configured for this PIN code." };
+    return { configured: true, serviceable: false, message: "Delivery is not available at this pincode." };
   }
   const freeShippingApplied = zone.freeShippingAbovePaise !== null && subtotalPaise >= zone.freeShippingAbovePaise;
   const shippingFeePaise = freeShippingApplied ? 0 : zone.shippingFeePaise;
@@ -137,6 +137,6 @@ export function quoteShipping(settings: ShippingSettings, pincode: string, subto
     deliveryMaxDays: zone.deliveryMaxDays + settings.handlingMaxDays,
     message: freeShippingApplied
       ? "Delivery is available with free shipping for this order."
-      : "Delivery is available to this PIN code.",
+      : "Delivery is available at this pincode.",
   };
 }
