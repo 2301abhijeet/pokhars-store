@@ -28,6 +28,7 @@ export default function WriteProductReviewPage() {
   const [error, setError] = useState("");
   const [product, setProduct] = useState<Product | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const previewUrlsRef = useRef<string[]>([]);
 
   useEffect(() => {
     if (user?.email) setEmail(user.email);
@@ -42,7 +43,7 @@ export default function WriteProductReviewPage() {
     return () => { active = false; unsubscribe(); };
   }, [slug]);
 
-  useEffect(() => () => files.forEach((item) => URL.revokeObjectURL(item.preview)), [files]);
+  useEffect(() => () => previewUrlsRef.current.forEach((url) => URL.revokeObjectURL(url)), []);
 
   function addFiles(list: FileList | null) {
     if (!list) return;
@@ -60,7 +61,7 @@ export default function WriteProductReviewPage() {
       }
       return true;
     });
-    setFiles((current) => [...current, ...valid.map((file) => ({ file, objectPath: "", preview: URL.createObjectURL(file) }))]);
+    setFiles((current) => [...current, ...valid.map((file) => { const preview = URL.createObjectURL(file); previewUrlsRef.current.push(preview); return { file, objectPath: "", preview }; })]);
   }
 
   async function nextFromAbout() {
