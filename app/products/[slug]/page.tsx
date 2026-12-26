@@ -288,6 +288,37 @@ export default function ProductDetailPage() {
         </div>
       </section>
 
+      <section className="product-detail-reviews" aria-labelledby="product-reviews-title">
+        <div className="product-reviews-heading">
+          <div>
+            <p className="product-reviews-kicker">A little love from the community</p>
+            <h2 id="product-reviews-title">What snack lovers say</h2>
+            <p className="product-reviews-subtitle">A preview of how customer feedback will look on this page.</p>
+          </div>
+          <div className="product-reviews-score" aria-label="Sample review rating">
+            <strong>4.8</strong><span>★★★★★</span><small>sample rating · demo content</small>
+          </div>
+        </div>
+        <div className="product-reviews-grid">
+          <article className="product-review-card">
+            <div className="product-review-stars" aria-label="5 out of 5 stars">★★★★★</div>
+            <blockquote>“Light, crunchy and full of flavour. A lovely snack to keep around for tea time.”</blockquote>
+            <div className="product-review-person"><span>AS</span><div><strong>A sample customer</strong><small>Flavour and crunch · demo review</small></div></div>
+          </article>
+          <article className="product-review-card">
+            <div className="product-review-stars" aria-label="5 out of 5 stars">★★★★★</div>
+            <blockquote>“The seasoning feels balanced, and the makhana has a satisfying crunch.”</blockquote>
+            <div className="product-review-person"><span>RK</span><div><strong>A sample customer</strong><small>Taste and texture · demo review</small></div></div>
+          </article>
+          <article className="product-review-card">
+            <div className="product-review-stars" aria-label="4 out of 5 stars">★★★★☆</div>
+            <blockquote>“A thoughtful snack option. I would love to try the other flavours too.”</blockquote>
+            <div className="product-review-person"><span>MP</span><div><strong>A sample customer</strong><small>Overall experience · demo review</small></div></div>
+          </article>
+        </div>
+        <p className="product-reviews-disclaimer">Demo reviews for layout testing only. These are not real customer testimonials or verified ratings.</p>
+      </section>
+
       <section className="product-detail-related">
         <div className="product-detail-related-heading">
           <div><p className="section-kicker">MORE TO LOVE</p><h2>You may also like</h2></div>
