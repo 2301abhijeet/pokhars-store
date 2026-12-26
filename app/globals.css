@@ -4160,3 +4160,11 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
     margin-left: 0;
   }
 }
+
+
+/* Breadcrumb: capitalize the first letter of every word. */
+.product-detail-main .product-breadcrumb,
+.product-detail-main .product-breadcrumb a,
+.product-detail-main .product-breadcrumb strong {
+  text-transform: capitalize !important;
+}
