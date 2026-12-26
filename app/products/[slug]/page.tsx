@@ -298,9 +298,9 @@ export default function ProductDetailPage() {
       </section>
 
       <section className="product-detail-benefits" aria-label="The POKHAR’S promise">
-        <article><span>✳</span><div><strong>ROOTED IN BIHAR</strong><p>Celebrating the home of makhana in every pack.</p></div></article>
-        <article><span>✳</span><div><strong>MADE FOR THE MUNCH</strong><p>A feel-good crunch for your everyday snack break.</p></div></article>
-        <article><span>✳</span><div><strong>POKHAR’S PROMISE</strong><p>Thoughtfully presented, with product details shown clearly.</p></div></article>
+        <article><span>✳</span><div><strong>Rooted in Bihar</strong><p>Celebrating the home of makhana in every pack.</p></div></article>
+        <article><span>✳</span><div><strong>Made for the munch</strong><p>A feel-good crunch for your everyday snack break.</p></div></article>
+        <article><span>✳</span><div><strong>Pokhar’s promise</strong><p>Thoughtfully presented, with product details shown clearly.</p></div></article>
       </section>
       <section className="product-detail-reviews" aria-labelledby="product-reviews-title">
         <div className="product-reviews-heading">
