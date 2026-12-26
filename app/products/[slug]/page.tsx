@@ -359,7 +359,6 @@ export default function ProductDetailPage() {
                 <div className="product-review-stars" aria-label={review.stars + " out of 5 stars"}>{"★".repeat(review.stars)}{"☆".repeat(5 - review.stars)}</div>
                 <blockquote>“{review.quote}”</blockquote>
                 <div className="product-review-person"><span>{review.initials}</span><div><strong>A sample customer</strong><small>{review.detail} · demo review {index + 1}</small></div></div>
-                <span className="product-review-read-more">Read review details ↗</span>
               </Link>
             ))}
           </div>
