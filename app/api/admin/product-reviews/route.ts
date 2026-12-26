@@ -10,10 +10,10 @@ export async function GET(request: Request) {
     if (!admin) return jsonError("Admin access required.", 403);
     const status = new URL(request.url).searchParams.get("status") || "pending";
     if (!["pending", "approved", "rejected", "all"].includes(status)) return jsonError("Invalid review status.", 400);
-    let query = adminDb().collection("productReviews").orderBy("createdAt", "desc").limit(100);
-    if (status !== "all") query = query.where("status", "==", status) as typeof query;
-    const snapshot = await query.get();
-    return NextResponse.json({ reviews: snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })) });
+    const snapshot = await adminDb().collection("productReviews").orderBy("createdAt", "desc").limit(100).get();
+    const reviews = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }))
+      .filter((review) => status === "all" || review.status === status);
+    return NextResponse.json({ reviews });
   } catch {
     return jsonError("Reviews could not be loaded.", 503);
   }
