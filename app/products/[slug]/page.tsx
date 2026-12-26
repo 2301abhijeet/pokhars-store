@@ -236,6 +236,14 @@ export default function ProductDetailPage() {
   const galleryImages = isDemoCatalogueMode && productImages.length < 2
     ? [...productImages, ...demoGalleryImages.filter((url) => !productImages.includes(url))]
     : productImages;
+  const communityMediaImages = [
+    ...galleryImages,
+    "/images/pokhars_jar_transparent.png",
+    "/images/pokhars-campaign-art [Recovered].webp",
+    "/images/Rooted in Bihar Madhubani Sticker.png",
+    "/images/mithila-flower.png",
+    "/images/pokhars-brand-illustration.svg",
+  ];
   return (
     <main className="product-detail-shell">
       <div className="announcement"><span>MADE IN BIHAR</span><b>✳</b><span>BIG CRUNCH ENERGY</span><b>✳</b><span>SNACK HAPPY</span></div>
@@ -366,12 +374,12 @@ export default function ProductDetailPage() {
             {showAllCommunityMedia ? "Show less" : "See all"} <span aria-hidden="true">›</span>
           </button>
         </div>
-        {galleryImages.length > 0 ? (
+        {communityMediaImages.length > 0 ? (
           <>
             <div className={showAllCommunityMedia ? "product-community-media-grid is-expanded" : "product-community-media-carousel"}>
               {!showAllCommunityMedia && <button className="product-community-media-arrow is-left" type="button" aria-label="Previous customer photos" onClick={() => slideCommunityMedia("previous")}>‹</button>}
               <div className="product-community-media-track" ref={communityMediaTrackRef}>
-                {galleryImages.map((image, index) => (
+                {communityMediaImages.map((image, index) => (
                   <article className="product-community-media-card" key={image}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={image} alt={product.name + " gallery preview " + (index + 1)} loading="lazy" />
