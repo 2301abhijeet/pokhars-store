@@ -72,10 +72,8 @@ export async function POST(request: Request) {
 
     const db = adminDb();
     const previous = await db.collection("productReviews")
-      .where("userId", "==", user.uid)
-      .where("productSlug", "==", productSlug)
-      .limit(1).get();
-    if (!previous.empty) return jsonError("You have already submitted a review for this product.", 409);
+      .where("userId", "==", user.uid).limit(100).get();
+    if (previous.docs.some((doc) => doc.data().productSlug === productSlug)) return jsonError("You have already submitted a review for this product.", 409);
 
     const bucket = adminStorageBucket();
     const media: Array<{ url: string; type: "image" | "video" }> = [];
