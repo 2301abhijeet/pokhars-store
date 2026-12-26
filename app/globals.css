@@ -4142,3 +4142,10 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 .product-detail-main .product-detail-inline-details .product-detail-accordion summary {
   font-size: 13px !important;
 }
+
+
+/* Keep the gallery footer labels in their authored sentence case. */
+.product-detail-main .product-detail-gallery-caption,
+.product-detail-main .product-detail-gallery-caption span {
+  text-transform: none !important;
+}
