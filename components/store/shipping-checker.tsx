@@ -53,7 +53,7 @@ export function ShippingChecker({ subtotalPaise = 0, weightGrams = 0 }: { subtot
     }
   }
 
-  async function useMyLocation() {
+  async function handleUseMyLocation() {
     setError(null);
     setQuote(null);
     if (!("geolocation" in navigator)) {
@@ -92,7 +92,7 @@ export function ShippingChecker({ subtotalPaise = 0, weightGrams = 0 }: { subtot
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h12v11H3zM15 10h4l3 3v5h-7zM7 18a2 2 0 1 0 4 0m7 0a2 2 0 1 0 4 0" /></svg>
           delivery date
         </h2>
-        <button className="shipping-checker-location-button" type="button" onClick={() => void useMyLocation()} disabled={locating}>
+        <button className="shipping-checker-location-button" type="button" onClick={() => void handleUseMyLocation()} disabled={locating}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-7.1 7-13a7 7 0 1 0-14 0c0 5.9 7 13 7 13Z" /><circle cx="12" cy="9" r="2.3" /></svg>
           {locating ? "finding location…" : "use my location"}
         </button>
