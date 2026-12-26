@@ -31,6 +31,7 @@ export async function PATCH(request: Request, context: Context) {
     description: product.description, flavour: product.flavour.trim(),
     category: product.category,
     imageUrl: product.imageUrl.trim(),
+    imageUrls: Array.isArray((product as { imageUrls?: unknown }).imageUrls) ? (product as { imageUrls: string[] }).imageUrls.filter((url) => typeof url === "string" && /^https:\/\//i.test(url)).slice(0, 12) : [],
     sku: (product.sku ?? "").trim().toUpperCase(),
     mrpPaise: Number.isInteger(product.mrpPaise) && Number(product.mrpPaise) > 0 ? product.mrpPaise : null,
     ingredients: (product.ingredients ?? "").trim(),
