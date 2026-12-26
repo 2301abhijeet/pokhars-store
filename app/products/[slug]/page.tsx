@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { AccountMenu } from "@/components/auth/account-menu";
@@ -12,6 +12,17 @@ import { subscribeToPublishedProducts } from "@/lib/firebase/catalogue";
 import type { Product } from "@/lib/products";
 
 const isDemoCatalogueMode = process.env.NEXT_PUBLIC_CATALOGUE_DEMO_MODE === "true";
+
+const sampleReviews = [
+  { initials: "AS", quote: "Light, crunchy and full of flavour. A lovely snack to keep around for tea time.", detail: "Flavour and crunch", stars: 5 },
+  { initials: "RK", quote: "The seasoning feels balanced, and the makhana has a satisfying crunch.", detail: "Taste and texture", stars: 5 },
+  { initials: "MP", quote: "A thoughtful snack option. I would love to try the other flavours too.", detail: "Overall experience", stars: 4 },
+  { initials: "NK", quote: "A nice little snack for the evening. The crunch makes every bite enjoyable.", detail: "Everyday snacking", stars: 5 },
+  { initials: "PS", quote: "Loved the flavour and the light texture. It feels different from regular snacks.", detail: "Flavour experience", stars: 5 },
+  { initials: "AM", quote: "A cheerful addition to tea time. I would be happy to explore more flavours.", detail: "Tea-time snack", stars: 4 },
+  { initials: "SG", quote: "Crispy, tasty and easy to enjoy whenever a small snack craving hits.", detail: "Crunch and taste", stars: 5 },
+  { initials: "VR", quote: "The packaging looks lovely, and the makhana makes a satisfying crunchy snack.", detail: "Packaging and product", stars: 5 },
+];
 
 function money(value: number) {
   return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(value);
@@ -56,6 +67,14 @@ export default function ProductDetailPage() {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [selectedQuantity, setSelectedQuantity] = useState(1);
+  const reviewsTrackRef = useRef<HTMLDivElement>(null);
+  const slideReviews = (direction: "next" | "previous") => {
+    const track = reviewsTrackRef.current;
+    if (!track) return;
+    const card = track.querySelector<HTMLElement>(".product-review-card");
+    const distance = card ? card.getBoundingClientRect().width + 16 : track.clientWidth;
+    track.scrollBy({ left: direction === "next" ? distance : -distance, behavior: "smooth" });
+  };
 
   useEffect(() => {
     let active = true;
@@ -309,28 +328,23 @@ export default function ProductDetailPage() {
             <h2 id="product-reviews-title">What snack lovers say</h2>
             <p className="product-reviews-subtitle">A preview of how customer feedback will look on this page.</p>
           </div>
-          <div className="product-reviews-score" aria-label="Sample review rating">
-            <strong>4.8</strong><span>★★★★★</span><small>sample rating · demo content</small>
+          <div className="product-reviews-heading-side">
+            <div className="product-reviews-score" aria-label="Sample review rating">
+              <strong>4.8</strong><span>★★★★★</span><small>sample rating · demo content</small>
+            </div>
+            <button className="product-reviews-next" type="button" aria-label="Slide to next reviews" onClick={() => slideReviews("next")}>→</button>
           </div>
         </div>
-        <div className="product-reviews-grid">
-          <article className="product-review-card">
-            <div className="product-review-stars" aria-label="5 out of 5 stars">★★★★★</div>
-            <blockquote>“Light, crunchy and full of flavour. A lovely snack to keep around for tea time.”</blockquote>
-            <div className="product-review-person"><span>AS</span><div><strong>A sample customer</strong><small>Flavour and crunch · demo review</small></div></div>
-          </article>
-          <article className="product-review-card">
-            <div className="product-review-stars" aria-label="5 out of 5 stars">★★★★★</div>
-            <blockquote>“The seasoning feels balanced, and the makhana has a satisfying crunch.”</blockquote>
-            <div className="product-review-person"><span>RK</span><div><strong>A sample customer</strong><small>Taste and texture · demo review</small></div></div>
-          </article>
-          <article className="product-review-card">
-            <div className="product-review-stars" aria-label="4 out of 5 stars">★★★★☆</div>
-            <blockquote>“A thoughtful snack option. I would love to try the other flavours too.”</blockquote>
-            <div className="product-review-person"><span>MP</span><div><strong>A sample customer</strong><small>Overall experience · demo review</small></div></div>
-          </article>
+        <div className="product-reviews-track" ref={reviewsTrackRef}>
+          {sampleReviews.map((review, index) => (
+            <article className="product-review-card" key={review.initials}>
+              <div className="product-review-stars" aria-label={review.stars + " out of 5 stars"}>{"★".repeat(review.stars)}{"☆".repeat(5 - review.stars)}</div>
+              <blockquote>“{review.quote}”</blockquote>
+              <div className="product-review-person"><span>{review.initials}</span><div><strong>A sample customer</strong><small>{review.detail} · demo review {index + 1}</small></div></div>
+            </article>
+          ))}
         </div>
-        <p className="product-reviews-disclaimer">Demo reviews for layout testing only. These are not real customer testimonials or verified ratings.</p>
+        <p className="product-reviews-disclaimer">All 8 reviews are sample content for layout testing only. They are not real customer testimonials or verified ratings.</p>
       </section>
 
       <section className="product-detail-related">
