@@ -4135,3 +4135,10 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 .product-detail-main .product-detail-inline-details * {
   text-transform: none !important;
 }
+
+
+/* Requested typography: 13px for the red-marked product information labels. */
+.product-detail-main .product-detail-inline-details .product-detail-section-intro > span,
+.product-detail-main .product-detail-inline-details .product-detail-accordion summary {
+  font-size: 13px !important;
+}
