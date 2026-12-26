@@ -70,6 +70,8 @@ export default function ProductDetailPage() {
   const [selectedQuantity, setSelectedQuantity] = useState(1);
   const reviewsTrackRef = useRef<HTMLDivElement>(null);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
+  const [reviewFilter, setReviewFilter] = useState<"all" | "5" | "4">("all");
+  const [reviewSort, setReviewSort] = useState<"featured" | "rating">("featured");
   const slideReviews = (direction: "next" | "previous") => {
     const track = reviewsTrackRef.current;
     if (!track) return;
@@ -227,7 +229,7 @@ export default function ProductDetailPage() {
     },
   ] : [];
 
-  if (!catalogueReady) {
+  const visibleReviews = sampleReviews\n    .filter((review) => reviewFilter === "all" || String(review.stars) === reviewFilter)\n    .slice()\n    .sort((a, b) => reviewSort === "rating" ? b.stars - a.stars : 0);\n\n  if (!catalogueReady) {
     return <main className="product-detail-shell"><div className="announcement"><span>MADE IN BIHAR</span><b>✳</b><span>SNACK HAPPY</span></div><div className="product-detail-empty"><h1>Opening the flavour jar…</h1><p>Loading the latest POKHAR’S product details.</p></div></main>;
   }
 
@@ -364,7 +366,16 @@ export default function ProductDetailPage() {
             <h2 id="product-reviews-title">What snack lovers say</h2>
             <p className="product-reviews-subtitle">A preview of how customer feedback will look on this page.</p>
           </div>
-          <div className="product-reviews-heading-side">
+          <div className="product-reviews-heading-actions">
+            <div className="product-reviews-controls" aria-label="Review actions">
+              <Link className="product-reviews-write-button" href={"/products/" + encodeURIComponent(product.slug || product.id) + "/reviews"}>Write a review</Link>
+              <button className={"product-reviews-icon-button is-filter" + (reviewFilter !== "all" ? " is-active" : "")} type="button" aria-label={reviewFilter === "all" ? "Filter reviews by rating" : "Clear review rating filter"} aria-pressed={reviewFilter !== "all"} title={reviewFilter === "all" ? "Show five-star reviews" : "Show all reviews"} onClick={() => setReviewFilter((value) => value === "all" ? "5" : value === "5" ? "4" : "all")}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.2 7.1v5.2l-3.6 1.8v-7L4 5Z" /></svg>
+              </button>
+              <button className={"product-reviews-icon-button is-sort" + (reviewSort === "rating" ? " is-active" : "")} type="button" aria-label={reviewSort === "featured" ? "Sort reviews by rating" : "Restore featured review order"} aria-pressed={reviewSort === "rating"} title={reviewSort === "featured" ? "Sort by rating" : "Featured order"} onClick={() => setReviewSort((value) => value === "featured" ? "rating" : "featured")}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v15m0 0-3-3m3 3 3-3M16 20V5m0 0-3 3m3-3 3 3" /></svg>
+              </button>
+            </div>
             <div className="product-reviews-score" aria-label="Sample review rating">
               <strong>4.8</strong><span>★★★★★</span><small>sample rating · demo content</small>
             </div>
@@ -373,7 +384,7 @@ export default function ProductDetailPage() {
         <div className="product-reviews-carousel">
           <button className="product-reviews-arrow product-reviews-arrow-left" type="button" aria-label="Previous reviews" onClick={() => slideReviews("previous")}>‹</button>
           <div className="product-reviews-track" ref={reviewsTrackRef}>
-            {sampleReviews.map((review, index) => (
+            {visibleReviews.map((review, index) => (
               <Link className="product-review-card product-review-card-link" href={"/products/" + encodeURIComponent(product.slug || product.id) + "/reviews?review=" + (index + 1)} key={review.initials} aria-label={"Read review " + (index + 1)}>
                 <div className="product-review-stars" aria-label={review.stars + " out of 5 stars"}>{"★".repeat(review.stars)}{"☆".repeat(5 - review.stars)}</div>
                 <blockquote>“{review.quote}”</blockquote>
@@ -383,7 +394,7 @@ export default function ProductDetailPage() {
           </div>
           <button className="product-reviews-arrow product-reviews-arrow-right" type="button" aria-label="Next reviews" onClick={() => slideReviews("next")}>›</button>
         </div>
-        <p className="product-reviews-disclaimer">All 8 reviews are sample content for layout testing only. They are not real customer testimonials or verified ratings.</p>
+        <p className="product-reviews-disclaimer">{reviewFilter === "all" ? "All 8 reviews are sample content for layout testing only. They are not real customer testimonials or verified ratings." : "Showing " + (reviewFilter === "5" ? "five-star" : "four-star") + " sample reviews. These are not real customer testimonials or verified ratings."}</p>
       </section>
 
       <CommunityMediaGallery media={communityMediaImages.map((src) => ({ src, type: "image" as const }))} />
