@@ -4271,3 +4271,9 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   .product-reviews-arrow-left { left: 5px; }
   .product-reviews-arrow-right { right: 5px; }
 }
+
+
+/* Remove the cast shadow behind the review cards. */
+.product-detail-reviews .product-review-card {
+  box-shadow: none !important;
+}
