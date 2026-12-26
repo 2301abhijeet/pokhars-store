@@ -434,7 +434,7 @@ export default function ProductDetailPage() {
         <p className="product-reviews-disclaimer">{realReviews.length > 0 ? "Showing approved customer feedback submitted by POKHAR’S customers." : reviewFilter === "all" ? "All 8 reviews are sample content for layout testing only. They are not real customer testimonials or verified ratings." : "Showing " + (reviewFilter === "5" ? "five-star" : "four-star") + " sample reviews. These are not real customer testimonials or verified ratings."}</p>
       </section>
 
-      <CommunityMediaGallery media={realReviews.flatMap((review) => review.media ?? []).map((item) => ({ src: item.url, type: item.type })) .concat(realReviews.length > 0 ? [] : communityMediaImages.map((src) => ({ src, type: "image" as const })))} />
+      <CommunityMediaGallery media={realReviews.flatMap((review) => review.media ?? []).map((item) => ({ src: item.url, type: item.type })).concat(realReviews.length > 0 ? [] : communityMediaImages.map((src) => ({ src, type: "image" as const })))} mediaLabel={realReviews.length > 0 ? "Customer review" : "POKHARS product preview"} note={realReviews.length > 0 ? "Photos and videos shared by POKHAR’S customers with their approved reviews." : undefined} />
 
       <section className="product-detail-faq" aria-labelledby="product-faq-title">
         <div className="product-faq-intro">
