@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CommunityMediaGallery } from "@/components/store/community-media-gallery";
 import { useParams, useSearchParams } from "next/navigation";
 
 const reviews = [
@@ -58,6 +59,19 @@ export default function ProductReviewsPage() {
             </Link>)}
           </div>
         </section>
+        <CommunityMediaGallery
+          title="Customer photos and videos"
+          media={[
+            { src: "/images/Madhubani Roasted Makhana Jar Packaging-2.png", type: "image" },
+            { src: "/images/Cream & Onion Makhana Jar Mockup-1.png", type: "image" },
+            { src: "/images/pokhars_jar_transparent.png", type: "image" },
+            { src: "/images/Madhubani Makhana Botanical Arrangement.png", type: "image" },
+            { src: "/images/pokhars-campaign-art [Recovered].webp", type: "image" },
+            { src: "/images/Rooted in Bihar Madhubani Sticker.png", type: "image" },
+            { src: "/images/mithila-flower.png", type: "image" },
+            { src: "/images/pokhars-brand-illustration.svg", type: "image" },
+          ]}
+        />
         <footer className="product-review-detail-footer"><span>POKHAR’S · HAR MAKHANE KE PEECHHE, EK KAHANI.</span><Link href={"/products/" + encodeURIComponent(slug)}>Back to {productName} ↗</Link></footer>
       </div>
     </main>
