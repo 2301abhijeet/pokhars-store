@@ -23,6 +23,14 @@ export async function GET(request: Request) {
     if (!/^[1-9][0-9]{5}$/.test(pincode)) return jsonError("Enter a valid 6-digit Indian PIN code.", 400);
     const subtotal = Number(url.searchParams.get("subtotalPaise") ?? 0);
     if (!Number.isSafeInteger(subtotal) || subtotal < 0 || subtotal > 100_000_000) return jsonError("Invalid cart subtotal.", 400);
+    // Configured admin delivery zones are the source of truth.
+    // Do not let a Shiprocket response override the store's own coverage rules.
+    if (settings.enabled && settings.zones.length > 0) {
+      const adminQuote = quoteShipping(settings, pincode, subtotal);
+      return Response.json(adminQuote, { headers: { "cache-control": "no-store" } });
+    }
+
+    // If admin zones are not configured, fall back to live Shiprocket serviceability.
     const weightRaw = url.searchParams.get("weightGrams");
     if (weightRaw !== null) {
       const weightGrams = Number(weightRaw);
@@ -34,6 +42,7 @@ export async function GET(request: Request) {
       });
       if (liveQuote) return Response.json(liveQuote, { headers: { "cache-control": "no-store" } });
     }
+
     const quote = quoteShipping(settings, pincode, subtotal);
     return Response.json(quote, { headers: { "cache-control": "no-store" } });
   } catch {
