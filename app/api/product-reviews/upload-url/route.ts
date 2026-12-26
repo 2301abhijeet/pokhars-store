@@ -28,12 +28,19 @@ export async function POST(request: Request) {
       : contentType === "video/webm" ? "webm" : "mov";
     const objectPath = `product-review-media/${user.uid}/${randomUUID()}.${extension}`;
     const bucket = adminStorageBucket();
-    await bucket.setCorsConfiguration([{
-      origin: ["https://pokhars-store-git-feature-pincode-b879a4-2301abhijeets-projects.vercel.app"],
-      method: ["PUT", "GET", "HEAD"],
-      responseHeader: ["Content-Type", "x-goog-resumable"],
-      maxAgeSeconds: 3600,
-    }]);
+    const allowedOrigin = "https://pokhars-store-git-feature-pincode-b879a4-2301abhijeets-projects.vercel.app";
+    if (request.headers.get("origin") !== allowedOrigin) return jsonError("Uploads are only available from the POKHAR’S staging storefront.", 403);
+    const [bucketMetadata] = await bucket.getMetadata();
+    const currentCors = Array.isArray(bucketMetadata.cors) ? bucketMetadata.cors : [];
+    const hasOrigin = currentCors.some((rule) => Array.isArray(rule.origin) && rule.origin.includes(allowedOrigin) && Array.isArray(rule.method) && rule.method.includes("PUT"));
+    if (!hasOrigin) {
+      await bucket.setCorsConfiguration([...currentCors, {
+        origin: [allowedOrigin],
+        method: ["PUT", "GET", "HEAD"],
+        responseHeader: ["Content-Type", "x-goog-resumable"],
+        maxAgeSeconds: 3600,
+      }]);
+    }
     const file = bucket.file(objectPath);
     const [uploadUrl] = await file.getSignedUrl({
       version: "v4",
