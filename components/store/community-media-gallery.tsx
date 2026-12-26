@@ -11,13 +11,15 @@ export type CommunityMediaItem = {
 type Props = {
   media: CommunityMediaItem[];
   title?: string;
+  note?: string;
+  mediaLabel?: string;
 };
 
 function isVideo(item: CommunityMediaItem) {
   return item.type === "video" || /\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(item.src);
 }
 
-export function CommunityMediaGallery({ media, title = "Customer photos and videos" }: Props) {
+export function CommunityMediaGallery({ media, title = "Customer photos and videos", note, mediaLabel }: Props) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -77,13 +79,13 @@ export function CommunityMediaGallery({ media, title = "Customer photos and vide
                       <img src={item.src} alt={item.alt || "POKHAR’S gallery preview " + (index + 1)} loading="lazy" />
                     )}
                     {isVideo(item) && <span className="product-community-video-play" aria-hidden="true">▶</span>}
-                    <span className="product-community-media-label">POKHARS product preview</span>
+                    <span className="product-community-media-label">{mediaLabel || "POKHARS product preview"}</span>
                   </button>
                 ))}
               </div>
               {!expanded && <button className="product-community-media-arrow is-right" type="button" aria-label="Next customer photos and videos" onClick={() => slide("next")}>›</button>}
             </div>
-            <p className="product-community-media-note">Sample product images shown for preview. Customer-submitted photos and videos can appear here once available.</p>
+            <p className="product-community-media-note">{note || "Sample product images shown for preview. Customer-submitted photos and videos can appear here once available."}</p>
           </>
         ) : (
           <p className="product-community-media-empty">Customer photos and videos will appear here soon.</p>
