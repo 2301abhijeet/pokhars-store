@@ -49,6 +49,7 @@ export default function ProductDetailPage() {
   const [catalogueReady, setCatalogueReady] = useState(false);
   const [catalogueError, setCatalogueError] = useState<string | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [cartReady, setCartReady] = useState(false);
   const [cartQuantity, setCartQuantity] = useState(0);
   const [cartError, setCartError] = useState<string | null>(null);
@@ -94,6 +95,7 @@ export default function ProductDetailPage() {
 
   useEffect(() => {
     setImageFailed(false);
+    setActiveImageIndex(0);
     setFeedback(null);
   }, [product?.id]);
 
@@ -201,6 +203,7 @@ export default function ProductDetailPage() {
   }
 
   const description = publicDescription(product.note);
+  const galleryImages = [...(product.imageUrls ?? []), ...(product.imageUrl ? [product.imageUrl] : [])].filter((url, index, all) => Boolean(url) && all.indexOf(url) === index);
   return (
     <main className="product-detail-shell">
       <div className="announcement"><span>MADE IN BIHAR</span><b>✳</b><span>BIG CRUNCH ENERGY</span><b>✳</b><span>SNACK HAPPY</span></div>
@@ -223,15 +226,17 @@ export default function ProductDetailPage() {
             <div className="product-detail-media">
               <span className="product-detail-image-note">A LITTLE CRUNCH. A LOT OF LOVE.</span>
               {(isDemoCatalogueMode || product.tag) && <span className="product-detail-tag product-detail-image-tag">{isDemoCatalogueMode ? "DEMO · NOT FOR SALE" : product.tag}</span>}
-              {product.imageUrl && !imageFailed ? (
+              {galleryImages.length > 0 && !imageFailed ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
-                <img className="product-detail-image" src={product.imageUrl} alt={product.name + " packaging"} onError={() => setImageFailed(true)} />
+                <img className="product-detail-image" src={galleryImages[activeImageIndex] || galleryImages[0]} alt={product.name + " product view " + (activeImageIndex + 1)} onError={() => setImageFailed(true)} />
               ) : (
                 <div className="product-detail-fallback">
                   <strong>POKHAR’S</strong><span>{product.name}</span><small>{product.weight}</small>
                 </div>
               )}
+              {galleryImages.length > 1 && <div className="product-gallery-arrows"><button type="button" aria-label="Previous product image" onClick={() => setActiveImageIndex((i) => (i - 1 + galleryImages.length) % galleryImages.length)}>‹</button><span>{activeImageIndex + 1} / {galleryImages.length}</span><button type="button" aria-label="Next product image" onClick={() => setActiveImageIndex((i) => (i + 1) % galleryImages.length)}>›</button></div>}
             </div>
+            {galleryImages.length > 1 && <div className="product-gallery-thumbnails" aria-label="Product photos">{galleryImages.map((url, index) => <button type="button" key={url} className={index === activeImageIndex ? "is-active" : ""} aria-label={"Show product photo " + (index + 1)} aria-pressed={index === activeImageIndex} onClick={() => { setActiveImageIndex(index); setImageFailed(false); }}><img src={url} alt="" loading="lazy" /></button>)}</div>}
             <div className="product-detail-gallery-caption"><span>ROOTED IN BIHAR</span><span>✳</span><span>MADE FOR YOUR MOOD</span></div>
           </div>
 
