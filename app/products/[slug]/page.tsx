@@ -216,19 +216,19 @@ export default function ProductDetailPage() {
           <span className="brand-mark">P</span><span className="brand-word">POKHAR’S</span><span className="brand-sub">MAKHANA WITH A MOOD</span>
         </Link>
         <nav className="main-nav product-detail-nav">
-          <Link href="/#flavours">FLAVOURS</Link><Link href="/#story">OUR STORY</Link><Link href="/#heritage">MITHILA VIBES</Link>
+          <Link href="/#flavours">Flavours</Link><Link href="/#story">Our story</Link><Link href="/#heritage">Mithila vibes</Link>
         </nav>
         <AccountMenu />
         <Link className="product-detail-bag" href="/?openBag=1">{isDemoCatalogueMode ? "DEMO BAG ↗" : "YOUR BAG ↗"}</Link>
       </header>
 
       <section className="product-detail-main">
-        <p className="product-breadcrumb"><Link href="/">HOME</Link><span> / </span><Link href="/#flavours">FLAVOURS</Link><span> / </span><strong>{product.name.toUpperCase()}</strong></p>
+        <p className="product-breadcrumb"><Link href="/">Home</Link><span> / </span><Link href="/#flavours">Flavours</Link><span> / </span><strong>{product.name}</strong></p>
         <div className="product-detail-grid">
           <div className="product-detail-gallery" style={{ "--flavour": product.accent } as React.CSSProperties}>
             <div className="product-detail-media">
-              <span className="product-detail-image-note">A LITTLE CRUNCH. A LOT OF LOVE.</span>
-              {(isDemoCatalogueMode || product.tag) && <span className="product-detail-tag product-detail-image-tag">{isDemoCatalogueMode ? "demo · not for sale" : product.tag}</span>}
+              <span className="product-detail-image-note">A little crunch. A lot of love.</span>
+              {(isDemoCatalogueMode || product.tag) && <span className="product-detail-tag product-detail-image-tag">{isDemoCatalogueMode ? "Demo · not for sale" : product.tag}</span>}
               {galleryImages.length > 0 && !imageFailed ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img className="product-detail-image" src={galleryImages[activeImageIndex] || galleryImages[0]} alt={product.name + " product view " + (activeImageIndex + 1)} onError={() => setImageFailed(true)} />
@@ -240,11 +240,11 @@ export default function ProductDetailPage() {
               {galleryImages.length > 1 && <div className="product-gallery-arrows"><button type="button" aria-label="Previous product image" onClick={() => setActiveImageIndex((i) => (i - 1 + galleryImages.length) % galleryImages.length)}>‹</button><span>{activeImageIndex + 1} / {galleryImages.length}</span><button type="button" aria-label="Next product image" onClick={() => setActiveImageIndex((i) => (i + 1) % galleryImages.length)}>›</button></div>}
             </div>
             {galleryImages.length > 1 && <div className="product-gallery-thumbnails" aria-label="Product photos">{galleryImages.map((url, index) => <button type="button" key={url} className={index === activeImageIndex ? "is-active" : ""} aria-label={"Show product photo " + (index + 1)} aria-pressed={index === activeImageIndex} onClick={() => { setActiveImageIndex(index); setImageFailed(false); }}><img src={url} alt="" loading="lazy" /></button>)}</div>}
-            <div className="product-detail-gallery-caption"><span>ROOTED IN BIHAR</span><span>✳</span><span>MADE FOR YOUR MOOD</span></div>
+            <div className="product-detail-gallery-caption"><span>Rooted in Bihar</span><span>✳</span><span>Made for your mood</span></div>
           </div>
 
           <div className="product-detail-info">
-            <div className="product-detail-eyebrow"><span className="product-detail-live-dot" /> {product.category.toUpperCase()} · ROASTED MAKHANA</div>
+            <div className="product-detail-eyebrow"><span className="product-detail-live-dot" /> {product.category.charAt(0).toUpperCase() + product.category.slice(1)} · Roasted Makhana</div>
             <h1>{product.name}</h1>
             <p className="product-detail-flavour">{product.flavour}</p>
             <p className="product-detail-summary">{description || "A little crunch, a lot of love. Discover the POKHAR’S take on Bihar’s much-loved makhana."}</p>
@@ -254,7 +254,7 @@ export default function ProductDetailPage() {
             </div>
             <div className="product-detail-meta"><span>{product.weight}</span><span>{product.category}</span>{product.sku && <span>SKU · {product.sku}</span>}</div>
             <div className="product-detail-buy-box">
-              <span className="product-detail-buy-label">CHOOSE YOUR QUANTITY</span>
+              <span className="product-detail-buy-label">Choose your quantity</span>
               <div className="product-detail-buy-row">
                 <div className="product-detail-quantity" aria-label="Choose quantity">
                   <button type="button" aria-label="Decrease quantity" disabled={selectedQuantity <= 1} onClick={() => setSelectedQuantity((value) => Math.max(1, value - 1))}>−</button>
@@ -264,9 +264,9 @@ export default function ProductDetailPage() {
                 <span className="product-detail-stock-note">{cartQuantity > 0 ? String(cartQuantity) + " already in your bag" : "Freshly packed for you"}</span>
               </div>
               <button className="product-detail-add" type="button" disabled={!cartReady || adding || cartQuantity + selectedQuantity > 20} onClick={() => void addToBag()}>
-                {adding ? "adding to bag…" : isDemoCatalogueMode ? "add to demo bag" : "add to bag"} <b>↗</b>
+                {adding ? "adding to bag…" : isDemoCatalogueMode ? "Add to demo bag" : "Add to bag"} <b>↗</b>
               </button>
-              <button className="product-detail-buy-now" type="button" disabled={!cartReady || adding || cartQuantity + selectedQuantity > 20} onClick={() => void addToBag(true)}>BUY IT NOW</button>
+              <button className="product-detail-buy-now" type="button" disabled={!cartReady || adding || cartQuantity + selectedQuantity > 20} onClick={() => void addToBag(true)}>Buy it now</button>
               {feedback && <p className="product-detail-feedback" role="status">{feedback}</p>}
               {feedback && <Link className="product-detail-viewbag" href="/?openBag=1">VIEW YOUR BAG ↗</Link>}
               {cartError && <p className="product-detail-feedback is-error" role="alert">{cartError}</p>}
