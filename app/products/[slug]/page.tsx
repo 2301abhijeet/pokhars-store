@@ -373,7 +373,7 @@ export default function ProductDetailPage() {
           </div>
           <div className="product-reviews-heading-actions">
             <div className="product-reviews-controls" aria-label="Review actions">
-              <Link className="product-reviews-write-button" href={"/products/" + encodeURIComponent(product.slug || product.id) + "/reviews"}>Write a review</Link>
+              <Link className="product-reviews-write-button" href={"/products/" + encodeURIComponent(product.slug || product.id) + "/reviews/write"}>Write a review</Link>
               <button className={"product-reviews-icon-button is-filter" + (reviewFilter !== "all" ? " is-active" : "")} type="button" aria-label={reviewFilter === "all" ? "Filter reviews by rating" : "Clear review rating filter"} aria-pressed={reviewFilter !== "all"} title={reviewFilter === "all" ? "Show five-star reviews" : "Show all reviews"} onClick={() => setReviewFilter((value) => value === "all" ? "5" : value === "5" ? "4" : "all")}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.2 7.1v5.2l-3.6 1.8v-7L4 5Z" /></svg>
               </button>
