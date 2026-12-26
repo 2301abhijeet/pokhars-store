@@ -27,7 +27,14 @@ export async function POST(request: Request) {
       : contentType === "video/mp4" ? "mp4"
       : contentType === "video/webm" ? "webm" : "mov";
     const objectPath = `product-review-media/${user.uid}/${randomUUID()}.${extension}`;
-    const file = adminStorageBucket().file(objectPath);
+    const bucket = adminStorageBucket();
+    await bucket.setCorsConfiguration([{
+      origin: ["https://pokhars-store-git-feature-pincode-b879a4-2301abhijeets-projects.vercel.app"],
+      method: ["PUT", "GET", "HEAD"],
+      responseHeader: ["Content-Type", "x-goog-resumable"],
+      maxAgeSeconds: 3600,
+    }]);
+    const file = bucket.file(objectPath);
     const [uploadUrl] = await file.getSignedUrl({
       version: "v4",
       action: "write",
