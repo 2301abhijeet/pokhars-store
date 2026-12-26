@@ -4789,26 +4789,26 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: clamp(18px, 3vw, 42px);
+  gap: 18px;
 }
 .product-reviews-controls {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 6px;
 }
 .product-reviews-write-button {
-  width: clamp(180px, 24vw, 496px);
-  min-height: 88px;
+  width: 190px;
+  min-height: 36px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 12px 24px;
-  border: 3px double #941c24;
-  border-radius: 17px;
+  padding: 6px 12px;
+  border: 2px double #941c24;
+  border-radius: 8px;
   background: transparent;
   color: #941c24;
   text-decoration: none;
-  font: 500 clamp(18px, 2vw, 32px)/1.2 var(--font-body);
+  font: 500 13px/1.2 var(--font-body);
   transition: color .2s ease, background .2s ease, border-color .2s ease;
 }
 .product-reviews-write-button:hover {
@@ -4816,14 +4816,14 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   color: #fff9ed;
 }
 .product-reviews-icon-button {
-  width: 88px;
-  height: 88px;
-  flex: 0 0 88px;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
   display: grid;
   place-items: center;
   padding: 0;
-  border: 2px solid #171311;
-  border-radius: 17px;
+  border: 1.5px solid #171311;
+  border-radius: 7px;
   background: transparent;
   color: #171311;
   cursor: pointer;
@@ -4851,7 +4851,7 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 @media (max-width: 1100px) {
   .product-reviews-heading { flex-wrap: wrap; }
   .product-reviews-heading-actions { flex: 1 1 100%; justify-content: space-between; }
-  .product-reviews-write-button { width: clamp(180px, 42vw, 496px); }
+  .product-reviews-write-button { width: 190px; }
 }
 @media (max-width: 620px) {
   .product-reviews-heading-actions { align-items: flex-start; gap: 18px; }
