@@ -14,7 +14,7 @@ import type { Product } from "@/lib/products";
 
 const isDemoCatalogueMode = process.env.NEXT_PUBLIC_CATALOGUE_DEMO_MODE === "true";
 
-type LiveProductReview = { id: string; initials: string; quote: string; detail: string; stars: number; displayName: string; createdAt?: string | null };
+type LiveProductReview = { id: string; initials: string; quote: string; detail: string; stars: number; displayName: string; createdAt?: string | null; media?: Array<{ url: string; type: "image" | "video" }> };
 
 const sampleReviews = [
   { initials: "AS", quote: "Light, crunchy and full of flavour. A lovely snack to keep around for tea time.", detail: "Flavour and crunch", stars: 5 },
@@ -137,7 +137,7 @@ export default function ProductDetailPage() {
       .then((data) => {
         if (!active) return;
         const reviews = Array.isArray(data.reviews) ? data.reviews : [];
-        setRealReviews(reviews.map((review: { id: string; rating: number; content: string; displayName: string; createdAt?: string | null }) => ({
+        setRealReviews(reviews.map((review: { id: string; rating: number; content: string; displayName: string; createdAt?: string | null; media?: Array<{ url: string; type: "image" | "video" }> }) => ({
           id: review.id,
           initials: String(review.displayName || "Customer").trim().slice(0, 2).toUpperCase(),
           quote: String(review.content || ""),
@@ -145,6 +145,7 @@ export default function ProductDetailPage() {
           stars: Number(review.rating) || 0,
           displayName: String(review.displayName || "Customer"),
           createdAt: review.createdAt ?? null,
+          media: Array.isArray(review.media) ? review.media : [],
         })));
       })
       .catch(() => { if (active) setRealReviews([]); });
@@ -433,7 +434,7 @@ export default function ProductDetailPage() {
         <p className="product-reviews-disclaimer">{realReviews.length > 0 ? "Showing approved customer feedback submitted by POKHAR’S customers." : reviewFilter === "all" ? "All 8 reviews are sample content for layout testing only. They are not real customer testimonials or verified ratings." : "Showing " + (reviewFilter === "5" ? "five-star" : "four-star") + " sample reviews. These are not real customer testimonials or verified ratings."}</p>
       </section>
 
-      <CommunityMediaGallery media={communityMediaImages.map((src) => ({ src, type: "image" as const }))} />
+      <CommunityMediaGallery media={realReviews.flatMap((review) => review.media ?? []).map((item) => ({ src: item.url, type: item.type })) .concat(realReviews.length > 0 ? [] : communityMediaImages.map((src) => ({ src, type: "image" as const })))} />
 
       <section className="product-detail-faq" aria-labelledby="product-faq-title">
         <div className="product-faq-intro">
