@@ -332,17 +332,20 @@ export default function ProductDetailPage() {
             <div className="product-reviews-score" aria-label="Sample review rating">
               <strong>4.8</strong><span>★★★★★</span><small>sample rating · demo content</small>
             </div>
-            <button className="product-reviews-next" type="button" aria-label="Slide to next reviews" onClick={() => slideReviews("next")}>→</button>
           </div>
         </div>
-        <div className="product-reviews-track" ref={reviewsTrackRef}>
-          {sampleReviews.map((review, index) => (
-            <article className="product-review-card" key={review.initials}>
-              <div className="product-review-stars" aria-label={review.stars + " out of 5 stars"}>{"★".repeat(review.stars)}{"☆".repeat(5 - review.stars)}</div>
-              <blockquote>“{review.quote}”</blockquote>
-              <div className="product-review-person"><span>{review.initials}</span><div><strong>A sample customer</strong><small>{review.detail} · demo review {index + 1}</small></div></div>
-            </article>
-          ))}
+        <div className="product-reviews-carousel">
+          <button className="product-reviews-arrow product-reviews-arrow-left" type="button" aria-label="Previous reviews" onClick={() => slideReviews("previous")}>‹</button>
+          <div className="product-reviews-track" ref={reviewsTrackRef}>
+            {sampleReviews.map((review, index) => (
+              <article className="product-review-card" key={review.initials}>
+                <div className="product-review-stars" aria-label={review.stars + " out of 5 stars"}>{"★".repeat(review.stars)}{"☆".repeat(5 - review.stars)}</div>
+                <blockquote>“{review.quote}”</blockquote>
+                <div className="product-review-person"><span>{review.initials}</span><div><strong>A sample customer</strong><small>{review.detail} · demo review {index + 1}</small></div></div>
+              </article>
+            ))}
+          </div>
+          <button className="product-reviews-arrow product-reviews-arrow-right" type="button" aria-label="Next reviews" onClick={() => slideReviews("next")}>›</button>
         </div>
         <p className="product-reviews-disclaimer">All 8 reviews are sample content for layout testing only. They are not real customer testimonials or verified ratings.</p>
       </section>
