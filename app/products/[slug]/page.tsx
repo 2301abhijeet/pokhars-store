@@ -14,6 +14,8 @@ import type { Product } from "@/lib/products";
 
 const isDemoCatalogueMode = process.env.NEXT_PUBLIC_CATALOGUE_DEMO_MODE === "true";
 
+type LiveProductReview = { id: string; initials: string; quote: string; detail: string; stars: number; displayName: string; createdAt?: string | null };
+
 const sampleReviews = [
   { initials: "AS", quote: "Light, crunchy and full of flavour. A lovely snack to keep around for tea time.", detail: "Flavour and crunch", stars: 5 },
   { initials: "RK", quote: "The seasoning feels balanced, and the makhana has a satisfying crunch.", detail: "Taste and texture", stars: 5 },
@@ -72,6 +74,7 @@ export default function ProductDetailPage() {
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
   const [reviewFilter, setReviewFilter] = useState<"all" | "5" | "4">("all");
   const [reviewSort, setReviewSort] = useState<"featured" | "rating">("featured");
+  const [realReviews, setRealReviews] = useState<LiveProductReview[]>([]);
   const slideReviews = (direction: "next" | "previous") => {
     const track = reviewsTrackRef.current;
     if (!track) return;
@@ -121,6 +124,32 @@ export default function ProductDetailPage() {
     setActiveImageIndex(0);
     setFeedback(null);
   }, [product?.id]);
+
+  useEffect(() => {
+    if (!product?.slug && !product?.id) return;
+    let active = true;
+    const productSlug = product.slug || product.id;
+    void fetch("/api/product-reviews?productSlug=" + encodeURIComponent(productSlug))
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Could not load customer reviews.");
+        return response.json();
+      })
+      .then((data) => {
+        if (!active) return;
+        const reviews = Array.isArray(data.reviews) ? data.reviews : [];
+        setRealReviews(reviews.map((review: { id: string; rating: number; content: string; displayName: string; createdAt?: string | null }) => ({
+          id: review.id,
+          initials: String(review.displayName || "Customer").trim().slice(0, 2).toUpperCase(),
+          quote: String(review.content || ""),
+          detail: "Verified customer feedback",
+          stars: Number(review.rating) || 0,
+          displayName: String(review.displayName || "Customer"),
+          createdAt: review.createdAt ?? null,
+        })));
+      })
+      .catch(() => { if (active) setRealReviews([]); });
+    return () => { active = false; };
+  }, [product?.slug, product?.id]);
 
   useEffect(() => {
     if (!product?.id || authLoading) return;
@@ -229,10 +258,12 @@ export default function ProductDetailPage() {
     },
   ] : [];
 
-  const visibleReviews = sampleReviews
+  const reviewSource = realReviews.length > 0 ? realReviews : sampleReviews;
+  const visibleReviews = reviewSource
     .filter((review) => reviewFilter === "all" || String(review.stars) === reviewFilter)
     .slice()
     .sort((a, b) => reviewSort === "rating" ? b.stars - a.stars : 0);
+  const averageReviewRating = realReviews.length > 0 ? (realReviews.reduce((sum, review) => sum + review.stars, 0) / realReviews.length).toFixed(1) : "4.8";
 
   if (!catalogueReady) {
     return <main className="product-detail-shell"><div className="announcement"><span>MADE IN BIHAR</span><b>✳</b><span>SNACK HAPPY</span></div><div className="product-detail-empty"><h1>Opening the flavour jar…</h1><p>Loading the latest POKHAR’S product details.</p></div></main>;
@@ -382,7 +413,7 @@ export default function ProductDetailPage() {
               </button>
             </div>
             <div className="product-reviews-score" aria-label="Sample review rating">
-              <strong>4.8</strong><span>★★★★★</span><small>sample rating · demo content</small>
+              <strong>{averageReviewRating}</strong><span>★★★★★</span><small>{realReviews.length > 0 ? realReviews.length + " verified review" + (realReviews.length === 1 ? "" : "s") : "sample rating · demo content"}</small>
             </div>
           </div>
         </div>
@@ -390,16 +421,16 @@ export default function ProductDetailPage() {
           <button className="product-reviews-arrow product-reviews-arrow-left" type="button" aria-label="Previous reviews" onClick={() => slideReviews("previous")}>‹</button>
           <div className="product-reviews-track" ref={reviewsTrackRef}>
             {visibleReviews.map((review, index) => (
-              <Link className="product-review-card product-review-card-link" href={"/products/" + encodeURIComponent(product.slug || product.id) + "/reviews?review=" + (index + 1)} key={review.initials} aria-label={"Read review " + (index + 1)}>
+              <Link className="product-review-card product-review-card-link" href={"/products/" + encodeURIComponent(product.slug || product.id) + "/reviews?review=" + (index + 1)} key={"id" in review ? review.id : review.initials} aria-label={"Read review " + (index + 1)}>
                 <div className="product-review-stars" aria-label={review.stars + " out of 5 stars"}>{"★".repeat(review.stars)}{"☆".repeat(5 - review.stars)}</div>
                 <blockquote>“{review.quote}”</blockquote>
-                <div className="product-review-person"><span>{review.initials}</span><div><strong>A sample customer</strong><small>{review.detail} · demo review {index + 1}</small></div></div>
+                <div className="product-review-person"><span>{review.initials}</span><div><strong>{"displayName" in review ? review.displayName : "A sample customer"}</strong><small>{review.detail}{realReviews.length === 0 ? " · demo review " + (index + 1) : ""}</small></div></div>
               </Link>
             ))}
           </div>
           <button className="product-reviews-arrow product-reviews-arrow-right" type="button" aria-label="Next reviews" onClick={() => slideReviews("next")}>›</button>
         </div>
-        <p className="product-reviews-disclaimer">{reviewFilter === "all" ? "All 8 reviews are sample content for layout testing only. They are not real customer testimonials or verified ratings." : "Showing " + (reviewFilter === "5" ? "five-star" : "four-star") + " sample reviews. These are not real customer testimonials or verified ratings."}</p>
+        <p className="product-reviews-disclaimer">{realReviews.length > 0 ? "Showing approved customer feedback submitted by POKHAR’S customers." : reviewFilter === "all" ? "All 8 reviews are sample content for layout testing only. They are not real customer testimonials or verified ratings." : "Showing " + (reviewFilter === "5" ? "five-star" : "four-star") + " sample reviews. These are not real customer testimonials or verified ratings."}</p>
       </section>
 
       <CommunityMediaGallery media={communityMediaImages.map((src) => ({ src, type: "image" as const }))} />
