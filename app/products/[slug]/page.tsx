@@ -70,6 +70,7 @@ export default function ProductDetailPage() {
   const reviewsTrackRef = useRef<HTMLDivElement>(null);
   const communityMediaTrackRef = useRef<HTMLDivElement>(null);
   const [showAllCommunityMedia, setShowAllCommunityMedia] = useState(false);
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
   const slideCommunityMedia = (direction: "next" | "previous") => {
     const track = communityMediaTrackRef.current;
     if (!track) return;
@@ -207,6 +208,32 @@ export default function ProductDetailPage() {
       product.fssaiLicenseNumber ? "fssai licence: " + product.fssaiLicenseNumber : "",
     ].filter(Boolean).join("\n\n")],
   ].filter((item): item is [string, string] => Boolean(item[1]?.trim())) : [];
+  const faqItems = [
+    {
+      question: "What ingredients are used in this flavour?",
+      answer: product.ingredients?.trim() || "Please refer to the ingredient list printed on the product pack for the complete details.",
+    },
+    {
+      question: "Does this product contain any allergens?",
+      answer: product.allergenInfo?.trim() || "Please check the allergen information printed on the product pack before consuming.",
+    },
+    {
+      question: "How should I store the makhana?",
+      answer: product.storageInstructions?.trim() || "Keep the pack sealed and store it in a cool, dry place. Follow the storage instructions printed on the pack.",
+    },
+    {
+      question: "Where can I find nutrition and shelf-life details?",
+      answer: [product.nutritionInfo?.trim(), product.shelfLife ? "Shelf life: " + product.shelfLife : ""].filter(Boolean).join("\n\n") || "Please check the nutrition panel and best-before details printed on the product pack.",
+    },
+    {
+      question: "Is delivery available at my PIN code?",
+      answer: "Enter your 6-digit PIN code in the delivery checker above the product details. It will show whether delivery is available and display the applicable delivery estimate and fee.",
+    },
+    {
+      question: "How much does delivery cost?",
+      answer: "The applicable delivery fee and estimated delivery window are shown after you check a serviceable PIN code.",
+    },
+  ];
 
   if (!catalogueReady) {
     return <main className="product-detail-shell"><div className="announcement"><span>MADE IN BIHAR</span><b>✳</b><span>SNACK HAPPY</span></div><div className="product-detail-empty"><h1>Opening the flavour jar…</h1><p>Loading the latest POKHAR’S product details.</p></div></main>;
@@ -394,6 +421,42 @@ export default function ProductDetailPage() {
         ) : (
           <p className="product-community-media-empty">Customer photos and videos will appear here soon.</p>
         )}
+      </section>
+
+      <section className="product-detail-faq" aria-labelledby="product-faq-title">
+        <div className="product-faq-intro">
+          <p className="product-faq-kicker">GOOD TO KNOW</p>
+          <h2 id="product-faq-title">Before you order</h2>
+          <p className="product-faq-description">A few helpful details, all in one place.</p>
+          <span className="product-faq-flourish" aria-hidden="true">✳</span>
+        </div>
+        <div className="product-faq-list">
+          {faqItems.map((item, index) => (
+            <article className={openFaqIndex === index ? "product-faq-item is-open" : "product-faq-item"} key={item.question}>
+              <h3>
+                <button
+                  type="button"
+                  id={"product-faq-trigger-" + index}
+                  aria-expanded={openFaqIndex === index}
+                  aria-controls={"product-faq-panel-" + index}
+                  onClick={() => setOpenFaqIndex((current) => current === index ? null : index)}
+                >
+                  <span>{item.question}</span>
+                  <span className="product-faq-toggle" aria-hidden="true">{openFaqIndex === index ? "−" : "+"}</span>
+                </button>
+              </h3>
+              <div
+                className="product-faq-answer"
+                id={"product-faq-panel-" + index}
+                role="region"
+                aria-labelledby={"product-faq-trigger-" + index}
+                hidden={openFaqIndex !== index}
+              >
+                <p>{item.answer}</p>
+              </div>
+            </article>
+          ))}
+        </div>
       </section>
 
       <section className="product-detail-related">
