@@ -428,7 +428,7 @@ export default function ProductDetailPage() {
           <p className="product-faq-kicker">GOOD TO KNOW</p>
           <h2 id="product-faq-title">Before you order</h2>
           <p className="product-faq-description">A few helpful details, all in one place.</p>
-          <span className="product-faq-flourish" aria-hidden="true">✳</span>
+          <Link className="product-faq-see-all" href="/faqs">See all FAQs <span aria-hidden="true">↗</span></Link>
         </div>
         <div className="product-faq-list">
           {faqItems.map((item, index) => (
