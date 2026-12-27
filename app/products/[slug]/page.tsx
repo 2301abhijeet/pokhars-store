@@ -452,9 +452,9 @@ export default function ProductDetailPage() {
 
       <section className="product-detail-faq" aria-labelledby="product-faq-title">
         <div className="product-faq-intro">
-          <p className="product-faq-kicker">GOOD TO KNOW</p>
-          <h2 id="product-faq-title">Before you order</h2>
-          <p className="product-faq-description">A few helpful details, all in one place.</p>
+          <p className="product-faq-kicker">YOUR QUICK GUIDE</p>
+          <h2 id="product-faq-title">Know Before You Buy</h2>
+          <p className="product-faq-description">Everything you need to know, before your first bite.</p>
           <Link className="product-faq-see-all" href="/faqs">See all FAQs <span aria-hidden="true">↗</span></Link>
         </div>
         <div className="product-faq-list">
