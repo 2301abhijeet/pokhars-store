@@ -72,8 +72,40 @@ export default function ProductReviewsPage() {
             { src: "/images/pokhars-brand-illustration.svg", type: "image" },
           ]}
         />
-        <footer className="product-review-detail-footer"><span>POKHAR’S · HAR MAKHANE KE PEECHHE, EK KAHANI.</span><Link href={"/products/" + encodeURIComponent(slug)}>Back to {productName} ↗</Link></footer>
       </div>
+      <footer className="site-footer" id="footer">
+        <section className="footer-newsletter" aria-label="POKHAR’S newsletter">
+          <div>
+            <p className="footer-kicker">A little note from Bihar</p>
+            <h2>Good things,<br /><span>straight to your inbox.</span></h2>
+            <p>New flavours, fresh batches and little stories from our side of the map.</p>
+          </div>
+          <form className="footer-subscribe" action="mailto:officialpokhars@gmail.com" method="post" encType="text/plain">
+            <label htmlFor="review-footer-email">Your email address</label>
+            <div><input id="review-footer-email" type="email" name="email" placeholder="you@example.com" required /><button type="submit">SAY HELLO ↗</button></div>
+            <small>We’ll only use your email to reply to your note.</small>
+          </form>
+        </section>
+        <div className="footer-main">
+          <div className="footer-brand-column">
+            <Link className="footer-logo-link" href="/" aria-label="POKHAR’S home">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="footer-logo-image" src="/images/Pokhar%E2%80%99s%20Logo%20with%20Swoosh.png" alt="POKHAR’S logo" />
+            </Link>
+            <p>Rooted in Bihar. Made for your snack break.</p>
+            <div className="footer-socials"><a href="https://www.instagram.com/pokhars__/" target="_blank" rel="noreferrer">Instagram</a><a href="https://www.youtube.com/" target="_blank" rel="noreferrer">YouTube</a></div>
+          </div>
+          <div className="footer-links">
+            <div><strong>The good stuff</strong><Link href="/#flavours">Shop all flavours</Link><Link href="/our-story">Our story</Link><Link href="/#heritage">Mithila roots</Link><Link href="/#combo-builder">Build a combo</Link></div>
+            <div><strong>Need a hand?</strong><Link href="/shipping-policy">Shipping &amp; delivery</Link><Link href={"/products/" + encodeURIComponent(slug)}>Back to product ↑</Link></div>
+            <div><strong>Come say hello</strong><a href="mailto:officialpokhars@gmail.com">officialpokhars@gmail.com</a><span>Made with roots &amp; heart<br />in Bihar, India</span></div>
+          </div>
+        </div>
+        <div className="footer-bottom">
+          <span>© {new Date().getFullYear()} POKHAR’S. All rights reserved.</span>
+          <span>Good mood. Great crunch. · Bihar, India</span>
+        </div>
+      </footer>
     </main>
   );
 }
