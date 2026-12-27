@@ -5148,3 +5148,10 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
     height: 72px !important;
   }
 }
+
+
+/* Center the add-to-bag label independently of the decorative kid GIF. */
+.product-detail-main .product-detail-buy-box .product-detail-add {
+  padding-left: 18px !important;
+  padding-right: 18px !important;
+}
