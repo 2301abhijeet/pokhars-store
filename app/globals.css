@@ -5151,13 +5151,13 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 }
 
 
-/* Align the animated boy's feet precisely with the upper button's top edge. */
+/* Seat the animated boy on the upper button's top edge, with his legs hanging over it. */
 .product-detail-main .product-detail-buy-box img.product-detail-kid-gif {
-  bottom: 120px !important;
+  bottom: 75px !important;
 }
 @media (max-width: 600px) {
   .product-detail-main .product-detail-buy-box img.product-detail-kid-gif {
-    bottom: 155px !important;
+    bottom: 110px !important;
   }
 }
 
