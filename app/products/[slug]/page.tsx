@@ -360,6 +360,8 @@ export default function ProductDetailPage() {
               </div>
               <button className="product-detail-add" type="button" disabled={!cartReady || adding || cartQuantity + selectedQuantity > 20} onClick={() => void addToBag()}>
                 {adding ? "adding to bag…" : isDemoCatalogueMode ? "Add to demo bag" : "Add to bag"} <b>↗</b>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className="product-detail-kid-gif" src="/images/Animated%20cartoon%20boy%20pointing%20down%20(0.5x).gif" alt="" aria-hidden="true" draggable="false" />
               </button>
               <button className="product-detail-buy-now" type="button" disabled={!cartReady || adding || cartQuantity + selectedQuantity > 20} onClick={() => void addToBag(true)}>Buy it now</button>
               {feedback && <p className="product-detail-feedback" role="status">{feedback}</p>}
