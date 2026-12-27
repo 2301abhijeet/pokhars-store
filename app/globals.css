@@ -4476,10 +4476,21 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   flex: 0 0 28px;
   display: grid;
   place-items: center;
-  color: #86191f;
-  font: 400 27px/1 var(--font-body);
+  color: #4a211d;
 }
-.product-faq-item.is-open .product-faq-toggle { color: #b66b4c; }
+.product-faq-toggle svg {
+  display: block;
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .2s ease;
+}
+.product-faq-item.is-open .product-faq-toggle { color: #4a211d; }
+.product-faq-item.is-open .product-faq-toggle svg { transform: rotate(180deg); }
 .product-faq-answer { padding: 0 42px 20px 0; }
 .product-faq-answer p {
   margin: 0;
