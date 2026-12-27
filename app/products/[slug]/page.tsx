@@ -140,7 +140,7 @@ export default function ProductDetailPage() {
       .then((data) => {
         if (!active) return;
         const reviews = Array.isArray(data.reviews) ? data.reviews : [];
-        setRealReviews(reviews.map((review: { id: string; rating: number; content: string; displayName: string; createdAt?: string | null; media?: Array<{ url: string; type: "image" | "video" }> }) => ({
+        setRealReviews(reviews.map((review: { id: string; rating: number; content: string; displayName: string; createdAt?: string | null; media?: Array<{ url: string; type: "image" | "video" }>; helpfulCount?: number }) => ({
           id: review.id,
           initials: String(review.displayName || "Customer").trim().slice(0, 2).toUpperCase(),
           quote: String(review.content || ""),
