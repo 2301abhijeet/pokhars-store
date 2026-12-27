@@ -437,6 +437,19 @@ export default function ProductDetailPage() {
 
       <CommunityMediaGallery media={realReviews.flatMap((review) => review.media ?? []).map((item) => ({ src: item.url, type: item.type })).concat(realReviews.length > 0 ? [] : communityMediaImages.map((src) => ({ src, type: "image" as const })))} mediaLabel={realReviews.length > 0 ? "Customer review" : "POKHARS product preview"} note={realReviews.length > 0 ? "Photos and videos shared by POKHAR’S customers with their approved reviews." : undefined} />
 
+      <section className="product-detail-mithila-prompt" aria-label="Questions? See all FAQs">
+        <div className="product-detail-mithila-prompt-inner">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="product-detail-mithila-text product-detail-mithila-text-left" src="/images/TEXT1.png" alt="Hum kuch poochhna chahte hain?" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="product-detail-mithila-art" src="/images/PRODUCT%20PAGE.png" alt="Mithila illustration of a couple sharing POKHAR’S makhana" />
+          <Link className="product-detail-mithila-faq-link" href="/faqs" aria-label="See all frequently asked questions">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="product-detail-mithila-text product-detail-mithila-text-right" src="/images/TEXT2.png" alt="Neeche See all FAQs wala button dabayein" />
+          </Link>
+        </div>
+      </section>
+
       <section className="product-detail-faq" aria-labelledby="product-faq-title">
         <div className="product-faq-intro">
           <p className="product-faq-kicker">GOOD TO KNOW</p>
