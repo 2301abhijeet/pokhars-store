@@ -74,7 +74,7 @@ export default function FAQsPage() {
                   return (
                     <article className={isOpen ? "product-faq-item is-open" : "product-faq-item"} key={item.question}>
                       <h3><button type="button" aria-expanded={isOpen} aria-controls={"faq-answer-" + index + "-" + group.title.replace(/[^a-z0-9]/gi, "")} onClick={() => setOpenItem(isOpen ? "" : id)}>
-                        <span>{item.question}</span><span className="product-faq-toggle" aria-hidden="true">{isOpen ? "−" : "+"}</span>
+                        <span>{item.question}</span><span className="product-faq-toggle" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m6 9 6 6 6-6" /></svg></span>
                       </button></h3>
                       <div className="product-faq-answer" id={"faq-answer-" + index + "-" + group.title.replace(/[^a-z0-9]/gi, "")} hidden={!isOpen}><p>{item.answer}</p></div>
                     </article>
