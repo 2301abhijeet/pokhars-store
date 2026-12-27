@@ -385,7 +385,7 @@ export default function ProductDetailPage() {
                   </details>
                 ))}
                 <details className="product-detail-accordion">
-                  <summary>Delivery & returns<span aria-hidden="true">＋</span></summary>
+                  <summary>Delivery & returns<span className="product-detail-accordion-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m6 9 6 6 6-6" /></svg></span></summary>
                   <p>Check delivery availability with your pin code above. Shipping and return eligibility are confirmed according to the store policy at checkout.</p>
                 </details>
               </div>
