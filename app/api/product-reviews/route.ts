@@ -32,6 +32,7 @@ export async function GET(request: Request) {
           media: Array.isArray(data.media) ? data.media : [],
           createdAt: createdAt instanceof Date ? createdAt.toISOString() : null,
           status: String(data.status || "pending"),
+          helpfulCount: Number(data.helpfulCount) || 0,
         };
       })
       .filter((review) => review.status === "approved")
