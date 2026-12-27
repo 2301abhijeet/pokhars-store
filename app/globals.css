@@ -5151,13 +5151,13 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 }
 
 
-/* Align the animated boy's feet with the top edge of the upper purchase button. */
+/* Align the animated boy's feet precisely with the upper button's top edge. */
 .product-detail-main .product-detail-buy-box img.product-detail-kid-gif {
-  bottom: 74px !important;
+  bottom: 120px !important;
 }
 @media (max-width: 600px) {
   .product-detail-main .product-detail-buy-box img.product-detail-kid-gif {
-    bottom: 109px !important;
+    bottom: 155px !important;
   }
 }
 
