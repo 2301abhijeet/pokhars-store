@@ -5013,3 +5013,76 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   .product-detail-related .product-related-meta { font-size: 9px; }
   .product-detail-related .product-related-price { font-size: 11px; padding-top: 12px; }
 }
+
+
+/* Mithila FAQ prompt banner — positioned between customer media and product FAQs. */
+.product-detail-mithila-prompt {
+  width: min(1200px, calc(100% - 48px));
+  min-height: 390px;
+  margin: 18px auto 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.product-detail-mithila-prompt-inner {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 2.15fr) minmax(0, 1.25fr);
+  align-items: center;
+  justify-items: center;
+  gap: clamp(12px, 2vw, 30px);
+}
+.product-detail-mithila-text {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+.product-detail-mithila-text-left { max-width: 235px; }
+.product-detail-mithila-art {
+  display: block;
+  width: 100%;
+  max-width: 530px;
+  max-height: 340px;
+  height: auto;
+  object-fit: contain;
+}
+.product-detail-mithila-faq-link {
+  width: 100%;
+  max-width: 300px;
+  display: block;
+  border-radius: 8px;
+  transition: transform .2s ease;
+}
+.product-detail-mithila-faq-link:hover { transform: translateY(-3px); }
+.product-detail-mithila-faq-link:focus-visible {
+  outline: 3px solid #b66b4c;
+  outline-offset: 5px;
+}
+.product-detail-mithila-text-right { max-width: 300px; }
+@media (max-width: 760px) {
+  .product-detail-mithila-prompt {
+    width: min(100% - 28px, 560px);
+    min-height: 0;
+    margin: 12px auto 32px;
+    padding: 22px 0;
+  }
+  .product-detail-mithila-prompt-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "art art" "left right";
+    gap: 18px 12px;
+  }
+  .product-detail-mithila-art {
+    grid-area: art;
+    max-width: 360px;
+    max-height: 260px;
+  }
+  .product-detail-mithila-text-left {
+    grid-area: left;
+    max-width: 190px;
+  }
+  .product-detail-mithila-faq-link {
+    grid-area: right;
+    max-width: 230px;
+  }
+}
