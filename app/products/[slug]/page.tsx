@@ -14,7 +14,7 @@ import type { Product } from "@/lib/products";
 
 const isDemoCatalogueMode = process.env.NEXT_PUBLIC_CATALOGUE_DEMO_MODE === "true";
 
-type ReviewCard = { id?: string; initials: string; quote: string; detail: string; stars: number; displayName?: string };
+type ReviewCard = { id?: string; initials: string; quote: string; detail: string; stars: number; displayName?: string; createdAt?: string | null; media?: Array<{ url: string; type: "image" | "video" }>; helpfulCount?: number };
 type LiveProductReview = ReviewCard & { id: string; displayName: string; createdAt?: string | null; media?: Array<{ url: string; type: "image" | "video" }> };
 
 const sampleReviews: ReviewCard[] = [
@@ -73,8 +73,10 @@ export default function ProductDetailPage() {
   const [selectedQuantity, setSelectedQuantity] = useState(1);
   const reviewsTrackRef = useRef<HTMLDivElement>(null);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
-  const [reviewFilter, setReviewFilter] = useState<"all" | "5" | "4">("all");
-  const [reviewSort, setReviewSort] = useState<"featured" | "rating">("featured");
+  const [reviewFilter, setReviewFilter] = useState<"all" | "1" | "2" | "3" | "4" | "5">("all");
+  const [reviewSort, setReviewSort] = useState<"recent" | "highest" | "lowest" | "pictures" | "picturesFirst" | "videosFirst" | "helpful">("recent");
+  const [reviewFilterOpen, setReviewFilterOpen] = useState(false);
+  const [reviewSortOpen, setReviewSortOpen] = useState(false);
   const [realReviews, setRealReviews] = useState<LiveProductReview[]>([]);
   const slideReviews = (direction: "next" | "previous") => {
     const track = reviewsTrackRef.current;
@@ -147,6 +149,7 @@ export default function ProductDetailPage() {
           displayName: String(review.displayName || "Customer"),
           createdAt: review.createdAt ?? null,
           media: Array.isArray(review.media) ? review.media : [],
+          helpfulCount: Number(review.helpfulCount) || 0,
         })));
       })
       .catch(() => { if (active) setRealReviews([]); });
@@ -263,8 +266,17 @@ export default function ProductDetailPage() {
   const reviewSource: ReviewCard[] = realReviews.length > 0 ? realReviews : sampleReviews;
   const visibleReviews = reviewSource
     .filter((review) => reviewFilter === "all" || String(review.stars) === reviewFilter)
+    .filter((review) => reviewSort !== "pictures" || Boolean(review.media?.some((item) => item.type === "image")))
     .slice()
-    .sort((a, b) => reviewSort === "rating" ? b.stars - a.stars : 0);
+    .sort((a, b) => {
+      if (reviewSort === "highest") return b.stars - a.stars;
+      if (reviewSort === "lowest") return a.stars - b.stars;
+      if (reviewSort === "picturesFirst") return Number(Boolean(b.media?.some((item) => item.type === "image"))) - Number(Boolean(a.media?.some((item) => item.type === "image")));
+      if (reviewSort === "videosFirst") return Number(Boolean(b.media?.some((item) => item.type === "video"))) - Number(Boolean(a.media?.some((item) => item.type === "video")));
+      if (reviewSort === "helpful") return (b.helpfulCount || 0) - (a.helpfulCount || 0);
+      if (reviewSort === "recent") return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+      return 0;
+    });
   const averageReviewRating = realReviews.length > 0 ? (realReviews.reduce((sum, review) => sum + review.stars, 0) / realReviews.length).toFixed(1) : "4.8";
 
   if (!catalogueReady) {
@@ -409,12 +421,26 @@ export default function ProductDetailPage() {
           <div className="product-reviews-heading-actions">
             <div className="product-reviews-controls" aria-label="Review actions">
               <Link className="product-reviews-write-button" href={"/products/" + encodeURIComponent(product.slug || product.id) + "/reviews/write"}>Write a review</Link>
-              <button className={"product-reviews-icon-button is-filter" + (reviewFilter !== "all" ? " is-active" : "")} type="button" aria-label={reviewFilter === "all" ? "Filter reviews by rating" : "Clear review rating filter"} aria-pressed={reviewFilter !== "all"} title={reviewFilter === "all" ? "Show five-star reviews" : "Show all reviews"} onClick={() => setReviewFilter((value) => value === "all" ? "5" : value === "5" ? "4" : "all")}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.2 7.1v5.2l-3.6 1.8v-7L4 5Z" /></svg>
-              </button>
-              <button className={"product-reviews-icon-button is-sort" + (reviewSort === "rating" ? " is-active" : "")} type="button" aria-label={reviewSort === "featured" ? "Sort reviews by rating" : "Restore featured review order"} aria-pressed={reviewSort === "rating"} title={reviewSort === "featured" ? "Sort by rating" : "Featured order"} onClick={() => setReviewSort((value) => value === "featured" ? "rating" : "featured")}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v15m0 0-3-3m3 3 3-3M16 20V5m0 0-3 3m3-3 3 3" /></svg>
-              </button>
+              <div className="product-review-menu-wrap">
+                <button className={"product-reviews-icon-button is-filter" + (reviewFilter !== "all" ? " is-active" : "")} type="button" aria-label="Filter reviews by star rating" aria-expanded={reviewFilterOpen} aria-haspopup="menu" onClick={() => { setReviewFilterOpen((open) => !open); setReviewSortOpen(false); }}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.2 7.1v5.2l-3.6 1.8v-7L4 5Z" /></svg>
+                </button>
+                {reviewFilterOpen && <div className="product-review-dropdown product-review-filter-dropdown" role="menu" aria-label="Filter reviews by rating">
+                  <button type="button" role="menuitemradio" aria-checked={reviewFilter === "all"} className={reviewFilter === "all" ? "is-selected" : ""} onClick={() => { setReviewFilter("all"); setReviewFilterOpen(false); }}><span>All ratings</span>{reviewFilter === "all" && <b>✓</b>}</button>
+                  {[1, 2, 3, 4, 5].map((rating) => <button type="button" role="menuitemradio" aria-checked={reviewFilter === String(rating)} className={reviewFilter === String(rating) ? "is-selected" : ""} key={rating} onClick={() => { setReviewFilter(String(rating) as typeof reviewFilter); setReviewFilterOpen(false); }}><span><span className="product-review-filter-stars">{"★".repeat(rating)}{"☆".repeat(5-rating)}</span><small>{rating} {rating === 1 ? "star" : "stars"}</small></span>{reviewFilter === String(rating) && <b>✓</b>}</button>)}
+                </div>}
+              </div>
+              <div className="product-review-menu-wrap">
+                <button className={"product-reviews-icon-button is-sort" + (reviewSort !== "recent" ? " is-active" : "")} type="button" aria-label="Sort reviews" aria-expanded={reviewSortOpen} aria-haspopup="menu" onClick={() => { setReviewSortOpen((open) => !open); setReviewFilterOpen(false); }}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v15m0 0-3-3m3 3 3-3M16 20V5m0 0-3 3m3-3 3 3" /></svg>
+                </button>
+                {reviewSortOpen && <div className="product-review-dropdown product-review-sort-dropdown" role="menu" aria-label="Sort reviews">
+                  {([
+                    ["recent", "Most Recent"], ["highest", "Highest Rating"], ["lowest", "Lowest Rating"],
+                    ["pictures", "Only Pictures"], ["picturesFirst", "Pictures First"], ["videosFirst", "Videos First"], ["helpful", "Most Helpful"],
+                  ] as const).map(([value, label]) => <button type="button" role="menuitemradio" aria-checked={reviewSort === value} className={reviewSort === value ? "is-selected" : ""} key={value} onClick={() => { setReviewSort(value); setReviewSortOpen(false); }}>{reviewSort === value ? <b>✓</b> : <span className="product-review-sort-check" />}<span>{label}</span></button>)}
+                </div>}
+              </div>
             </div>
             <div className="product-reviews-score" aria-label="Sample review rating">
               <strong>{averageReviewRating}</strong><span>★★★★★</span><small>{realReviews.length > 0 ? realReviews.length + " verified review" + (realReviews.length === 1 ? "" : "s") : "sample rating · demo content"}</small>
