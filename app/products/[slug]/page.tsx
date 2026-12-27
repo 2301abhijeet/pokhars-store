@@ -471,7 +471,7 @@ export default function ProductDetailPage() {
                   onClick={() => setOpenFaqIndex((current) => current === index ? null : index)}
                 >
                   <span>{item.question}</span>
-                  <span className="product-faq-toggle" aria-hidden="true">{openFaqIndex === index ? "−" : "+"}</span>
+                  <span className="product-faq-toggle" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m6 9 6 6 6-6" /></svg></span>
                 </button>
               </h3>
               <div
