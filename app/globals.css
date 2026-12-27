@@ -5086,3 +5086,31 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
     max-width: 230px;
   }
 }
+
+
+/* Animated Mithila kid accent on the product purchase button. */
+.product-detail-main .product-detail-add {
+  position: relative;
+  overflow: visible;
+  isolation: isolate;
+}
+.product-detail-kid-gif {
+  position: absolute;
+  z-index: 2;
+  right: 34px;
+  bottom: -5px;
+  width: 72px;
+  height: 126px;
+  max-width: none;
+  object-fit: contain;
+  object-position: bottom center;
+  pointer-events: none;
+}
+@media (max-width: 600px) {
+  .product-detail-kid-gif {
+    right: 19px;
+    bottom: -4px;
+    width: 58px;
+    height: 102px;
+  }
+}
