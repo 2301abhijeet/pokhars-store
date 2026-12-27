@@ -5119,7 +5119,7 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   z-index: 2;
   display: block !important;
   right: -3px !important;
-  bottom: -9px !important;
+  bottom: 78px !important;
   width: 124px !important;
   height: 82px !important;
   min-width: 0 !important;
@@ -5143,7 +5143,7 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   }
   .product-detail-main .product-detail-buy-box img.product-detail-kid-gif {
     right: -4px !important;
-    bottom: -7px !important;
+    bottom: 58px !important;
     width: 106px !important;
     height: 72px !important;
   }
