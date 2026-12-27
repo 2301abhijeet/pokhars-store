@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { AccountMenu } from "@/components/auth/account-menu";
 import { ShippingChecker } from "@/components/store/shipping-checker";
+import { CommunityMediaGallery } from "@/components/store/community-media-gallery";
 import { useAuth } from "@/components/auth/auth-provider";
 import { mergeGuestCartIntoCloud, saveCloudCartItem, subscribeToCloudCart } from "@/lib/firebase/cart";
 import type { CartQuantities } from "@/lib/firebase/cart";
@@ -12,6 +13,20 @@ import { subscribeToPublishedProducts } from "@/lib/firebase/catalogue";
 import type { Product } from "@/lib/products";
 
 const isDemoCatalogueMode = process.env.NEXT_PUBLIC_CATALOGUE_DEMO_MODE === "true";
+
+type ReviewCard = { id?: string; initials: string; quote: string; detail: string; stars: number; displayName?: string };
+type LiveProductReview = ReviewCard & { id: string; displayName: string; createdAt?: string | null; media?: Array<{ url: string; type: "image" | "video" }> };
+
+const sampleReviews: ReviewCard[] = [
+  { initials: "AS", quote: "Light, crunchy and full of flavour. A lovely snack to keep around for tea time.", detail: "Flavour and crunch", stars: 5 },
+  { initials: "RK", quote: "The seasoning feels balanced, and the makhana has a satisfying crunch.", detail: "Taste and texture", stars: 5 },
+  { initials: "MP", quote: "A thoughtful snack option. I would love to try the other flavours too.", detail: "Overall experience", stars: 4 },
+  { initials: "NK", quote: "A nice little snack for the evening. The crunch makes every bite enjoyable.", detail: "Everyday snacking", stars: 5 },
+  { initials: "PS", quote: "Loved the flavour and the light texture. It feels different from regular snacks.", detail: "Flavour experience", stars: 5 },
+  { initials: "AM", quote: "A cheerful addition to tea time. I would be happy to explore more flavours.", detail: "Tea-time snack", stars: 4 },
+  { initials: "SG", quote: "Crispy, tasty and easy to enjoy whenever a small snack craving hits.", detail: "Crunch and taste", stars: 5 },
+  { initials: "VR", quote: "The packaging looks lovely, and the makhana makes a satisfying crunchy snack.", detail: "Packaging and product", stars: 5 },
+];
 
 function money(value: number) {
   return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(value);
@@ -49,11 +64,25 @@ export default function ProductDetailPage() {
   const [catalogueReady, setCatalogueReady] = useState(false);
   const [catalogueError, setCatalogueError] = useState<string | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [cartReady, setCartReady] = useState(false);
   const [cartQuantity, setCartQuantity] = useState(0);
   const [cartError, setCartError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  const [selectedQuantity, setSelectedQuantity] = useState(1);
+  const reviewsTrackRef = useRef<HTMLDivElement>(null);
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
+  const [reviewFilter, setReviewFilter] = useState<"all" | "5" | "4">("all");
+  const [reviewSort, setReviewSort] = useState<"featured" | "rating">("featured");
+  const [realReviews, setRealReviews] = useState<LiveProductReview[]>([]);
+  const slideReviews = (direction: "next" | "previous") => {
+    const track = reviewsTrackRef.current;
+    if (!track) return;
+    const card = track.querySelector<HTMLElement>(".product-review-card");
+    const distance = card ? card.getBoundingClientRect().width + 16 : track.clientWidth;
+    track.scrollBy({ left: direction === "next" ? distance : -distance, behavior: "smooth" });
+  };
 
   useEffect(() => {
     let active = true;
@@ -93,8 +122,36 @@ export default function ProductDetailPage() {
 
   useEffect(() => {
     setImageFailed(false);
+    setActiveImageIndex(0);
     setFeedback(null);
   }, [product?.id]);
+
+  useEffect(() => {
+    if (!product?.slug && !product?.id) return;
+    let active = true;
+    const productSlug = product.slug || product.id;
+    void fetch("/api/product-reviews?productSlug=" + encodeURIComponent(productSlug))
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Could not load customer reviews.");
+        return response.json();
+      })
+      .then((data) => {
+        if (!active) return;
+        const reviews = Array.isArray(data.reviews) ? data.reviews : [];
+        setRealReviews(reviews.map((review: { id: string; rating: number; content: string; displayName: string; createdAt?: string | null; media?: Array<{ url: string; type: "image" | "video" }> }) => ({
+          id: review.id,
+          initials: String(review.displayName || "Customer").trim().slice(0, 2).toUpperCase(),
+          quote: String(review.content || ""),
+          detail: "Verified customer feedback",
+          stars: Number(review.rating) || 0,
+          displayName: String(review.displayName || "Customer"),
+          createdAt: review.createdAt ?? null,
+          media: Array.isArray(review.media) ? review.media : [],
+        })));
+      })
+      .catch(() => { if (active) setRealReviews([]); });
+    return () => { active = false; };
+  }, [product?.slug, product?.id]);
 
   useEffect(() => {
     if (!product?.id || authLoading) return;
@@ -139,14 +196,14 @@ export default function ProductDetailPage() {
     return () => { active = false; unsubscribe?.(); };
   }, [product?.id, authLoading, user]);
 
-  async function addToBag() {
+  async function addToBag(buyNow = false) {
     if (!product || !cartReady) return;
     setAdding(true);
     setCartError(null);
     setFeedback(null);
     try {
-      if (cartQuantity >= 20) throw new Error("Maximum 20 packs of this flavour can be added.");
-      const nextQuantity = cartQuantity + 1;
+      if (cartQuantity + selectedQuantity > 20) throw new Error("You can add up to 20 packs of this flavour.");
+      const nextQuantity = cartQuantity + selectedQuantity;
       if (user) {
         await saveCloudCartItem(user.uid, product.id, nextQuantity);
       } else {
@@ -155,7 +212,8 @@ export default function ProductDetailPage() {
         window.localStorage.setItem("pokhars-cart-v1", JSON.stringify(guest));
       }
       setCartQuantity(nextQuantity);
-      setFeedback("Added to your bag.");
+      setFeedback(String(selectedQuantity) + (selectedQuantity === 1 ? " pack added to your bag." : " packs added to your bag."));
+      if (buyNow) window.location.href = "/?openBag=1";
     } catch (cause) {
       setCartError(cause instanceof Error ? cause.message : "This product could not be added to your bag.");
     } finally {
@@ -163,26 +221,54 @@ export default function ProductDetailPage() {
     }
   }
 
-  const detailSections = product ? [
-    ["INGREDIENTS", product.ingredients],
-    ["ALLERGEN INFORMATION", product.allergenInfo],
-    ["NUTRITION INFORMATION", product.nutritionInfo],
-    ["STORAGE INSTRUCTIONS", product.storageInstructions],
-    ["SHELF LIFE", product.shelfLife],
+  const productDetails = product ? [
+    ["Ingredients", product.ingredients],
+    ["Allergen information", product.allergenInfo],
+    ["Nutrition information", product.nutritionInfo],
+    ["Storage & shelf life", [product.storageInstructions, product.shelfLife ? "shelf life: " + product.shelfLife : ""].filter(Boolean).join("\n\n")],
+    ["Product & licensing", [
+      product.countryOfOrigin ? "country of origin: " + product.countryOfOrigin : "",
+      product.manufacturerName ? "manufacturer / packer: " + product.manufacturerName : "",
+      product.manufacturerAddress ? "address: " + product.manufacturerAddress : "",
+      product.fssaiLicenseNumber ? "fssai licence: " + product.fssaiLicenseNumber : "",
+    ].filter(Boolean).join("\n\n")],
   ].filter((item): item is [string, string] => Boolean(item[1]?.trim())) : [];
+  const faqItems = product ? [
+    {
+      question: "What ingredients are used in this flavour?",
+      answer: product.ingredients?.trim() || "Please refer to the ingredient list printed on the product pack for the complete details.",
+    },
+    {
+      question: "Does this product contain any allergens?",
+      answer: product.allergenInfo?.trim() || "Please check the allergen information printed on the product pack before consuming.",
+    },
+    {
+      question: "How should I store the makhana?",
+      answer: product.storageInstructions?.trim() || "Keep the pack sealed and store it in a cool, dry place. Follow the storage instructions printed on the pack.",
+    },
+    {
+      question: "Where can I find nutrition and shelf-life details?",
+      answer: [product.nutritionInfo?.trim(), product.shelfLife ? "Shelf life: " + product.shelfLife : ""].filter(Boolean).join("\n\n") || "Please check the nutrition panel and best-before details printed on the product pack.",
+    },
+    {
+      question: "Is delivery available at my PIN code?",
+      answer: "Enter your 6-digit PIN code in the delivery checker above the product details. It will show whether delivery is available and display the applicable delivery estimate and fee.",
+    },
+    {
+      question: "How much does delivery cost?",
+      answer: "The applicable delivery fee and estimated delivery window are shown after you check a serviceable PIN code.",
+    },
+  ] : [];
 
-  const packFacts = product ? [
-    ["FLAVOUR", product.flavour],
-    ["NET WEIGHT", product.weight],
-    ["SKU", product.sku],
-    ["COUNTRY OF ORIGIN", product.countryOfOrigin],
-    ["MANUFACTURER / PACKER", product.manufacturerName],
-    ["MANUFACTURER ADDRESS", product.manufacturerAddress],
-    ["FSSAI LICENCE", product.fssaiLicenseNumber],
-  ].filter((item): item is [string, string] => Boolean(item[1]?.trim())) : [];
+  const reviewSource: ReviewCard[] = realReviews.length > 0 ? realReviews : sampleReviews;
+  const visibleReviews = reviewSource
+    .filter((review) => reviewFilter === "all" || String(review.stars) === reviewFilter)
+    .slice()
+    .sort((a, b) => reviewSort === "rating" ? b.stars - a.stars : 0);
+  const averageReviewRating = realReviews.length > 0 ? (realReviews.reduce((sum, review) => sum + review.stars, 0) / realReviews.length).toFixed(1) : "4.8";
 
   if (!catalogueReady) {
-    return <main className="product-detail-shell"><div className="announcement"><span>MADE IN BIHAR</span><b>✳</b><span>SNACK HAPPY</span></div><div className="product-detail-empty"><h1>Opening the flavour jar…</h1><p>Loading the latest POKHAR’S product details.</p></div></main>;
+    return <main className="product-detail-shell" id="top"><div className="announcement"><span>MADE IN BIHAR</span><b>✳</b><span>SNACK HAPPY</span></div><div className="product-detail-empty"><h1>Opening the flavour jar…</h1><p>Loading the latest POKHAR’S product details.</p></div></main>;
   }
 
   if (!product) {
@@ -199,6 +285,24 @@ export default function ProductDetailPage() {
   }
 
   const description = publicDescription(product.note);
+  const productImages = [product.imageUrl, ...(product.imageUrls ?? [])].filter((url, index, all): url is string => Boolean(url) && all.indexOf(url) === index);
+  const demoGalleryImages = [
+    "/images/Madhubani Roasted Makhana Jar Packaging-2.png",
+    "/images/Cream & Onion Makhana Jar Mockup-1.png",
+    "/images/pokhars_jar_transparent.png",
+    "/images/Madhubani Makhana Botanical Arrangement.png",
+  ];
+  const galleryImages = isDemoCatalogueMode && productImages.length < 2
+    ? [...productImages, ...demoGalleryImages.filter((url) => !productImages.includes(url))]
+    : productImages;
+  const communityMediaImages = [
+    ...galleryImages,
+    "/images/pokhars_jar_transparent.png",
+    "/images/pokhars-campaign-art [Recovered].webp",
+    "/images/Rooted in Bihar Madhubani Sticker.png",
+    "/images/mithila-flower.png",
+    "/images/pokhars-brand-illustration.svg",
+  ];
   return (
     <main className="product-detail-shell">
       <div className="announcement"><span>MADE IN BIHAR</span><b>✳</b><span>BIG CRUNCH ENERGY</span><b>✳</b><span>SNACK HAPPY</span></div>
@@ -207,69 +311,182 @@ export default function ProductDetailPage() {
           <span className="brand-mark">P</span><span className="brand-word">POKHAR’S</span><span className="brand-sub">MAKHANA WITH A MOOD</span>
         </Link>
         <nav className="main-nav product-detail-nav">
-          <Link href="/#flavours">FLAVOURS</Link><Link href="/#story">OUR STORY</Link><Link href="/#heritage">MITHILA VIBES</Link>
+          <Link href="/#flavours">Flavours</Link><Link href="/#story">Our story</Link><Link href="/#heritage">Mithila vibes</Link>
         </nav>
         <AccountMenu />
         <Link className="product-detail-bag" href="/?openBag=1">{isDemoCatalogueMode ? "DEMO BAG ↗" : "YOUR BAG ↗"}</Link>
       </header>
 
-      {isDemoCatalogueMode && <div className="demo-store-banner product-demo-banner" role="note"><strong>DEMO PRODUCT · NOT FOR SALE</strong><span>This is a sample listing for website development. Product image, price and food-label details are illustrative, not a final retail offer or approved food label.</span></div>}
       <section className="product-detail-main">
-        <p className="product-breadcrumb"><Link href="/">HOME</Link><span> / </span><Link href="/#flavours">FLAVOURS</Link><span> / </span><strong>{product.name.toUpperCase()}</strong></p>
+        <p className="product-breadcrumb"><Link href="/">Home</Link><span> / </span><Link href="/#flavours">Flavours</Link><span> / </span><strong>{product.name}</strong></p>
         <div className="product-detail-grid">
-          <div className="product-detail-media" style={{ "--flavour": product.accent } as React.CSSProperties}>
-            {(isDemoCatalogueMode || product.tag) && <span className="product-detail-tag" style={{ position: "absolute", top: 22, left: 22 }}>{isDemoCatalogueMode ? "DEMO · NOT FOR SALE" : product.tag}</span>}
-            {product.imageUrl && !imageFailed ? (
-              /* eslint-disable-next-line @next/next/no-img-element */
-              <img className="product-detail-image" src={product.imageUrl} alt={product.name + " packaging"} onError={() => setImageFailed(true)} />
-            ) : (
-              <div className="product-detail-fallback">
-                <strong>POKHAR’S</strong><span>{product.name}</span><small>{product.weight}</small>
-              </div>
-            )}
+          <div className="product-detail-gallery" style={{ "--flavour": product.accent } as React.CSSProperties}>
+            <div className="product-detail-media">
+              <span className="product-detail-image-note">A little crunch. A lot of love.</span>
+              {(isDemoCatalogueMode || product.tag) && <span className="product-detail-tag product-detail-image-tag">{isDemoCatalogueMode ? "Demo · not for sale" : product.tag}</span>}
+              {galleryImages.length > 0 && !imageFailed ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img className="product-detail-image" src={galleryImages[activeImageIndex] || galleryImages[0]} alt={product.name + " product view " + (activeImageIndex + 1)} onError={() => setImageFailed(true)} />
+              ) : (
+                <div className="product-detail-fallback">
+                  <strong>POKHAR’S</strong><span>{product.name}</span><small>{product.weight}</small>
+                </div>
+              )}
+              {galleryImages.length > 1 && <div className="product-gallery-arrows"><button type="button" aria-label="Previous product image" onClick={() => setActiveImageIndex((i) => (i - 1 + galleryImages.length) % galleryImages.length)}>‹</button><span>{activeImageIndex + 1} / {galleryImages.length}</span><button type="button" aria-label="Next product image" onClick={() => setActiveImageIndex((i) => (i + 1) % galleryImages.length)}>›</button></div>}
+            </div>
+            {galleryImages.length > 1 && <div className="product-gallery-thumbnails" aria-label="Product photos">{galleryImages.map((url, index) => <button type="button" key={url} className={index === activeImageIndex ? "is-active" : ""} aria-label={"Show product photo " + (index + 1)} aria-pressed={index === activeImageIndex} onClick={() => { setActiveImageIndex(index); setImageFailed(false); }}><img src={url} alt="" loading="lazy" /></button>)}</div>}
+            <div className="product-detail-gallery-caption"><span>Rooted in Bihar</span><span>✳</span><span>Made for your mood</span></div>
           </div>
 
           <div className="product-detail-info">
-            <span className="product-detail-tag">{product.category.toUpperCase()} · ROASTED MAKHANA</span>
+            <div className="product-detail-eyebrow"><span className="product-detail-live-dot" /> {product.category.charAt(0).toUpperCase() + product.category.slice(1)} · Roasted Makhana</div>
             <h1>{product.name}</h1>
             <p className="product-detail-flavour">{product.flavour}</p>
-            <p className="product-detail-summary">
-              {description || "Product description is being updated. The verified ingredients and pack information are shown below."}
-            </p>
-
-            <div className="product-detail-pricing">
-              <strong>{money(product.price)}</strong>
-              {product.mrp && product.mrp > product.price && <del>{money(product.mrp)}</del>}
+            <p className="product-detail-summary">{description || "A little crunch, a lot of love. Discover the POKHAR’S take on Bihar’s much-loved makhana."}</p>
+            <div className="product-detail-price-line">
+              <div className="product-detail-pricing"><strong>{money(product.price)}</strong>{product.mrp && product.mrp > product.price && <del>{money(product.mrp)}</del>}</div>
+              <span className="product-detail-tax-note">Inclusive of applicable taxes</span>
             </div>
-            <div className="product-detail-meta">
-              <span>{product.weight}</span><span>{product.category}</span>{product.sku && <span>SKU · {product.sku}</span>}
+            <div className="product-detail-meta"><span>{product.weight}</span><span>{product.category}</span>{product.sku && <span>SKU · {product.sku}</span>}</div>
+            <div className="product-detail-buy-box">
+              <span className="product-detail-buy-label">Choose your quantity</span>
+              <div className="product-detail-buy-row">
+                <div className="product-detail-quantity" aria-label="Choose quantity">
+                  <button type="button" aria-label="Decrease quantity" disabled={selectedQuantity <= 1} onClick={() => setSelectedQuantity((value) => Math.max(1, value - 1))}>−</button>
+                  <output aria-live="polite">{selectedQuantity}</output>
+                  <button type="button" aria-label="Increase quantity" disabled={cartQuantity + selectedQuantity >= 20} onClick={() => setSelectedQuantity((value) => Math.min(20 - cartQuantity, value + 1))}>+</button>
+                </div>
+                {cartQuantity > 0 ? <span className="product-detail-stock-note">{String(cartQuantity) + " already in your bag"}</span> : null}
+              </div>
+              <button className="product-detail-buy-now" type="button" disabled={!cartReady || adding || cartQuantity + selectedQuantity > 20} onClick={() => void addToBag(true)}>Buy it now</button>
+              <button className="product-detail-add" type="button" disabled={!cartReady || adding || cartQuantity + selectedQuantity > 20} onClick={() => void addToBag()}>
+                <span className="product-detail-add-label">{adding ? "adding to bag…" : isDemoCatalogueMode ? "Add to demo bag" : "Add to bag"} <b>↗</b></span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className="product-detail-kid-gif" src="/images/Animated%20cartoon%20boy%20pointing%20down%20(0.5x).gif" alt="" aria-hidden="true" draggable="false" />
+              </button>
+              {feedback && <p className="product-detail-feedback" role="status">{feedback}</p>}
+              {feedback && <Link className="product-detail-viewbag" href="/?openBag=1">VIEW YOUR BAG ↗</Link>}
+              {cartError && <p className="product-detail-feedback is-error" role="alert">{cartError}</p>}
+              {!cartReady && <p className="product-detail-feedback">Preparing your saved bag…</p>}
+              <p className="product-detail-safe-note"><span>✳</span> Secure checkout <span>✳</span> Made in Bihar <span>✳</span> Packed with care</p>
             </div>
-
-            <ShippingChecker subtotalPaise={Math.round(product.price * 100)} weightGrams={Number(product.weightGrams) || 0} />
-            <button className="product-detail-add" type="button" disabled={!cartReady || adding || cartQuantity >= 20} onClick={() => void addToBag()}>
-              {adding ? "ADDING…" : cartQuantity >= 20 ? "MAXIMUM QUANTITY ADDED" : isDemoCatalogueMode ? "ADD TO DEMO BAG" : "ADD TO YOUR BAG"} <b>↗</b>
-            </button>
-            {feedback && <p className="product-detail-feedback" role="status">{feedback}</p>}
-            {feedback && <Link className="product-detail-viewbag" href="/?openBag=1">VIEW YOUR BAG ↗</Link>}
-            {cartError && <p className="product-detail-feedback" role="alert">{cartError}</p>}
-            {!cartReady && <p className="product-detail-feedback">Preparing your saved bag…</p>}
-
-            <div className="product-detail-facts">
-              {packFacts.filter(([label]) => label !== "FLAVOUR").map(([label, value]) => (
-                <div className="product-detail-fact" key={label}><span>{label}</span><strong>{value}</strong></div>
-              ))}
-            </div>
+            <ShippingChecker subtotalPaise={Math.round(product.price * selectedQuantity * 100)} weightGrams={(Number(product.weightGrams) || 0) * selectedQuantity} />
+            <section className="product-detail-inline-details" aria-label="Product information">
+              <div className="product-detail-section-intro">
+                <span>Good to know</span>
+                <h2>Before you order</h2>
+                <p>The details that matter, all in one place.</p>
+              </div>
+              <div className="product-detail-accordion-list">
+                {productDetails.map(([heading, value]) => (
+                  <details className="product-detail-accordion" key={heading}>
+                    <summary>{heading}<span className="product-detail-accordion-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m6 9 6 6 6-6" /></svg></span></summary>
+                    <p>{value}</p>
+                  </details>
+                ))}
+                <details className="product-detail-accordion">
+                  <summary>Delivery & returns<span className="product-detail-accordion-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m6 9 6 6 6-6" /></svg></span></summary>
+                  <p>Check delivery availability with your pin code above. Shipping and return eligibility are confirmed according to the store policy at checkout.</p>
+                </details>
+              </div>
+            </section>
           </div>
         </div>
       </section>
 
-      {detailSections.length > 0 && (
-        <section className="product-detail-sections" aria-label="Product ingredients and pack details">
-          {detailSections.map(([heading, value]) => (
-            <article className="product-detail-section" key={heading}><h2>{heading}</h2><p>{value}</p></article>
+      <section className="product-detail-benefits" aria-label="The POKHAR’S promise">
+        <article><img src="/images/pokhars-mithila-star.svg" alt="" aria-hidden="true" /><div><strong>Rooted in Bihar</strong><p>Celebrating the home of makhana in every pack.</p></div></article>
+        <article><img src="/images/pokhars-mithila-star.svg" alt="" aria-hidden="true" /><div><strong>Made for the munch</strong><p>A feel-good crunch for your everyday snack break.</p></div></article>
+        <article><img src="/images/pokhars-mithila-star.svg" alt="" aria-hidden="true" /><div><strong>Pokhar’s promise</strong><p>Thoughtfully presented, with product details shown clearly.</p></div></article>
+      </section>
+      <section className="product-detail-reviews" aria-labelledby="product-reviews-title">
+        <div className="product-reviews-heading">
+          <div>
+            <p className="product-reviews-kicker">A little love from the community</p>
+            <h2 id="product-reviews-title">What snack lovers say</h2>
+            <p className="product-reviews-subtitle">A preview of how customer feedback will look on this page.</p>
+          </div>
+          <div className="product-reviews-heading-actions">
+            <div className="product-reviews-controls" aria-label="Review actions">
+              <Link className="product-reviews-write-button" href={"/products/" + encodeURIComponent(product.slug || product.id) + "/reviews/write"}>Write a review</Link>
+              <button className={"product-reviews-icon-button is-filter" + (reviewFilter !== "all" ? " is-active" : "")} type="button" aria-label={reviewFilter === "all" ? "Filter reviews by rating" : "Clear review rating filter"} aria-pressed={reviewFilter !== "all"} title={reviewFilter === "all" ? "Show five-star reviews" : "Show all reviews"} onClick={() => setReviewFilter((value) => value === "all" ? "5" : value === "5" ? "4" : "all")}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.2 7.1v5.2l-3.6 1.8v-7L4 5Z" /></svg>
+              </button>
+              <button className={"product-reviews-icon-button is-sort" + (reviewSort === "rating" ? " is-active" : "")} type="button" aria-label={reviewSort === "featured" ? "Sort reviews by rating" : "Restore featured review order"} aria-pressed={reviewSort === "rating"} title={reviewSort === "featured" ? "Sort by rating" : "Featured order"} onClick={() => setReviewSort((value) => value === "featured" ? "rating" : "featured")}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v15m0 0-3-3m3 3 3-3M16 20V5m0 0-3 3m3-3 3 3" /></svg>
+              </button>
+            </div>
+            <div className="product-reviews-score" aria-label="Sample review rating">
+              <strong>{averageReviewRating}</strong><span>★★★★★</span><small>{realReviews.length > 0 ? realReviews.length + " verified review" + (realReviews.length === 1 ? "" : "s") : "sample rating · demo content"}</small>
+            </div>
+          </div>
+        </div>
+        <div className="product-reviews-carousel">
+          <button className="product-reviews-arrow product-reviews-arrow-left" type="button" aria-label="Previous reviews" onClick={() => slideReviews("previous")}>‹</button>
+          <div className="product-reviews-track" ref={reviewsTrackRef}>
+            {visibleReviews.map((review, index) => (
+              <Link className="product-review-card product-review-card-link" href={"/products/" + encodeURIComponent(product.slug || product.id) + "/reviews?review=" + (index + 1)} key={review.id || review.initials} aria-label={"Read review " + (index + 1)}>
+                <div className="product-review-stars" aria-label={review.stars + " out of 5 stars"}>{"★".repeat(review.stars)}{"☆".repeat(5 - review.stars)}</div>
+                <blockquote>“{review.quote}”</blockquote>
+                <div className="product-review-person"><span>{review.initials}</span><div><strong>{review.displayName || "A sample customer"}</strong><small>{review.detail}{realReviews.length === 0 ? " · demo review " + (index + 1) : ""}</small></div></div>
+              </Link>
+            ))}
+          </div>
+          <button className="product-reviews-arrow product-reviews-arrow-right" type="button" aria-label="Next reviews" onClick={() => slideReviews("next")}>›</button>
+        </div>
+        <p className="product-reviews-disclaimer">{realReviews.length > 0 ? "Showing approved customer feedback submitted by POKHAR’S customers." : reviewFilter === "all" ? "All 8 reviews are sample content for layout testing only. They are not real customer testimonials or verified ratings." : "Showing " + (reviewFilter === "5" ? "five-star" : "four-star") + " sample reviews. These are not real customer testimonials or verified ratings."}</p>
+      </section>
+
+      <CommunityMediaGallery media={realReviews.flatMap((review) => review.media ?? []).map((item) => ({ src: item.url, type: item.type })).concat(realReviews.length > 0 ? [] : communityMediaImages.map((src) => ({ src, type: "image" as const })))} mediaLabel={realReviews.length > 0 ? "Customer review" : "POKHARS product preview"} note={realReviews.length > 0 ? "Photos and videos shared by POKHAR’S customers with their approved reviews." : undefined} />
+
+      <section className="product-detail-mithila-prompt" aria-label="Questions? See all FAQs">
+        <div className="product-detail-mithila-prompt-inner">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="product-detail-mithila-text product-detail-mithila-text-left" src="/images/TEXT1.png" alt="Hum kuch poochhna chahte hain?" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="product-detail-mithila-art" src="/images/PRODUCT%20PAGE.png" alt="Mithila illustration of a couple sharing POKHAR’S makhana" />
+          <Link className="product-detail-mithila-faq-link" href="/faqs" aria-label="See all frequently asked questions">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="product-detail-mithila-text product-detail-mithila-text-right" src="/images/TEXT2.png" alt="Neeche See all FAQs wala button dabayein" />
+          </Link>
+        </div>
+      </section>
+
+      <section className="product-detail-faq" aria-labelledby="product-faq-title">
+        <div className="product-faq-intro">
+          <p className="product-faq-kicker">YOUR QUICK GUIDE</p>
+          <h2 id="product-faq-title">Know Before You Buy</h2>
+          <p className="product-faq-description">Everything you need to know, before your first bite.</p>
+          <Link className="product-faq-see-all" href="/faqs">See all FAQs <span aria-hidden="true">↗</span></Link>
+        </div>
+        <div className="product-faq-list">
+          {faqItems.map((item, index) => (
+            <article className={openFaqIndex === index ? "product-faq-item is-open" : "product-faq-item"} key={item.question}>
+              <h3>
+                <button
+                  type="button"
+                  id={"product-faq-trigger-" + index}
+                  aria-expanded={openFaqIndex === index}
+                  aria-controls={"product-faq-panel-" + index}
+                  onClick={() => setOpenFaqIndex((current) => current === index ? null : index)}
+                >
+                  <span>{item.question}</span>
+                  <span className="product-faq-toggle" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m6 9 6 6 6-6" /></svg></span>
+                </button>
+              </h3>
+              <div
+                className="product-faq-answer"
+                id={"product-faq-panel-" + index}
+                role="region"
+                aria-labelledby={"product-faq-trigger-" + index}
+                hidden={openFaqIndex !== index}
+              >
+                <p>{item.answer}</p>
+              </div>
+            </article>
           ))}
-        </section>
-      )}
+        </div>
+      </section>
 
       <section className="product-detail-related">
         <div className="product-detail-related-heading">
@@ -299,6 +516,40 @@ export default function ProductDetailPage() {
           </div>
         )}
       </section>
+
+      <footer className="site-footer" id="footer">
+        <section className="footer-newsletter" aria-label="POKHAR’S newsletter">
+          <div>
+            <p className="footer-kicker">A little note from Bihar</p>
+            <h2>Good things,<br /><span>straight to your inbox.</span></h2>
+            <p>New flavours, fresh batches and little stories from our side of the map.</p>
+          </div>
+          <form className="footer-subscribe" action="mailto:officialpokhars@gmail.com" method="post" encType="text/plain">
+            <label htmlFor="product-footer-email">Your email address</label>
+            <div><input id="product-footer-email" type="email" name="email" placeholder="you@example.com" required /><button type="submit">SAY HELLO ↗</button></div>
+            <small>We’ll only use your email to reply to your note.</small>
+          </form>
+        </section>
+        <div className="footer-main">
+          <div className="footer-brand-column">
+            <Link className="footer-logo-link" href="/" aria-label="POKHAR’S home">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="footer-logo-image" src="/images/Pokhar%E2%80%99s%20Logo%20with%20Swoosh.png" alt="POKHAR’S logo" />
+            </Link>
+            <p>Rooted in Bihar. Made for your snack break.</p>
+            <div className="footer-socials"><a href="https://www.instagram.com/pokhars__/" target="_blank" rel="noreferrer">Instagram</a><a href="https://www.youtube.com/" target="_blank" rel="noreferrer">YouTube</a></div>
+          </div>
+          <div className="footer-links">
+            <div><strong>The good stuff</strong><Link href="/#flavours">Shop all flavours</Link><Link href="/our-story">Our story</Link><Link href="/#heritage">Mithila roots</Link><Link href="/#combo-builder">Build a combo</Link></div>
+            <div><strong>Need a hand?</strong><Link href="/shipping-policy">Shipping &amp; delivery</Link><a href="mailto:officialpokhars@gmail.com">Contact us</a><a href="#top">Back to top ↑</a></div>
+            <div><strong>Come say hello</strong><a href="mailto:officialpokhars@gmail.com">officialpokhars@gmail.com</a><span>Made with roots &amp; heart<br />in Bihar, India</span></div>
+          </div>
+        </div>
+        <div className="footer-bottom">
+          <span>© {new Date().getFullYear()} POKHAR’S. All rights reserved.</span>
+          <span>Good mood. Great crunch. · Bihar, India</span>
+        </div>
+      </footer>
     </main>
   );
 }
