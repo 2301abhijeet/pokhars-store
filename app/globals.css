@@ -5088,29 +5088,63 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 }
 
 
-/* Animated Mithila kid accent on the product purchase button. */
-.product-detail-main .product-detail-add {
+/* Compact animated character accent: keep the purchase button readable and unobstructed. */
+.product-detail-main .product-detail-buy-box .product-detail-add {
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 54px;
+  padding: 0 88px 0 18px;
+  white-space: nowrap;
   overflow: visible;
   isolation: isolate;
 }
-.product-detail-kid-gif {
-  position: absolute;
+.product-detail-main .product-detail-buy-box .product-detail-add-label {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  white-space: nowrap;
+  line-height: 1;
+}
+.product-detail-main .product-detail-buy-box .product-detail-add-label b {
+  flex: 0 0 auto;
+}
+.product-detail-main .product-detail-buy-box img.product-detail-kid-gif {
+  position: absolute !important;
   z-index: 2;
-  right: 34px;
-  bottom: -5px;
-  width: 72px;
-  height: 126px;
-  max-width: none;
-  object-fit: contain;
-  object-position: bottom center;
+  display: block !important;
+  right: -3px !important;
+  bottom: -9px !important;
+  width: 124px !important;
+  height: 82px !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  clip-path: inset(0 25% 0 25%);
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
   pointer-events: none;
 }
 @media (max-width: 600px) {
-  .product-detail-kid-gif {
-    right: 19px;
-    bottom: -4px;
-    width: 58px;
-    height: 102px;
+  .product-detail-main .product-detail-buy-box .product-detail-add {
+    padding-right: 76px;
+  }
+  .product-detail-main .product-detail-buy-box img.product-detail-kid-gif {
+    right: -4px !important;
+    bottom: -7px !important;
+    width: 106px !important;
+    height: 72px !important;
   }
 }
