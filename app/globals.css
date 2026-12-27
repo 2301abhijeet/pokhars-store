@@ -5151,13 +5151,13 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 }
 
 
-/* Keep the animated boy at its original visual position after swapping the purchase buttons. */
+/* Align the animated boy's feet with the top edge of the upper purchase button. */
 .product-detail-main .product-detail-buy-box img.product-detail-kid-gif {
-  bottom: 167px !important;
+  bottom: 74px !important;
 }
 @media (max-width: 600px) {
   .product-detail-main .product-detail-buy-box img.product-detail-kid-gif {
-    bottom: 202px !important;
+    bottom: 109px !important;
   }
 }
 
