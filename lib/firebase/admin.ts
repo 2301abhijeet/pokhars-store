@@ -3,6 +3,7 @@ import "server-only";
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
+import { getStorage } from "firebase-admin/storage";
 import type { DecodedIdToken } from "firebase-admin/auth";
 
 function getAdminApp() {
@@ -69,6 +70,12 @@ export async function verifySignedInUser(request: Request): Promise<DecodedIdTok
 
 export function adminDb() {
   return getFirestore(getAdminApp());
+}
+
+export function adminStorageBucket() {
+  const bucketName = process.env.FIREBASE_STORAGE_BUCKET ?? process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET;
+  if (!bucketName) throw new Error("Firebase Storage bucket is not configured.");
+  return getStorage(getAdminApp()).bucket(bucketName);
 }
 
 export function jsonError(message: string, status: number) {

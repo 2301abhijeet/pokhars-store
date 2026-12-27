@@ -137,7 +137,7 @@ export function HorizontalProductStory({
             <img className="pokhars-trend-leaf pokhars-trend-leaf-top" src="https://raw.githubusercontent.com/2301abhijeet/pokhars-store/feature/scroll-driven-cinematic-hero/public/images/01_green_leaf_branch.webp" alt="" aria-hidden="true" />
             <img className="pokhars-trend-leaf pokhars-trend-leaf-bottom" src="https://raw.githubusercontent.com/2301abhijeet/pokhars-store/feature/scroll-driven-cinematic-hero/public/images/01_green_leaf_branch.webp" alt="" aria-hidden="true" />
             <div className="pokhars-horizontal-trend-copy">
-              <p>✳ The Pokhar's flavour club</p>
+              <p>✳ The Pokhar&apos;s flavour club</p>
               <h2>TRENDING</h2>
               <h3>Makhana Flavours</h3>
               <span>Big crunch energy. Bihar-born flavour. Find your new snack-time favourite.</span>

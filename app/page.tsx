@@ -1058,7 +1058,7 @@ function handleAnimatedAddToCart(productId: string) {
       <section className="closing-banner">
         <p className="section-kicker">GOOD MOOD. GREAT CRUNCH.</p>
         <h2>Let’s make snack time<br /><span>a little happier.</span></h2>
-        <a className="hero-button" href="#flavours">Pick your POKHAR'S</a>
+        <a className="hero-button" href="#flavours">Pick your POKHAR&apos;S</a>
         <div className="closing-socials" aria-label="Follow POKHAR’S on social media">
           <a className="closing-social-icon" href="https://www.instagram.com/graphixabhii/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><img src="/images/social-icons/instagram.svg" alt="" /></a>
           <a className="closing-social-icon" href="https://x.com/graphicsbyabhi" target="_blank" rel="noopener noreferrer" aria-label="X" title="X"><img src="/images/social-icons/x.svg" alt="" /></a>

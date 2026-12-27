@@ -8,7 +8,7 @@ import { productCategories } from "@/lib/firebase/admin-validation";
 
 type AdminProduct = {
   id: string; name: string; flavour: string; category: string; description?: string;
-  imageUrl?: string; sku?: string; mrpPaise?: number | null;
+  imageUrl?: string; imageUrls?: string[]; sku?: string; mrpPaise?: number | null;
   ingredients?: string; allergenInfo?: string; nutritionInfo?: string;
   storageInstructions?: string; shelfLife?: string; manufacturerName?: string;
   manufacturerAddress?: string; fssaiLicenseNumber?: string; countryOfOrigin?: string; packImageVerified?: boolean;
@@ -47,7 +47,7 @@ const isDemoCatalogueMode = process.env.NEXT_PUBLIC_CATALOGUE_DEMO_MODE === "tru
 type ProductForm = Omit<AdminProduct, "id">;
 const blankProduct: ProductForm = {
   name: "", flavour: "", category: "Classic", description: "", imageUrl: "", sku: "",
-  mrpPaise: null, ingredients: "", allergenInfo: "", nutritionInfo: "",
+  imageUrls: [], mrpPaise: null, ingredients: "", allergenInfo: "", nutritionInfo: "",
   storageInstructions: "", shelfLife: "", manufacturerName: "", manufacturerAddress: "",
   fssaiLicenseNumber: "", countryOfOrigin: "India", packImageVerified: false,
   pricePaise: 0, netWeightGrams: 83, stockQuantity: 0, isActive: true, visibility: "draft", sortOrder: 0
@@ -99,6 +99,7 @@ export default function AdminPage() {
   const [tab, setTab] = useState<"overview" | "products" | "inventory" | "orders" | "shipping" | "coupons">("overview");
   const [shippingForm, setShippingForm] = useState<ShippingForm>(blankShippingForm);
   const [productForm, setProductForm] = useState<ProductForm>(blankProduct);
+  const [galleryUrlsText, setGalleryUrlsText] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
   const [couponCode, setCouponCode] = useState("");
   const [couponType, setCouponType] = useState<"percent" | "fixed">("percent");
@@ -255,15 +256,15 @@ export default function AdminPage() {
   async function saveProduct(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(null); setNotice(null);
     try {
-      await api(editing ? `/api/admin/products/${editing}` : "/api/admin/products", { method: editing ? "PATCH" : "POST", body: JSON.stringify(productForm) });
-      setProductForm(blankProduct); setEditing(null); setNotice("Product saved."); await loadData();
+      await api(editing ? `/api/admin/products/${editing}` : "/api/admin/products", { method: editing ? "PATCH" : "POST", body: JSON.stringify({ ...productForm, imageUrls: galleryUrlsText.split("\\n").map((url) => url.trim()).filter(Boolean).slice(0, 12) }) });
+      setProductForm(blankProduct); setGalleryUrlsText(""); setEditing(null); setNotice("Product saved."); await loadData();
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Product could not be saved."); }
     finally { setBusy(false); }
   }
 
   function editProduct(product: AdminProduct) {
     const { id, ...form } = product;
-    setEditing(id); setProductForm({ ...blankProduct, ...form }); setTab("products");
+    setEditing(id); setProductForm({ ...blankProduct, ...form }); setGalleryUrlsText((form.imageUrls ?? []).join("\\n")); setTab("products");
   }
 
   async function archiveProduct(product: AdminProduct) {
@@ -487,7 +488,7 @@ export default function AdminPage() {
           <p className="admin-footnote">Revenue uses stored totals from non-test orders marked paid. Test orders are labeled and excluded. Refunds, fees and settlement reconciliation are not included.</p>
         </>}
         {tab === "products" && <div className="admin-products-layout">
-          <section className="admin-panel admin-form-panel"><div className="admin-panel-heading"><div><p className="admin-eyebrow">CATALOGUE</p><h2>{editing ? "Edit product" : "Add product"}</h2></div>{editing && <button className="admin-link-button" onClick={() => { setEditing(null); setProductForm(blankProduct); }}>Cancel</button>}</div>
+          <section className="admin-panel admin-form-panel"><div className="admin-panel-heading"><div><p className="admin-eyebrow">CATALOGUE</p><h2>{editing ? "Edit product" : "Add product"}</h2></div>{editing && <button className="admin-link-button" onClick={() => { setEditing(null); setProductForm(blankProduct); setGalleryUrlsText(""); }}>Cancel</button>}</div>
             <form className="admin-form" onSubmit={saveProduct}>
               <div className="admin-form-section-title">Basic product details</div>
               <label>Product name<input required maxLength={120} value={productForm.name} onChange={(e) => setProductForm({ ...productForm, name: e.target.value })} placeholder="Name printed on the pack" /></label>
@@ -521,6 +522,11 @@ export default function AdminPage() {
                   <div><i style={{ width: `${imageUploadProgress}%` }} /></div>
                 </div>
               )}
+              <label>Additional product slide photos (one HTTPS image URL per line)
+                <textarea rows={4} value={galleryUrlsText} onChange={(e) => setGalleryUrlsText(e.target.value)} placeholder={"https://…\\nhttps://…"} />
+                <small>Up to 12 gallery images. Add or replace these links anytime from this product editor. The main pack photo remains the fallback.</small>
+              </label>
+              {productForm.imageUrls && productForm.imageUrls.length > 0 && <small>{productForm.imageUrls.length} saved gallery photo(s). Save product to update the storefront.</small>}
               {productForm.imageUrl && (
                 <div className="admin-image-preview">
                   {/* eslint-disable-next-line @next/next/no-img-element */}

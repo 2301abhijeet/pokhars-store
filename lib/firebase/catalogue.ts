@@ -86,6 +86,7 @@ function mapProduct(id: string, data: Record<string, unknown>): Product | null {
     ...(typeof data.countryOfOrigin === "string" && data.countryOfOrigin.trim() ? { countryOfOrigin: data.countryOfOrigin.trim() } : {}),
     ...(typeof data.tag === "string" && data.tag.trim() ? { tag: data.tag } : {}),
     ...(typeof data.imageUrl === "string" && data.imageUrl.trim() ? { imageUrl: data.imageUrl } : {}),
+    ...(Array.isArray(data.imageUrls) ? { imageUrls: data.imageUrls.filter((url): url is string => typeof url === "string" && /^https:\/\//i.test(url)).slice(0, 12) } : {}),
     ...(Number.isInteger(data.mrpPaise) && Number(data.mrpPaise) > pricePaise ? { mrp: Number(data.mrpPaise) / 100 } : {}),
   };
 }
