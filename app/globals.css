@@ -3591,7 +3591,10 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 .product-detail-section-intro>span { color:#9b4a36; font:900 8px var(--font-body); letter-spacing:.15em; }.product-detail-section-intro h2 { margin:9px 0; color:var(--pdp-ink); font:700 clamp(30px,4vw,43px)/1.05 var(--font-display); }.product-detail-section-intro p { color:#8b7768; font-size:11px; line-height:1.7; }
 .product-detail-accordion-list { border-top:1px solid rgba(74,33,28,.17); }.product-detail-accordion { border-bottom:1px solid rgba(74,33,28,.17); }
 .product-detail-accordion summary { min-height:52px; display:flex; align-items:center; justify-content:space-between; gap:18px; color:var(--pdp-ink); font:900 9px var(--font-body); letter-spacing:.04em; cursor:pointer; list-style:none; }
-.product-detail-accordion summary::-webkit-details-marker { display:none; }.product-detail-accordion summary span { color:var(--pdp-red); font-size:17px; transition:transform .2s ease; }.product-detail-accordion[open] summary span { transform:rotate(45deg); }
+.product-detail-accordion summary::-webkit-details-marker { display:none; }
+.product-detail-accordion-chevron { width:28px; height:28px; flex:0 0 28px; display:grid; place-items:center; color:var(--pdp-ink); }
+.product-detail-accordion-chevron svg { display:block; width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; transition:transform .2s ease; }
+.product-detail-accordion[open] .product-detail-accordion-chevron svg { transform:rotate(180deg); }
 .product-detail-accordion p { margin:0; padding:0 28px 18px 0; color:#80685a; font-size:11px; line-height:1.8; white-space:pre-line; }.product-detail-information-pending { padding:18px 0; color:#8b7768; font-size:11px; line-height:1.7; }
 .product-detail-related { padding-top:35px; color:var(--pdp-ink); }.product-detail-related-heading h2 { color:var(--pdp-ink); }.product-detail-related-heading .section-kicker { color:#9b4a36; }
 .product-related-card { background:#fff9ed; color:var(--pdp-ink); }.product-related-name { color:var(--pdp-ink); }.product-related-meta { color:#8b7768; }.product-related-price { color:var(--pdp-red); }
