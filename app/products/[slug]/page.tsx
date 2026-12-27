@@ -356,7 +356,7 @@ export default function ProductDetailPage() {
                   <output aria-live="polite">{selectedQuantity}</output>
                   <button type="button" aria-label="Increase quantity" disabled={cartQuantity + selectedQuantity >= 20} onClick={() => setSelectedQuantity((value) => Math.min(20 - cartQuantity, value + 1))}>+</button>
                 </div>
-                <span className="product-detail-stock-note">{cartQuantity > 0 ? String(cartQuantity) + " already in your bag" : "Freshly packed for you"}</span>
+                {cartQuantity > 0 ? <span className="product-detail-stock-note">{String(cartQuantity) + " already in your bag"}</span> : null}
               </div>
               <button className="product-detail-add" type="button" disabled={!cartReady || adding || cartQuantity + selectedQuantity > 20} onClick={() => void addToBag()}>
                 <span className="product-detail-add-label">{adding ? "adding to bag…" : isDemoCatalogueMode ? "Add to demo bag" : "Add to bag"} <b>↗</b></span>
