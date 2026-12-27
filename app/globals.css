@@ -5153,7 +5153,7 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 
 /* Seat the animated boy on the upper button's top edge, with his legs hanging over it. */
 .product-detail-main .product-detail-buy-box img.product-detail-kid-gif {
-  bottom: 75px !important;
+  bottom: 85px !important;
 }
 @media (max-width: 600px) {
   .product-detail-main .product-detail-buy-box img.product-detail-kid-gif {
