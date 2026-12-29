@@ -81,7 +81,7 @@ export default function ProductReviewsPage() {
             </div>
           </div>
           <div className="product-review-list">
-            {visibleReviews.map((review) => <Link className={"product-review-list-item" + (index + 1 === selected ? " is-selected" : "")} href={"/products/" + encodeURIComponent(slug) + "/reviews?review=" + (reviews.indexOf(review) + 1)} key={review.initials}>
+            {visibleReviews.map((review) => <Link className={"product-review-list-item" + (reviews.indexOf(review) + 1 === selected ? " is-selected" : "")} href={"/products/" + encodeURIComponent(slug) + "/reviews?review=" + (reviews.indexOf(review) + 1)} key={review.initials}>
               <span className="product-review-avatar">{review.initials}</span><div className="product-review-list-main"><div className="product-review-list-meta"><strong>A sample customer</strong><span>DEMO</span></div><div className="product-review-list-stars">{"★".repeat(review.stars)}{"☆".repeat(5-review.stars)}</div><p>{review.quote}</p><small>{review.detail} · Sample review {reviews.indexOf(review) + 1}</small></div><span className="product-review-list-chevron">›</span>
             </Link>)}
           </div>
