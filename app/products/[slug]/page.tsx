@@ -70,6 +70,7 @@ export default function ProductDetailPage() {
   const [cartError, setCartError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  const [productAddedToBag, setProductAddedToBag] = useState(false);
   const [selectedQuantity, setSelectedQuantity] = useState(1);
   const reviewsTrackRef = useRef<HTMLDivElement>(null);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
@@ -215,6 +216,7 @@ export default function ProductDetailPage() {
         window.localStorage.setItem("pokhars-cart-v1", JSON.stringify(guest));
       }
       setCartQuantity(nextQuantity);
+      setProductAddedToBag(true);
       setFeedback(String(selectedQuantity) + (selectedQuantity === 1 ? " pack added to your bag." : " packs added to your bag."));
       if (buyNow) window.location.href = "/?openBag=1";
     } catch (cause) {
@@ -371,8 +373,8 @@ export default function ProductDetailPage() {
                 {cartQuantity > 0 ? <span className="product-detail-stock-note">{String(cartQuantity) + " already in your bag"}</span> : null}
               </div>
               <button className="product-detail-buy-now" type="button" disabled={!cartReady || adding || cartQuantity + selectedQuantity > 20} onClick={() => void addToBag(true)}>Buy it now</button>
-              <button className="product-detail-add" type="button" disabled={!cartReady || adding || cartQuantity + selectedQuantity > 20} onClick={() => void addToBag()}>
-                <span className="product-detail-add-label">{adding ? "adding to bag…" : isDemoCatalogueMode ? "Add to demo bag" : "Add to bag"} <b>↗</b></span>
+              <button className="product-detail-add" type="button" disabled={!cartReady || adding || (!productAddedToBag && cartQuantity + selectedQuantity > 20)} onClick={() => { if (productAddedToBag) window.location.href = "/?openBag=1"; else void addToBag(); }}>
+                <span className="product-detail-add-label">{adding ? "Adding to Cart…" : productAddedToBag ? "Go to Cart" : "Add to Cart"} <b>↗</b></span>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img className="product-detail-kid-gif" src="/images/Animated%20cartoon%20boy%20pointing%20down%20(0.5x).gif" alt="" aria-hidden="true" draggable="false" />
               </button>
