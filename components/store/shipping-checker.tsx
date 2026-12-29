@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+
+type LocationSuggestion = { place_id: number; display_name: string; name: string; postcode: string; area: string; };
 
 type ShippingQuote = {
   configured: boolean;
@@ -40,6 +42,57 @@ export function ShippingChecker({ subtotalPaise = 0, weightGrams = 0 }: { subtot
   const [locationArea, setLocationArea] = useState("");
   const [isLocationBased, setIsLocationBased] = useState(false);
   const [locationPickerOpen, setLocationPickerOpen] = useState(false);
+  const [locationSearch, setLocationSearch] = useState("");
+  const [locationSuggestions, setLocationSuggestions] = useState<LocationSuggestion[]>([]);
+  const [searchingLocations, setSearchingLocations] = useState(false);
+
+
+  useEffect(() => {
+    const query = locationSearch.trim();
+    if (query.length < 3 || !locationPickerOpen) {
+      setLocationSuggestions([]);
+      setSearchingLocations(false);
+      return;
+    }
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      setSearchingLocations(true);
+      try {
+        const response = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=in&limit=6&q=${encodeURIComponent(query)}`, {
+          signal: controller.signal, headers: { Accept: "application/json" },
+        });
+        if (!response.ok) throw new Error("Location search is unavailable right now.");
+        const results = await response.json() as Array<{
+          place_id: number; display_name: string; name?: string;
+          address?: { postcode?: string; suburb?: string; neighbourhood?: string; town?: string; city?: string; village?: string; county?: string; state_district?: string; state?: string; };
+        }>;
+        setLocationSuggestions(results.map((item) => {
+          const address = item.address || {};
+          const area = address.suburb || address.neighbourhood || address.town || address.city || address.village || address.county || address.state_district || "";
+          return { place_id: item.place_id, display_name: item.display_name, name: item.name || area || item.display_name.split(",")[0], postcode: (address.postcode || "").replace(/[^0-9]/g, "").slice(0, 6), area: [area, address.state, "India"].filter(Boolean).join(", ") };
+        }));
+      } catch (cause) {
+        if (!(cause instanceof DOMException && cause.name === "AbortError")) setLocationSuggestions([]);
+      } finally {
+        if (!controller.signal.aborted) setSearchingLocations(false);
+      }
+    }, 350);
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [locationSearch, locationPickerOpen]);
+
+  async function chooseLocation(suggestion: LocationSuggestion) {
+    if (!/^[1-9][0-9]{5}$/.test(suggestion.postcode)) {
+      setError("This location has no PIN code in the map data. Try a nearby area or enter the PIN code manually.");
+      return;
+    }
+    setPincode(suggestion.postcode);
+    setLocationArea(suggestion.name || suggestion.area);
+    setIsLocationBased(true);
+    setLocationSearch(suggestion.display_name);
+    setLocationSuggestions([]);
+    await checkPincode(suggestion.postcode);
+    setLocationPickerOpen(false);
+  }
 
   async function checkPincode(pin: string) {
     if (!/^[1-9][0-9]{5}$/.test(pin)) {
@@ -183,10 +236,21 @@ export function ShippingChecker({ subtotalPaise = 0, weightGrams = 0 }: { subtot
               {locating ? "Detecting location…" : "Detect my location"}
             </button>
             <span className="shipping-location-or">OR</span>
-            <form className="shipping-location-search" onSubmit={async (event) => { await check(event); if (/^[1-9][0-9]{5}$/.test(pincode)) setLocationPickerOpen(false); }}>
-              <input aria-label="Search delivery location by PIN code" inputMode="numeric" autoComplete="postal-code" maxLength={6} placeholder="search delivery location" value={pincode} onChange={(event) => { setPincode(event.target.value.replace(/[^0-9]/g, "").slice(0, 6)); setQuote(null); setError(null); setLocationArea(""); setIsLocationBased(false); }} />
-              <button type="submit" disabled={busy || pincode.length !== 6}>{busy ? "Checking…" : "Check PIN"}</button>
-            </form>
+            <div className="shipping-location-search-wrap">
+              <form className="shipping-location-search" onSubmit={async (event) => {
+                event.preventDefault();
+                if (/^[1-9][0-9]{5}$/.test(locationSearch.trim())) { setPincode(locationSearch.trim()); await checkPincode(locationSearch.trim()); setLocationPickerOpen(false); }
+                else if (locationSuggestions[0]) await chooseLocation(locationSuggestions[0]);
+              }}>
+                <input aria-label="Search delivery location by area, city or PIN code" autoComplete="off" placeholder="Search area, city or PIN code" value={locationSearch} onChange={(event) => { setLocationSearch(event.target.value); setQuote(null); setError(null); setLocationArea(""); setIsLocationBased(false); }} />
+              </form>
+              {(searchingLocations || locationSuggestions.length > 0) && <div className="shipping-location-suggestions" role="listbox" aria-label="Matching delivery locations">
+                {searchingLocations && <p className="shipping-location-search-hint">Searching locations…</p>}
+                {locationSuggestions.map((suggestion) => <button className="shipping-location-suggestion" type="button" role="option" key={suggestion.place_id} onClick={() => void chooseLocation(suggestion)}>
+                  <span className="shipping-location-suggestion-pin" aria-hidden="true">⌖</span><span><strong>{suggestion.name}</strong><small>{suggestion.area || suggestion.display_name}</small></span>
+                </button>)}
+              </div>}
+            </div>
           </div>
           {(locating || busy) && <p className="shipping-location-modal-status">{locationMessage}</p>}
           {!locating && !busy && error && <p className="shipping-location-modal-status is-error">{error}</p>}
