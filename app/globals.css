@@ -6256,3 +6256,19 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   .admin-review-card { padding: 14px; }
   .admin-review-media-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+
+/* Keep the Write a review label readable when global link hover styles apply. */
+.product-reviews-write-button,
+.product-reviews-write-button:visited,
+.product-reviews-write-button:hover,
+.product-reviews-write-button:focus,
+.product-reviews-write-button:focus-visible,
+.product-reviews-write-button:active {
+  color: #7f1d24 !important;
+}
+.product-reviews-write-button:hover,
+.product-reviews-write-button:focus-visible {
+  background: #f8eddd;
+  border-color: #8f2026;
+}
