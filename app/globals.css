@@ -5594,3 +5594,78 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
     font-size: 10px;
   }
 }
+
+
+/* Review uploader: keep media rows inside the dialog on every viewport. */
+.write-review-dialog {
+  width: min(680px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  min-width: 0;
+}
+.write-review-dialog > * { min-width: 0; max-width: 100%; }
+.write-review-upload-zone {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 22px 16px;
+  line-height: 1.5;
+  text-align: center;
+}
+.write-review-upload-zone small {
+  max-width: 100%;
+  padding: 0 4px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.write-review-file-list {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+.write-review-file-list > div {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #eadfce;
+  border-radius: 10px;
+}
+.write-review-file-list img,
+.write-review-file-list video {
+  flex: 0 0 56px;
+}
+.write-review-file-list small {
+  flex: 1 1 auto;
+  width: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.write-review-file-list progress {
+  width: min(100%, 220px);
+  max-width: 100%;
+}
+.write-review-file-list button {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 40px;
+}
+.write-review-dialog input[type="url"] {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 620px) {
+  .write-review-dialog {
+    width: 100%;
+    max-height: calc(100dvh - 24px);
+    padding: 54px 18px 24px;
+  }
+  .write-review-upload-zone { margin-inline: 0; }
+  .write-review-file-list { margin-inline: 0; }
+}
