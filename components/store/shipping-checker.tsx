@@ -263,7 +263,7 @@ export function ShippingChecker({ subtotalPaise = 0, weightGrams = 0 }: { subtot
               {(searchingLocations || locationSuggestions.length > 0) && <div className="shipping-location-suggestions" role="listbox" aria-label="Matching delivery locations">
                 {searchingLocations && <p className="shipping-location-search-hint">Searching places across India…</p>}{!searchingLocations && locationSearch.trim().length >= 2 && locationSuggestions.length === 0 && <p className="shipping-location-search-hint">No matching place found. Try a shorter name, nearby area or PIN code.</p>}
                 {locationSuggestions.map((suggestion) => <button className="shipping-location-suggestion" type="button" role="option" key={suggestion.place_id} onClick={() => void chooseLocation(suggestion)}>
-                  <span className="shipping-location-suggestion-pin" aria-hidden="true">⌖</span><span><strong>{suggestion.name}</strong><small>{suggestion.area || suggestion.display_name}</small></span>
+                  <span className="shipping-location-suggestion-pin" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M20 10c0 5.2-8 12-8 12S4 15.2 4 10a8 8 0 1 1 16 0Z" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"/><circle cx="12" cy="10" r="2.7" stroke="currentColor" strokeWidth="1.9"/></svg></span><span><strong>{suggestion.name}</strong><small>{suggestion.area || suggestion.display_name}</small></span>
                 </button>)}
               </div>}
             </div>
