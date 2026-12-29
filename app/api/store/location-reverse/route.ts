@@ -4,8 +4,12 @@ type ReverseFeature = {
   properties?: {
     country_code?: string;
     postcode?: string;
+    name?: string;
+    housenumber?: string;
+    street?: string;
     suburb?: string;
     neighbourhood?: string;
+    quarter?: string;
     city?: string;
     town?: string;
     village?: string;
@@ -14,6 +18,17 @@ type ReverseFeature = {
     formatted?: string;
   };
 };
+
+function uniqueParts(parts: Array<string | undefined>) {
+  const seen = new Set<string>();
+  return parts.map((part) => (part || "").trim()).filter((part) => {
+    if (!part) return false;
+    const key = part.toLocaleLowerCase("en-IN");
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -37,14 +52,43 @@ export async function GET(request: Request) {
     const response = await fetch(endpoint, { headers: { Accept: "application/json" }, cache: "no-store" });
     if (!response.ok) throw new Error("Reverse geocoding failed");
     const data = await response.json() as { features?: ReverseFeature[] };
-    const place = data.features?.find((feature) => (feature.properties?.country_code || "").toLowerCase() === "in")?.properties;
+    const candidates = (data.features || [])
+      .map((feature) => feature.properties)
+      .filter((place) => (place?.country_code || "").toLowerCase() === "in" && !!place);
+    const place = candidates.find((item) => /^[1-9][0-9]{5}$/.test((item?.postcode || "").replace(/[^0-9]/g, "").slice(0, 6))) || candidates[0];
     if (!place) return Response.json({ error: "We couldn't identify this address. Please enter your 6-digit PIN code." }, { status: 404 });
+
     const postcode = (place.postcode || "").replace(/[^0-9]/g, "").slice(0, 6);
-    const area = place.suburb || place.neighbourhood || place.town || place.city || place.village || place.district || place.state || "";
+    // Prefer the most precise available address parts, rather than only the city/district.
+    const streetLine = uniqueParts([
+      place.name,
+      [place.housenumber, place.street].filter(Boolean).join(" "),
+    ]).join(", ");
+    const area = uniqueParts([
+      streetLine,
+      place.suburb,
+      place.neighbourhood,
+      place.quarter,
+      place.village,
+      place.town,
+      place.city,
+      place.district,
+      place.state,
+    ]).join(", ");
+    const formatted = uniqueParts([
+      streetLine,
+      place.suburb || place.neighbourhood || place.quarter,
+      place.village || place.town || place.city,
+      place.district,
+      place.state,
+      postcode,
+      "India",
+    ]).join(", ");
+
     if (!/^[1-9][0-9]{5}$/.test(postcode)) {
-      return Response.json({ error: "Your location was found, but its PIN code isn't available. Please enter it manually.", area }, { status: 404 });
+      return Response.json({ error: "Your location was found, but its PIN code isn't available. Please enter it manually.", area: area || place.formatted || "" }, { status: 404 });
     }
-    return Response.json({ postcode, area, formatted: place.formatted || "" }, { headers: { "cache-control": "no-store" } });
+    return Response.json({ postcode, area: area || place.formatted || "", formatted: formatted || place.formatted || "" }, { headers: { "cache-control": "no-store" } });
   } catch {
     return Response.json({ error: "Couldn't resolve your location right now. Please try again or enter your PIN code." }, { status: 502 });
   }
