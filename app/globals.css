@@ -5275,8 +5275,8 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 .shipping-location-suggestion-pin { display:grid; width:28px; height:28px; flex:0 0 28px; place-items:center; color:#34251f; }
 .shipping-location-suggestion-pin svg { display:block; width:23px; height:23px; }
 .shipping-location-suggestion strong,.shipping-location-suggestion small { display:block; }
-.shipping-location-suggestion strong { font:700 15px/1.35 var(--font-body); }
-.shipping-location-suggestion small { margin-top:3px; color:#77736d; font:400 12px/1.4 var(--font-body); }
+.shipping-location-suggestion strong { font:700 15px/1.35 var(--font-body); text-transform:capitalize; }
+.shipping-location-suggestion small { margin-top:3px; color:#77736d; font:400 12px/1.4 var(--font-body); text-transform:capitalize; }
 .shipping-location-search-hint { margin:0; padding:14px 18px; color:#77736d; font:400 13px var(--font-body); }
 @media (max-width:640px) { .shipping-location-search-wrap { width:100%; } .shipping-location-suggestions { max-height:240px; } }
 
