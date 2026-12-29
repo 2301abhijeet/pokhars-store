@@ -58,55 +58,29 @@ export function ShippingChecker({ subtotalPaise = 0, weightGrams = 0 }: { subtot
     const timer = window.setTimeout(async () => {
       setSearchingLocations(true);
       try {
-        const response = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&lang=en&limit=15`, {
-          signal: controller.signal, headers: { Accept: "application/json" },
+        const response = await fetch(`/api/store/location-search?q=${encodeURIComponent(query)}`, {
+          signal: controller.signal,
+          cache: "no-store",
         });
-        if (!response.ok) throw new Error("Location search is unavailable.");
-        const data = await response.json() as { features?: Array<{
-          properties?: { osm_id?: number; name?: string; street?: string; district?: string; city?: string; county?: string; state?: string; country?: string; countrycode?: string; postcode?: string; };
-          geometry?: { coordinates?: [number, number] };
+        const data = await response.json() as { results?: Array<{
+          id: string; name: string; displayName: string; area: string; postcode: string; lat: number; lon: number;
         }> };
-        const mapped: LocationSuggestion[] = (data.features || [])
-          .filter((f) => (f.properties?.countrycode || "").toUpperCase() === "IN" && f.geometry?.coordinates?.length === 2)
-          .map((f, index) => {
-            const p = f.properties || {};
-            const coords = f.geometry!.coordinates!;
-            const area = [p.street, p.district, p.city || p.county, p.state, "India"].filter(Boolean).join(", ");
-            return {
-              place_id: `photon-${p.osm_id || index}-${index}`,
-              display_name: [p.name, area].filter(Boolean).join(", "),
-              name: p.name || p.district || p.city || p.county || "Delivery location",
-              postcode: (p.postcode || "").replace(/[^0-9]/g, "").slice(0, 6),
-              area, lon: coords[0], lat: coords[1],
-            };
-          });
-        const unique = mapped.filter((item, index, all) =>
-          all.findIndex((other) => other.display_name.toLowerCase() === item.display_name.toLowerCase()) === index
-        ).slice(0, 10);
-        setLocationSuggestions(unique);
+        if (!response.ok) throw new Error("Location search is unavailable.");
+        setLocationSuggestions((data.results || []).map((item) => ({
+          place_id: item.id,
+          display_name: item.displayName,
+          name: item.name,
+          postcode: item.postcode,
+          area: item.area,
+          lat: item.lat,
+          lon: item.lon,
+        })));
       } catch (cause) {
-        if (cause instanceof DOMException && cause.name === "AbortError") return;
-        try {
-          const response = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=in&limit=10&q=${encodeURIComponent(query)}`, {
-            signal: controller.signal, headers: { Accept: "application/json" },
-          });
-          if (!response.ok) throw new Error("Location search is unavailable.");
-          const results = await response.json() as Array<{
-            place_id: number; display_name: string; lat: string; lon: string; name?: string;
-            address?: { postcode?: string; suburb?: string; neighbourhood?: string; town?: string; city?: string; village?: string; county?: string; state_district?: string; state?: string; };
-          }>;
-          setLocationSuggestions(results.map((item) => {
-            const a = item.address || {};
-            const area = a.suburb || a.neighbourhood || a.town || a.city || a.village || a.county || a.state_district || "";
-            return { place_id: `nominatim-${item.place_id}`, display_name: item.display_name, name: item.name || area || item.display_name.split(",")[0], postcode: (a.postcode || "").replace(/[^0-9]/g, "").slice(0, 6), area: [area, a.state, "India"].filter(Boolean).join(", "), lat: Number(item.lat), lon: Number(item.lon) };
-          }));
-        } catch (fallbackCause) {
-          if (!(fallbackCause instanceof DOMException && fallbackCause.name === "AbortError")) setLocationSuggestions([]);
-        }
+        if (!(cause instanceof DOMException && cause.name === "AbortError")) setLocationSuggestions([]);
       } finally {
         if (!controller.signal.aborted) setSearchingLocations(false);
       }
-    }, 450);
+    }, 300);
     return () => { window.clearTimeout(timer); controller.abort(); };
   }, [locationSearch, locationPickerOpen]);
 
