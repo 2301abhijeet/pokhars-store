@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 
 export type CommunityMediaItem = {
   src: string;
@@ -19,7 +20,7 @@ function isVideo(item: CommunityMediaItem) {
   return item.type === "video" || /\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(item.src);
 }
 
-export function CommunityMediaGallery({ media, title = "Customer photos and videos", note, mediaLabel }: Props) {
+export function CommunityMediaGallery({ media, title = "Customer photos and videos", note, mediaLabel, uploadHref }: Props) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -85,10 +86,10 @@ export function CommunityMediaGallery({ media, title = "Customer photos and vide
               </div>
               {!expanded && <button className="product-community-media-arrow is-right" type="button" aria-label="Next customer photos and videos" onClick={() => slide("next")}>›</button>}
             </div>
-            <p className="product-community-media-note">{note || "Sample product images shown for preview. Customer-submitted photos and videos can appear here once available."}</p>
+            <p className="product-community-media-note">{note || "Sample product images shown for preview. Customer-submitted photos and videos can appear here once available."}</p>\n            {uploadHref && <p className="product-community-upload-guidance">Signed-in customers can share up to 4 files: JPG, PNG or WebP photos (max 15 MB each), and MP4, WebM or MOV videos (max 80 MB each). Submissions appear after review approval.</p>}
           </>
         ) : (
-          <p className="product-community-media-empty">Customer photos and videos will appear here soon.</p>
+          <p className="product-community-media-empty">Customer photos and videos will appear here soon.</p>\n          {uploadHref && <p className="product-community-upload-guidance">Signed-in customers can share up to 4 files: JPG, PNG or WebP photos (max 15 MB each), and MP4, WebM or MOV videos (max 80 MB each). Submissions appear after review approval.</p>}
         )}
       </section>
 
