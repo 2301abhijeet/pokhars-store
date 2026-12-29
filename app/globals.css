@@ -5464,3 +5464,12 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   .shipping-location-loading-mark,.shipping-location-loading-mark span,.shipping-location-loading-track i { animation:none; }
 }
 
+
+
+/* Preserve intentional sentence/title casing for key product-page actions and labels. */
+.product-detail-main .shipping-location-card-copy strong,
+.product-detail-main .shipping-location-modal h3,
+.product-detail-main .shipping-location-detect,
+.product-detail-main .product-detail-add-label {
+  text-transform: none !important;
+}
