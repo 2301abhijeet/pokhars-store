@@ -173,6 +173,7 @@ export function ShippingChecker({ subtotalPaise = 0, weightGrams = 0 }: { subtot
         const data = await response.json().catch(() => ({})) as {
           postcode?: string;
           area?: string;
+          formatted?: string;
           error?: string;
         };
         if (!response.ok || !data.postcode) {
