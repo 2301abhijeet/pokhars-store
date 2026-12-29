@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 
-type LocationSuggestion = { place_id: number; display_name: string; name: string; postcode: string; area: string; };
+type LocationSuggestion = { place_id: string; display_name: string; name: string; postcode: string; area: string; lat: number; lon: number; };
 
 type ShippingQuote = {
   configured: boolean;
@@ -58,39 +58,79 @@ export function ShippingChecker({ subtotalPaise = 0, weightGrams = 0 }: { subtot
     const timer = window.setTimeout(async () => {
       setSearchingLocations(true);
       try {
-        const response = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=in&limit=6&q=${encodeURIComponent(query)}`, {
+        const response = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&lang=en&limit=15`, {
           signal: controller.signal, headers: { Accept: "application/json" },
         });
-        if (!response.ok) throw new Error("Location search is unavailable right now.");
-        const results = await response.json() as Array<{
-          place_id: number; display_name: string; name?: string;
-          address?: { postcode?: string; suburb?: string; neighbourhood?: string; town?: string; city?: string; village?: string; county?: string; state_district?: string; state?: string; };
-        }>;
-        setLocationSuggestions(results.map((item) => {
-          const address = item.address || {};
-          const area = address.suburb || address.neighbourhood || address.town || address.city || address.village || address.county || address.state_district || "";
-          return { place_id: item.place_id, display_name: item.display_name, name: item.name || area || item.display_name.split(",")[0], postcode: (address.postcode || "").replace(/[^0-9]/g, "").slice(0, 6), area: [area, address.state, "India"].filter(Boolean).join(", ") };
-        }));
+        if (!response.ok) throw new Error("Location search is unavailable.");
+        const data = await response.json() as { features?: Array<{
+          properties?: { osm_id?: number; name?: string; street?: string; district?: string; city?: string; county?: string; state?: string; country?: string; countrycode?: string; postcode?: string; };
+          geometry?: { coordinates?: [number, number] };
+        }> };
+        const mapped: LocationSuggestion[] = (data.features || [])
+          .filter((f) => (f.properties?.countrycode || "").toUpperCase() === "IN" && f.geometry?.coordinates?.length === 2)
+          .map((f, index) => {
+            const p = f.properties || {};
+            const coords = f.geometry!.coordinates!;
+            const area = [p.street, p.district, p.city || p.county, p.state, "India"].filter(Boolean).join(", ");
+            return {
+              place_id: `photon-${p.osm_id || index}-${index}`,
+              display_name: [p.name, area].filter(Boolean).join(", "),
+              name: p.name || p.district || p.city || p.county || "Delivery location",
+              postcode: (p.postcode || "").replace(/[^0-9]/g, "").slice(0, 6),
+              area, lon: coords[0], lat: coords[1],
+            };
+          });
+        const unique = mapped.filter((item, index, all) =>
+          all.findIndex((other) => other.display_name.toLowerCase() === item.display_name.toLowerCase()) === index
+        ).slice(0, 10);
+        setLocationSuggestions(unique);
       } catch (cause) {
-        if (!(cause instanceof DOMException && cause.name === "AbortError")) setLocationSuggestions([]);
+        if (cause instanceof DOMException && cause.name === "AbortError") return;
+        try {
+          const response = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=in&limit=10&q=${encodeURIComponent(query)}`, {
+            signal: controller.signal, headers: { Accept: "application/json" },
+          });
+          if (!response.ok) throw new Error("Location search is unavailable.");
+          const results = await response.json() as Array<{
+            place_id: number; display_name: string; lat: string; lon: string; name?: string;
+            address?: { postcode?: string; suburb?: string; neighbourhood?: string; town?: string; city?: string; village?: string; county?: string; state_district?: string; state?: string; };
+          }>;
+          setLocationSuggestions(results.map((item) => {
+            const a = item.address || {};
+            const area = a.suburb || a.neighbourhood || a.town || a.city || a.village || a.county || a.state_district || "";
+            return { place_id: `nominatim-${item.place_id}`, display_name: item.display_name, name: item.name || area || item.display_name.split(",")[0], postcode: (a.postcode || "").replace(/[^0-9]/g, "").slice(0, 6), area: [area, a.state, "India"].filter(Boolean).join(", "), lat: Number(item.lat), lon: Number(item.lon) };
+          }));
+        } catch (fallbackCause) {
+          if (!(fallbackCause instanceof DOMException && fallbackCause.name === "AbortError")) setLocationSuggestions([]);
+        }
       } finally {
         if (!controller.signal.aborted) setSearchingLocations(false);
       }
-    }, 350);
+    }, 450);
     return () => { window.clearTimeout(timer); controller.abort(); };
   }, [locationSearch, locationPickerOpen]);
 
   async function chooseLocation(suggestion: LocationSuggestion) {
-    if (!/^[1-9][0-9]{5}$/.test(suggestion.postcode)) {
-      setError("This location has no PIN code in the map data. Try a nearby area or enter the PIN code manually.");
+    let pin = suggestion.postcode;
+    if (!/^[1-9][0-9]{5}$/.test(pin) && Number.isFinite(suggestion.lat) && Number.isFinite(suggestion.lon)) {
+      try {
+        const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&lat=${suggestion.lat}&lon=${suggestion.lon}`, { headers: { Accept: "application/json" } });
+        if (response.ok) {
+          const data = await response.json() as { address?: { postcode?: string } };
+          pin = (data.address?.postcode || "").replace(/[^0-9]/g, "").slice(0, 6);
+        }
+      } catch { /* The manual PIN option remains available if reverse lookup fails. */ }
+    }
+    if (!/^[1-9][0-9]{5}$/.test(pin)) {
+      setError("We found this place, but its PIN code is not available in the map data. Try a nearby locality or enter the 6-digit PIN code.");
       return;
     }
-    setPincode(suggestion.postcode);
+    setPincode(pin);
     setLocationArea(suggestion.name || suggestion.area);
     setIsLocationBased(true);
     setLocationSearch(suggestion.display_name);
     setLocationSuggestions([]);
-    await checkPincode(suggestion.postcode);
+    await checkPincode(pin);
     setLocationPickerOpen(false);
   }
 
