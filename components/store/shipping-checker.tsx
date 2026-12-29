@@ -39,6 +39,7 @@ export function ShippingChecker({ subtotalPaise = 0, weightGrams = 0 }: { subtot
   const [locationMessage, setLocationMessage] = useState("Enter your PIN code to check delivery availability.");
   const [locationArea, setLocationArea] = useState("");
   const [isLocationBased, setIsLocationBased] = useState(false);
+  const [locationPickerOpen, setLocationPickerOpen] = useState(false);
 
   async function checkPincode(pin: string) {
     if (!/^[1-9][0-9]{5}$/.test(pin)) {
@@ -141,65 +142,54 @@ export function ShippingChecker({ subtotalPaise = 0, weightGrams = 0 }: { subtot
 
   return (
     <section className="shipping-checker shipping-checker-location" aria-label="Check delivery availability">
-      <div className="shipping-checker-location-top">
-        <h2>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h12v11H3zM15 10h4l3 3v5h-7zM7 18a2 2 0 1 0 4 0m7 0a2 2 0 1 0 4 0" /></svg>
-          delivery date
-        </h2>
-        <button className="shipping-checker-location-button" type="button" onClick={() => void handleUseMyLocation()} disabled={locating || busy}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-7.1 7-13a7 7 0 1 0-14 0c0 5.9 7 13 7 13Z" /><circle cx="12" cy="9" r="2.3" /></svg>
-          {locating ? "finding location…" : "use my location"}
-        </button>
-      </div>
-
-      <form className="shipping-checker-location-form" onSubmit={check}>
-        <input
-          aria-label="delivery PIN code"
-          inputMode="numeric"
-          autoComplete="postal-code"
-          maxLength={6}
-          pattern="[1-9][0-9]{5}"
-          placeholder="enter 6-digit PIN code"
-          value={pincode}
-          onChange={(event) => {
-            setPincode(event.target.value.replace(/[^0-9]/g, "").slice(0, 6));
-            setQuote(null);
-            setError(null);
-            setLocationArea("");
-            setIsLocationBased(false);
-          }}
-          required
-        />
-        <button type="submit" disabled={busy || pincode.length !== 6}>
-          {busy ? "checking…" : "check"}
-        </button>
-      </form>
-
-      {error ? (
-        <p className="shipping-checker-location-message is-error" role="status">{error}</p>
-      ) : quote?.serviceable ? (
-        <div className="shipping-checker-result is-success" role="status">
-          <div className="shipping-checker-delivery-line">
-            <span className="shipping-checker-success-icon" aria-hidden="true">✓</span>
-            <strong>{deliveryLabel}</strong>
-          </div>
-          <p>
-            to {pincode}{locationArea ? `, ${locationArea}${isLocationBased ? " (your location)" : ""}` : ""}
-          </p>
-          {(quote.zoneName || quote.courierName) && (
-            <small>{quote.source === "shiprocket" ? "Courier" : "Delivery zone"}: {quote.courierName || quote.zoneName}</small>
-          )}
-          {typeof quote.shippingFeePaise === "number" && (
-            <small>Shipping: {quote.freeShippingApplied ? "Free" : money(quote.shippingFeePaise)}</small>
-          )}
+      <div className="shipping-location-card">
+        <div className="shipping-location-map" aria-hidden="true">
+          <svg viewBox="0 0 600 220" preserveAspectRatio="xMidYMid slice">
+            <rect width="600" height="220" fill="#e9e9e9" />
+            <g fill="none" stroke="#fff" strokeWidth="5">
+              <path d="M-20 35 130 85 220 10 360 70 620 15M-10 160 120 120 230 210 370 130 610 190M70 -20 95 240M205 -20 180 240M340 -20 310 240M485 -20 460 240M-20 95 620 105" />
+            </g>
+            <g fill="none" stroke="#d3d3d3" strokeWidth="2"><path d="m0 70 170 20 80-65 100 60 120-35 130 30M0 190l160-60 80 75 130-65 230 40M145 0l-20 220m220-220-20 220m170-220-30 220" /></g>
+            <path d="M300 55c-30 0-54 24-54 54 0 42 54 91 54 91s54-49 54-91c0-30-24-54-54-54Z" fill="#80bd37"/><circle cx="300" cy="109" r="19" fill="#fff"/>
+          </svg>
         </div>
-      ) : quote ? (
-        <p className="shipping-checker-location-message is-error" role="status">{quote.message}</p>
-      ) : (
-        <p className="shipping-checker-location-message" role="status">
-          {busy ? "Checking delivery availability…" : locationMessage}
-        </p>
-      )}
+        <div className="shipping-location-card-bottom">
+          <div className="shipping-location-card-copy">
+            <strong>{locationArea || (pincode ? "Delivery location" : "Choose your delivery location")}</strong>
+            <span>{pincode ? `PIN code · ${pincode}` : "Detect your location or enter a PIN code"}</span>
+            {isLocationBased && pincode && <small>Detected from your current location</small>}
+          </div>
+          <button className="shipping-location-edit" type="button" aria-label="Change delivery location" onClick={() => setLocationPickerOpen(true)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16.5-.8 4.3 4.3-.8L20 7.5a2.8 2.8 0 0 0-4-4L4 16.5Z"/><path d="m14.5 5.5 4 4"/></svg>
+          </button>
+        </div>
+      </div>
+      {quote?.serviceable && <div className="shipping-checker-result is-success" role="status">
+        <div className="shipping-checker-delivery-line"><span className="shipping-checker-success-icon" aria-hidden="true">✓</span><strong>{deliveryLabel}</strong></div>
+        <p>to {pincode}{locationArea ? `, ${locationArea}` : ""}</p>
+        {(quote.zoneName || quote.courierName) && <small>{quote.source === "shiprocket" ? "Courier" : "Delivery zone"}: {quote.courierName || quote.zoneName}</small>}
+        {typeof quote.shippingFeePaise === "number" && <small>Shipping: {quote.freeShippingApplied ? "Free" : money(quote.shippingFeePaise)}</small>}
+      </div>}
+      {quote && !quote.serviceable && <p className="shipping-checker-location-message is-error" role="status">{quote.message}</p>}
+      {error && <p className="shipping-checker-location-message is-error" role="status">{error}</p>}
+      {locationPickerOpen && <div className="shipping-location-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setLocationPickerOpen(false); }}>
+        <section className="shipping-location-modal" role="dialog" aria-modal="true" aria-labelledby="shipping-location-modal-title">
+          <button className="shipping-location-modal-close" type="button" aria-label="Close location picker" onClick={() => setLocationPickerOpen(false)}>×</button>
+          <h3 id="shipping-location-modal-title">Change Location</h3>
+          <div className="shipping-location-modal-options">
+            <button className="shipping-location-detect" type="button" disabled={locating || busy} onClick={() => void handleUseMyLocation()}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-7.1 7-13a7 7 0 1 0-14 0c0 5.9 7 13 7 13Z"/><circle cx="12" cy="9" r="2.3"/></svg>
+              {locating ? "Detecting location…" : "Detect my location"}
+            </button>
+            <span className="shipping-location-or">OR</span>
+            <form className="shipping-location-search" onSubmit={async (event) => { await check(event); if (/^[1-9][0-9]{5}$/.test(pincode)) setLocationPickerOpen(false); }}>
+              <input aria-label="Search delivery location by PIN code" inputMode="numeric" autoComplete="postal-code" maxLength={6} placeholder="search delivery location" value={pincode} onChange={(event) => { setPincode(event.target.value.replace(/[^0-9]/g, "").slice(0, 6)); setQuote(null); setError(null); setLocationArea(""); setIsLocationBased(false); }} />
+              <button type="submit" disabled={busy || pincode.length !== 6}>{busy ? "Checking…" : "Check PIN"}</button>
+            </form>
+          </div>
+          {(locating || busy) && <p className="shipping-location-modal-status">{locationMessage}</p>}
+          {!locating && !busy && error && <p className="shipping-location-modal-status is-error">{error}</p>}
+        </section>
+      </div>}
     </section>
-  );
-}
+  );}
