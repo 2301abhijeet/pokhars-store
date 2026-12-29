@@ -499,8 +499,8 @@ export default function ProductDetailPage() {
             <div className="product-reviews-controls" aria-label="Review actions">
               <Link className="product-reviews-write-button" href={"/products/" + encodeURIComponent(product.slug || product.id) + "/reviews/write"}>Write a review</Link>
               <div className="product-review-menu-wrap">
-                <button className={"product-reviews-icon-button is-filter" + (reviewFilter !== "all" ? " is-active" : "")} type="button" aria-label="Filter reviews by star rating" aria-expanded={reviewFilterOpen} aria-haspopup="menu" onClick={() => { setReviewFilterOpen((open) => !open); setReviewSortOpen(false); }}>
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.2 7.1v5.2l-3.6 1.8v-7L4 5Z" /></svg>
+                <button className={"product-review-list-tool" + (reviewFilter !== "all" ? " is-active" : "")} type="button" aria-label="Filter reviews by star rating" aria-expanded={reviewFilterOpen} aria-haspopup="menu" onClick={() => { setReviewFilterOpen((open) => !open); setReviewSortOpen(false); }}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.2 7.1v5.2l-3.6 1.8v-7L4 5Z" /></svg><span>Filter</span>
                 </button>
                 {reviewFilterOpen && <div className="product-review-dropdown product-review-filter-dropdown" role="menu" aria-label="Filter reviews by rating">
                   <button type="button" role="menuitemradio" aria-checked={reviewFilter === "all"} className={reviewFilter === "all" ? "is-selected" : ""} onClick={() => { setReviewFilter("all"); setReviewFilterOpen(false); }}><span>All ratings</span>{reviewFilter === "all" && <b>✓</b>}</button>
@@ -508,8 +508,8 @@ export default function ProductDetailPage() {
                 </div>}
               </div>
               <div className="product-review-menu-wrap">
-                <button className={"product-reviews-icon-button is-sort" + (reviewSort !== "recent" ? " is-active" : "")} type="button" aria-label="Sort reviews" aria-expanded={reviewSortOpen} aria-haspopup="menu" onClick={() => { setReviewSortOpen((open) => !open); setReviewFilterOpen(false); }}>
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v15m0 0-3-3m3 3 3-3M16 20V5m0 0-3 3m3-3 3 3" /></svg>
+                <button className={"product-review-list-tool" + (reviewSort !== "recent" ? " is-active" : "")} type="button" aria-label="Sort reviews" aria-expanded={reviewSortOpen} aria-haspopup="menu" onClick={() => { setReviewSortOpen((open) => !open); setReviewFilterOpen(false); }}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v15m0 0-3-3m3 3 3-3M16 20V5m0 0-3 3m3-3 3 3" /></svg><span>Sort</span>
                 </button>
                 {reviewSortOpen && <div className="product-review-dropdown product-review-sort-dropdown" role="menu" aria-label="Sort reviews">
                   {([
