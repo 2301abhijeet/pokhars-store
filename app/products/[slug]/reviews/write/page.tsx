@@ -8,7 +8,7 @@ import { getFirebaseAuth } from "@/lib/firebase/client";
 import { subscribeToPublishedProducts } from "@/lib/firebase/catalogue";
 import type { Product } from "@/lib/products";
 
-type UploadedMedia = { objectPath: string; file: File; preview: string; progress: number };
+type UploadedMedia = { fileId: string; file: File; preview: string; progress: number };
 
 const MAX_PHOTO_SIZE = 10 * 1024 * 1024;
 const MAX_VIDEO_SIZE = 50 * 1024 * 1024;
@@ -70,16 +70,40 @@ export default function WriteProductReviewPage() {
       }
       valid.push(file);
     }
-    setFiles((current) => [...current, ...valid.map((file) => { const preview = URL.createObjectURL(file); previewUrlsRef.current.push(preview); return { file, objectPath: "", preview, progress: 0 }; })]);
+    setFiles((current) => [...current, ...valid.map((file) => { const preview = URL.createObjectURL(file); previewUrlsRef.current.push(preview); return { file, fileId: "", preview, progress: 0 }; })]);
     if (inputRef.current) inputRef.current.value = "";
   }
 
-  function uploadFile(url: string, file: File, onProgress: (value: number) => void) {
-    return new Promise<void>((resolve, reject) => {
-      const xhr = new XMLHttpRequest(); xhr.open("PUT", url); xhr.setRequestHeader("Content-Type", file.type);
+  async function uploadFile(file: File, onProgress: (value: number) => void) {
+    const auth = getFirebaseAuth()?.currentUser;
+    if (!auth) throw new Error("Please sign in again before uploading.");
+    const token = await auth.getIdToken();
+    const signed = await fetch("/api/product-reviews/upload-url", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token },
+    });
+    const authData = await signed.json();
+    if (!signed.ok) throw new Error(authData.error || "Could not prepare your media upload.");
+    const form = new FormData();
+    form.append("file", file);
+    form.append("fileName", file.name);
+    form.append("folder", "/product-review-media/" + auth.uid);
+    form.append("publicKey", authData.publicKey);
+    form.append("signature", authData.signature);
+    form.append("token", authData.token);
+    form.append("expire", String(authData.expire));
+    return new Promise<string>((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", "https://upload.imagekit.io/api/v1/files");
       xhr.upload.onprogress = (event) => { if (event.lengthComputable) onProgress(Math.round((event.loaded / event.total) * 100)); };
-      xhr.onload = () => xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error("A photo or video could not be uploaded. Please try again."));
-      xhr.onerror = () => reject(new Error("Upload connection failed. Please check your internet and try again.")); xhr.send(file);
+      xhr.onload = () => {
+        let data: { fileId?: string; error?: { message?: string } };
+        try { data = JSON.parse(xhr.responseText); } catch { reject(new Error("ImageKit returned an unreadable upload response.")); return; }
+        if (xhr.status >= 200 && xhr.status < 300 && data.fileId) resolve(data.fileId);
+        else reject(new Error(data.error?.message || "A photo or video could not be uploaded. Please try again."));
+      };
+      xhr.onerror = () => reject(new Error("Upload connection failed. Please check your internet and try again."));
+      xhr.send(form);
     });
   }
 
@@ -115,19 +139,12 @@ export default function WriteProductReviewPage() {
       const authUser = getFirebaseAuth()?.currentUser;
       if (!authUser || !authUser.emailVerified) throw new Error("Your verified Google sign-in has expired. Please go back and sign in again.");
       const token = await authUser.getIdToken();
-      const mediaPaths: string[] = [];
+      const mediaFileIds: string[] = [];
       for (const item of files) {
-        const signed = await fetch("/api/product-reviews/upload-url", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-          body: JSON.stringify({ contentType: item.file.type, size: item.file.size, fileName: item.file.name }),
-        });
-        const signedData = await signed.json();
-        if (!signed.ok) throw new Error(signedData.error || "Could not prepare your media upload.");
-        await uploadFile(signedData.uploadUrl, item.file, (progress) => {
+        const fileId = await uploadFile(item.file, (progress) => {
           setFiles((current) => current.map((entry) => entry.preview === item.preview ? { ...entry, progress } : entry));
         });
-        mediaPaths.push(signedData.objectPath);
+        mediaFileIds.push(fileId);
       }
 
       const response = await fetch("/api/product-reviews", {
@@ -139,7 +156,7 @@ export default function WriteProductReviewPage() {
           content,
           displayName,
           anonymous,
-          mediaPaths,
+          mediaFileIds,
           youtubeUrl: youtubeUrl.trim(),
         }),
       });
