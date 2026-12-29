@@ -5669,3 +5669,56 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   .write-review-upload-zone { margin-inline: 0; }
   .write-review-file-list { margin-inline: 0; }
 }
+
+
+/* Review media filenames: reserve a full-height details column and wrap long names. */
+.write-review-file-list > div {
+  min-height: 68px;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 10px;
+}
+.write-review-file-list img,
+.write-review-file-list video {
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+}
+.write-review-file-details {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  overflow: hidden;
+  color: #333;
+  font: 12px/1.35 var(--font-body);
+}
+.write-review-file-name {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
+  color: #292929;
+  font-weight: 700;
+}
+.write-review-file-status {
+  display: block;
+  color: #666;
+  font-size: 11px;
+  line-height: 1.35;
+}
+.write-review-file-details progress {
+  width: min(100%, 220px);
+  height: 5px;
+  margin-top: 3px;
+}
+.write-review-file-list button {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 36px;
+}
