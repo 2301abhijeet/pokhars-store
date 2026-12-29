@@ -268,7 +268,14 @@ export function ShippingChecker({ subtotalPaise = 0, weightGrams = 0 }: { subtot
               </div>}
             </div>
           </div>
-          {(locating || busy) && <p className="shipping-location-modal-status">{locationMessage}</p>}
+          {(locating || busy) && <div className="shipping-location-loading" role="status" aria-live="polite">
+            <span className="shipping-location-loading-mark" aria-hidden="true"><span>⌖</span></span>
+            <span className="shipping-location-loading-copy">
+              <strong>{locating ? "Finding your place" : "Checking delivery"}</strong>
+              <small>{locating ? "Looking around to find the right location" : "Checking delivery availability for this PIN code"}</small>
+              <span className="shipping-location-loading-track" aria-hidden="true"><i /></span>
+            </span>
+          </div>}
           {!locating && !busy && error && <p className="shipping-location-modal-status is-error">{error}</p>}
         </section>
       </div>}
