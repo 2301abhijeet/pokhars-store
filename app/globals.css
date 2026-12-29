@@ -6479,3 +6479,34 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   outline: 2px solid rgba(143,32,38,.35);
   outline-offset: 5px;
 }
+
+
+/* Review rating: visibly outlined stars before selection, filled gold after selection. */
+.write-review-stars button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 62px;
+  color: #c99536 !important;
+}
+.write-review-stars .write-review-star-icon {
+  display: block;
+  width: 54px;
+  height: 54px;
+  fill: transparent !important;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+}
+.write-review-stars button.is-selected .write-review-star-icon {
+  fill: currentColor !important;
+  stroke: currentColor;
+}
+.write-review-stars button:not(.is-selected):hover .write-review-star-icon {
+  fill: rgba(201,149,54,.14) !important;
+}
+@media (max-width: 600px) {
+  .write-review-stars button { width: 46px; height: 50px; }
+  .write-review-stars .write-review-star-icon { width: 43px; height: 43px; }
+}
