@@ -5366,4 +5366,79 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 .shipping-location-modal-status.is-error {
   color: #a52b2b;
 }
+/* Compact branded location-detection loader */
+.shipping-location-loading {
+  display:flex;
+  align-items:center;
+  gap:13px;
+  margin-top:17px;
+  padding:12px 14px;
+  border:1px solid #ead8c5;
+  border-radius:12px;
+  background:#fffdf8;
+  color:#7f1d24;
+}
+.shipping-location-loading-mark {
+  display:grid;
+  width:38px;
+  height:38px;
+  flex:0 0 38px;
+  place-items:center;
+  border-radius:50%;
+  background:#f4e4c5;
+  color:#8f2026;
+  animation:pokhars-location-pulse 1.35s ease-in-out infinite;
+}
+.shipping-location-loading-mark span {
+  font-size:25px;
+  line-height:1;
+  animation:pokhars-location-pin 1.35s ease-in-out infinite;
+}
+.shipping-location-loading-copy {
+  display:flex;
+  min-width:0;
+  flex:1;
+  flex-direction:column;
+  gap:3px;
+}
+.shipping-location-loading-copy strong {
+  color:#7f1d24;
+  font:700 13px/1.3 var(--font-body);
+}
+.shipping-location-loading-copy small {
+  color:#8c7868;
+  font:400 11px/1.4 var(--font-body);
+}
+.shipping-location-loading-track {
+  display:block;
+  position:relative;
+  height:3px;
+  margin-top:5px;
+  overflow:hidden;
+  border-radius:99px;
+  background:#f0e4d5;
+}
+.shipping-location-loading-track i {
+  display:block;
+  width:38%;
+  height:100%;
+  border-radius:inherit;
+  background:linear-gradient(90deg,#8f2026,#c88a50,#8f2026);
+  animation:pokhars-location-progress 1.25s ease-in-out infinite;
+}
+@keyframes pokhars-location-pulse {
+  0%,100% { box-shadow:0 0 0 0 rgba(143,32,38,.12); }
+  50% { box-shadow:0 0 0 7px rgba(143,32,38,0); }
+}
+@keyframes pokhars-location-pin {
+  0%,100% { transform:translateY(0) scale(1); }
+  50% { transform:translateY(-2px) scale(1.08); }
+}
+@keyframes pokhars-location-progress {
+  0% { transform:translateX(-110%); }
+  100% { transform:translateX(290%); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .shipping-location-loading-mark,.shipping-location-loading-mark span,.shipping-location-loading-track i { animation:none; }
+}
 
