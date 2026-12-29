@@ -185,7 +185,7 @@ export default function WriteProductReviewPage() {
           {product?.imageUrl && <img className="write-review-product-image" src={product.imageUrl} alt={productTitle} />}
           <h2 className="write-review-product-title">{productTitle}</h2>
           <div className="write-review-stars" role="radiogroup" aria-label="Product rating">
-            {[1,2,3,4,5].map((value) => <button type="button" role="radio" aria-checked={rating === value} aria-label={value + " stars"} className={value <= rating ? "is-selected" : ""} key={value} onClick={() => setRating(value)}>★</button>)}
+            {[1,2,3,4,5].map((value) => <button type="button" role="radio" aria-checked={rating === value} aria-label={value + " stars"} className={value <= rating ? "is-selected" : ""} key={value} onClick={() => setRating(value)}>{value <= rating ? "★" : "☆"}</button>)}
           </div>
           <div className="write-review-star-labels"><span>Poor</span><span>Great</span></div>
           <button className="write-review-primary write-review-rating-next" type="button" disabled={!rating} onClick={() => setStep(1)}>Next</button>
