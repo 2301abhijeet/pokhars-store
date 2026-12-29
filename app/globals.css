@@ -5553,3 +5553,42 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
     transition: none;
   }
 }
+
+
+/* Customer media contribution action and upload guidance */
+.product-community-media-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.product-community-upload-link {
+  color: #8f202c;
+  font: 700 12px/1.4 var(--font-body);
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+  padding: 4px 0;
+  white-space: nowrap;
+}
+.product-community-upload-link:hover {
+  opacity: .72;
+}
+.product-community-upload-guidance {
+  margin: 8px 0 0;
+  color: #80685a;
+  font: 400 11px/1.65 var(--font-body);
+  max-width: 760px;
+}
+@media (max-width: 600px) {
+  .product-community-media-heading {
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .product-community-media-actions {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+  .product-community-upload-link {
+    font-size: 10px;
+  }
+}
