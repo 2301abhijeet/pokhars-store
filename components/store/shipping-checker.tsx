@@ -119,6 +119,7 @@ export function ShippingChecker({ subtotalPaise = 0, weightGrams = 0 }: { subtot
         setIsLocationBased(true);
         setLocationMessage("Checking delivery availability for your location…");
         await checkPincode(detected);
+        setLocationPickerOpen(false);
       } catch (cause) {
         setLocationMessage(cause instanceof Error ? cause.message : "Could not detect your PIN code. Please enter it manually.");
       } finally {
