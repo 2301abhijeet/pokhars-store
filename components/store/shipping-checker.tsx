@@ -180,7 +180,7 @@ export function ShippingChecker({ subtotalPaise = 0, weightGrams = 0 }: { subtot
         }
 
         setPincode(data.postcode);
-        setLocationArea(data.area || "");
+        setLocationArea(data.formatted || data.area || "");
         setIsLocationBased(true);
         setLocationMessage("Checking delivery availability for your location…");
         await checkPincode(data.postcode);
