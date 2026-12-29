@@ -75,14 +75,12 @@ export async function GET(request: Request) {
       place.district,
       place.state,
     ]).join(", ");
+    // Keep the card readable: place/road + locality + city.
+    // The PIN code is already displayed on its own line in the location card.
     const formatted = uniqueParts([
       streetLine,
       place.suburb || place.neighbourhood || place.quarter,
-      place.village || place.town || place.city,
-      place.district,
-      place.state,
-      postcode,
-      "India",
+      place.village || place.town || place.city || place.district,
     ]).join(", ");
 
     if (!/^[1-9][0-9]{5}$/.test(postcode)) {
