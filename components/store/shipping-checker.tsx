@@ -258,7 +258,7 @@ export function ShippingChecker({ subtotalPaise = 0, weightGrams = 0 }: { subtot
                 if (/^[1-9][0-9]{5}$/.test(locationSearch.trim())) { setPincode(locationSearch.trim()); await checkPincode(locationSearch.trim()); setLocationPickerOpen(false); }
                 else if (locationSuggestions[0]) await chooseLocation(locationSuggestions[0]);
               }}>
-                <input aria-label="Search delivery location by area, city or PIN code" autoComplete="off" placeholder="Search any place in India — e.g. Gaya College" value={locationSearch} onChange={(event) => { setLocationSearch(event.target.value); setQuote(null); setError(null); setLocationArea(""); setIsLocationBased(false); }} />
+                <input aria-label="Search delivery location by area, city or PIN code" autoComplete="off" placeholder="Search area, landmark, city or PIN code" value={locationSearch} onChange={(event) => { setLocationSearch(event.target.value); setQuote(null); setError(null); setLocationArea(""); setIsLocationBased(false); }} />
               </form>
               {(searchingLocations || locationSuggestions.length > 0) && <div className="shipping-location-suggestions" role="listbox" aria-label="Matching delivery locations">
                 {searchingLocations && <p className="shipping-location-search-hint">Searching places across India…</p>}{!searchingLocations && locationSearch.trim().length >= 2 && locationSuggestions.length === 0 && <p className="shipping-location-search-hint">No matching place found. Try a shorter name, nearby area or PIN code.</p>}
@@ -269,7 +269,7 @@ export function ShippingChecker({ subtotalPaise = 0, weightGrams = 0 }: { subtot
             </div>
           </div>
           {(locating || busy) && <div className="shipping-location-loading" role="status" aria-live="polite">
-            <span className="shipping-location-loading-mark" aria-hidden="true"><span>⌖</span></span>
+            <span className="shipping-location-loading-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M20 10c0 5.2-8 12-8 12S4 15.2 4 10a8 8 0 1 1 16 0Z" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"/><circle cx="12" cy="10" r="2.7" stroke="currentColor" strokeWidth="1.9"/></svg></span>
             <span className="shipping-location-loading-copy">
               <strong>{locating ? "Finding your place" : "Checking delivery"}</strong>
               <small>{locating ? "Looking around to find the right location" : "Checking delivery availability for this PIN code"}</small>
