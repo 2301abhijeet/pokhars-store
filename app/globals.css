@@ -5390,9 +5390,10 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   color:#8f2026;
   animation:pokhars-location-pulse 1.35s ease-in-out infinite;
 }
-.shipping-location-loading-mark span {
-  font-size:25px;
-  line-height:1;
+.shipping-location-loading-mark svg {
+  display:block;
+  width:23px;
+  height:23px;
   animation:pokhars-location-pin 1.35s ease-in-out infinite;
 }
 .shipping-location-loading-copy {
