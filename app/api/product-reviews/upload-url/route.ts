@@ -53,7 +53,10 @@ export async function POST(request: Request) {
       contentType,
     });
     return NextResponse.json({ uploadUrl, objectPath, contentType });
-  } catch {
-    return jsonError("Review media upload is not available right now. Please try again later.", 503);
+  } catch (error) {
+    // Keep the browser message generic, but preserve the actual cause in Vercel logs
+    // so Storage IAM, bucket configuration, and URL-signing failures can be identified.
+    console.error("[product-review-media] Could not prepare signed upload URL:", error);
+    return jsonError("We couldn't prepare this upload. Please try again in a moment. If it continues, contact support.", 503);
   }
 }
