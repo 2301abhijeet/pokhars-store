@@ -71,6 +71,7 @@ export default function ProductDetailPage() {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [productAddedToBag, setProductAddedToBag] = useState(false);
+  const [productCartOpen, setProductCartOpen] = useState(false);
   const [selectedQuantity, setSelectedQuantity] = useState(1);
   const reviewsTrackRef = useRef<HTMLDivElement>(null);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
@@ -218,7 +219,7 @@ export default function ProductDetailPage() {
       setCartQuantity(nextQuantity);
       setProductAddedToBag(true);
       setFeedback(String(selectedQuantity) + (selectedQuantity === 1 ? " pack added to your bag." : " packs added to your bag."));
-      if (buyNow) window.location.href = "/?openBag=1";
+      if (buyNow) setProductCartOpen(true);
     } catch (cause) {
       setCartError(cause instanceof Error ? cause.message : "This product could not be added to your bag.");
     } finally {
@@ -373,7 +374,7 @@ export default function ProductDetailPage() {
                 {cartQuantity > 0 ? <span className="product-detail-stock-note">{String(cartQuantity) + " already in your bag"}</span> : null}
               </div>
               <button className="product-detail-buy-now" type="button" disabled={!cartReady || adding || cartQuantity + selectedQuantity > 20} onClick={() => void addToBag(true)}>Buy it now</button>
-              <button className="product-detail-add" type="button" disabled={!cartReady || adding || (!productAddedToBag && cartQuantity + selectedQuantity > 20)} onClick={() => { if (productAddedToBag) window.location.href = "/?openBag=1"; else void addToBag(); }}>
+              <button className="product-detail-add" type="button" disabled={!cartReady || adding || (!productAddedToBag && cartQuantity + selectedQuantity > 20)} onClick={() => { if (productAddedToBag) setProductCartOpen(true); else void addToBag(); }}>
                 <span className="product-detail-add-label">{adding ? "Adding to Cart…" : productAddedToBag ? "Go to Cart" : "Add to Cart"} <b>↗</b></span>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img className="product-detail-kid-gif" src="/images/Animated%20cartoon%20boy%20pointing%20down%20(0.5x).gif" alt="" aria-hidden="true" draggable="false" />
@@ -384,6 +385,52 @@ export default function ProductDetailPage() {
               {!cartReady && <p className="product-detail-feedback">Preparing your saved bag…</p>}
               <p className="product-detail-safe-note"><span>✳</span> Secure checkout <span>✳</span> Made in Bihar <span>✳</span> Packed with care</p>
             </div>
+            {productCartOpen && (
+              <div className="drawer-backdrop" role="presentation" onMouseDown={(event) => {
+                if (event.target === event.currentTarget) setProductCartOpen(false);
+              }}>
+                <aside className="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="product-cart-title">
+                  <div className="drawer-header">
+                    <div><p className="section-kicker">YOUR FLAVOUR PICKS</p><h2 id="product-cart-title">Your bag <em>({cartQuantity})</em></h2></div>
+                    <button className="close-drawer" type="button" aria-label="Close bag" onClick={() => setProductCartOpen(false)}>✕</button>
+                  </div>
+                  <div className="cart-lines">
+                    <div className="cart-line">
+                      <div className="cart-thumb" style={{ "--flavour": product.accent, "--flavour-ink": product.ink } as React.CSSProperties}>P.</div>
+                      <div className="cart-line-detail">
+                        <strong>{product.name}</strong>
+                        <span>{product.weight} · {money(product.price)}</span>
+                        <div className="quantity-control">
+                          <button type="button" disabled={cartQuantity <= 1} aria-label={"Remove one " + product.name} onClick={() => {
+                            const next = cartQuantity - 1;
+                            setCartQuantity(next);
+                            setSelectedQuantity(1);
+                            if (user) void saveCloudCartItem(user.uid, product.id, next);
+                            else { const guest = readGuestCart(); if (next > 0) guest[product.id] = next; else delete guest[product.id]; window.localStorage.setItem("pokhars-cart-v1", JSON.stringify(guest)); }
+                          }}>−</button>
+                          <span>{cartQuantity}</span>
+                          <button type="button" disabled={cartQuantity >= 20} aria-label={"Add one " + product.name} onClick={() => {
+                            const next = cartQuantity + 1;
+                            setCartQuantity(next);
+                            if (user) void saveCloudCartItem(user.uid, product.id, next);
+                            else { const guest = readGuestCart(); guest[product.id] = next; window.localStorage.setItem("pokhars-cart-v1", JSON.stringify(guest)); }
+                          }}>+</button>
+                        </div>
+                      </div>
+                      <strong className="line-total">{money(product.price * cartQuantity)}</strong>
+                    </div>
+                  </div>
+                  <div className="drawer-summary">
+                    <div className="price-breakdown">
+                      <div className="price-breakdown-row"><span>Items subtotal ({cartQuantity} {cartQuantity === 1 ? "pack" : "packs"})</span><strong>{money(product.price * cartQuantity)}</strong></div>
+                      <div className="price-breakdown-row price-breakdown-total"><span>Subtotal</span><strong>{money(product.price * cartQuantity)}</strong></div>
+                    </div>
+                    <p className="price-breakdown-footnote">Delivery and applicable charges will be confirmed during checkout.</p>
+                    <button className="drawer-cta" type="button" onClick={() => setProductCartOpen(false)}>CONTINUE SHOPPING</button>
+                  </div>
+                </aside>
+              </div>
+            )}
             <ShippingChecker subtotalPaise={Math.round(product.price * selectedQuantity * 100)} weightGrams={(Number(product.weightGrams) || 0) * selectedQuantity} />
             <section className="product-detail-inline-details" aria-label="Product information">
               <div className="product-detail-section-intro">
