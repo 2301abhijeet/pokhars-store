@@ -159,34 +159,24 @@ export function ShippingChecker({ subtotalPaise = 0, weightGrams = 0 }: { subtot
 
     navigator.geolocation.getCurrentPosition(async ({ coords }) => {
       try {
-        const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&lat=${coords.latitude}&lon=${coords.longitude}`;
-        const response = await fetch(url, { headers: { Accept: "application/json" } });
-        if (!response.ok) throw new Error("Could not find the PIN code for your location.");
-
-        const data = await response.json() as {
-          address?: {
-            postcode?: string;
-            suburb?: string;
-            neighbourhood?: string;
-            town?: string;
-            city?: string;
-            village?: string;
-            district?: string;
-          };
+        const response = await fetch(
+          `/api/store/location-reverse?lat=${encodeURIComponent(String(coords.latitude))}&lon=${encodeURIComponent(String(coords.longitude))}`,
+          { cache: "no-store" },
+        );
+        const data = await response.json().catch(() => ({})) as {
+          postcode?: string;
+          area?: string;
+          error?: string;
         };
-
-        const address = data.address;
-        const detected = (address?.postcode || "").replace(/[^0-9]/g, "").slice(0, 6);
-        if (!/^[1-9][0-9]{5}$/.test(detected)) {
-          throw new Error("We could not detect a PIN code here. Please enter it manually.");
+        if (!response.ok || !data.postcode) {
+          throw new Error(data.error || "We couldn't find the PIN code for your location. Please enter it manually.");
         }
 
-        const area = address?.suburb || address?.neighbourhood || address?.town || address?.city || address?.village || address?.district || "";
-        setPincode(detected);
-        setLocationArea(area);
+        setPincode(data.postcode);
+        setLocationArea(data.area || "");
         setIsLocationBased(true);
         setLocationMessage("Checking delivery availability for your location…");
-        await checkPincode(detected);
+        await checkPincode(data.postcode);
         setLocationPickerOpen(false);
       } catch (cause) {
         setLocationMessage(cause instanceof Error ? cause.message : "Could not detect your PIN code. Please enter it manually.");
@@ -195,10 +185,14 @@ export function ShippingChecker({ subtotalPaise = 0, weightGrams = 0 }: { subtot
       }
     }, (cause) => {
       setLocating(false);
-      setLocationMessage(cause.code === cause.PERMISSION_DENIED
-        ? "Location access is off for this site. Please type your pincode."
-        : "We couldn't detect your location. Please type your pincode.");
-    }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
+      if (cause.code === cause.PERMISSION_DENIED) {
+        setLocationMessage("Location permission is blocked. Allow location access for this site in your browser's address-bar site settings, then try again.");
+      } else if (cause.code === cause.POSITION_UNAVAILABLE) {
+        setLocationMessage("Your device couldn't determine its location. Turn on device location services or enter your PIN code.");
+      } else {
+        setLocationMessage("Location request timed out. Check your device location settings and try again.");
+      }
+    }, { enableHighAccuracy: false, timeout: 20000, maximumAge: 60000 });
   }
 
   const deliveryMin = quote?.deliveryMinDays;
