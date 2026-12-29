@@ -6109,3 +6109,150 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
     border-radius: 20px;
   }
 }
+
+
+/* Customer review moderation in the POKHARS admin panel. */
+.admin-review-section .admin-panel { min-width: 0; }
+.admin-review-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 22px;
+}
+.admin-review-filters button {
+  padding: 9px 15px;
+  border: 1px solid #e6d7bb;
+  border-radius: 999px;
+  background: #fffaf0;
+  color: #6b2424;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.admin-review-filters button.selected {
+  border-color: #74151c;
+  background: #74151c;
+  color: #fff6df;
+}
+.admin-review-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.admin-review-card {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #eadfc9;
+  border-radius: 18px;
+  background: #fffaf0;
+  box-shadow: 0 8px 24px rgba(86,43,27,.06);
+}
+.admin-review-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.admin-review-card-top h3 {
+  margin: 4px 0;
+  color: #681b20;
+  font-size: 18px;
+}
+.admin-review-card-top small,
+.admin-review-card-top .admin-eyebrow {
+  overflow-wrap: anywhere;
+}
+.admin-review-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  white-space: nowrap;
+}
+.admin-review-status strong {
+  color: #c39235;
+  letter-spacing: 2px;
+}
+.admin-review-copy {
+  margin: 18px 0;
+  color: #49372d;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.admin-review-media-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0;
+}
+.admin-review-media {
+  position: relative;
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #e6d7bb;
+  border-radius: 10px;
+  background: #f3eadb;
+  color: #74151c;
+  text-decoration: none;
+}
+.admin-review-media img,
+.admin-review-media video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+.admin-review-media span {
+  display: block;
+  padding: 5px 4px;
+  font-size: 10px;
+  font-weight: 700;
+  text-align: center;
+}
+.admin-review-youtube a {
+  color: #74151c;
+  font-weight: 700;
+}
+.admin-review-note {
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #f4e8d1;
+  color: #614c36;
+  font-size: 12px;
+}
+.admin-review-note-field {
+  display: grid;
+  gap: 7px;
+  margin-top: 16px;
+  color: #6b2424;
+  font-size: 12px;
+  font-weight: 700;
+}
+.admin-review-note-field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #e3d5bd;
+  border-radius: 9px;
+  background: #fffdf8;
+  color: #392a22;
+  font: inherit;
+  font-weight: 400;
+  resize: vertical;
+}
+.admin-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 14px;
+}
+.admin-review-actions button { min-height: 40px; }
+@media (max-width: 900px) {
+  .admin-review-list { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .admin-review-card { padding: 14px; }
+  .admin-review-media-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
