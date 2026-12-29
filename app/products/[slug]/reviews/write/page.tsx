@@ -8,7 +8,11 @@ import { getFirebaseAuth } from "@/lib/firebase/client";
 import { subscribeToPublishedProducts } from "@/lib/firebase/catalogue";
 import type { Product } from "@/lib/products";
 
-type UploadedMedia = { objectPath: string; file: File; preview: string };
+type UploadedMedia = { objectPath: string; file: File; preview: string; progress: number };
+
+const MAX_PHOTO_SIZE = 10 * 1024 * 1024;
+const MAX_VIDEO_SIZE = 50 * 1024 * 1024;
+const MAX_VIDEO_SECONDS = 60;
 
 const allowedMime = new Set(["image/jpeg", "image/png", "image/webp", "video/mp4", "video/webm", "video/quicktime"]);
 
@@ -45,23 +49,38 @@ export default function WriteProductReviewPage() {
 
   useEffect(() => () => previewUrlsRef.current.forEach((url) => URL.revokeObjectURL(url)), []);
 
-  function addFiles(list: FileList | null) {
+  async function addFiles(list: FileList | null) {
     if (!list) return;
     setError("");
     const incoming = Array.from(list);
-    if (files.length + incoming.length > 4) {
-      setError("You can add up to 4 photos or videos.");
-      return;
-    }
-    const valid = incoming.filter((file) => {
-      const max = file.type.startsWith("video/") ? 80 * 1024 * 1024 : 15 * 1024 * 1024;
-      if (!allowedMime.has(file.type) || file.size > max) {
-        setError("Photos must be JPG, PNG or WebP (up to 15 MB). Videos must be MP4, WebM or MOV (up to 80 MB).");
-        return false;
+    if (files.length + incoming.length > 4) { setError("You can add up to 4 photos or videos in total."); return; }
+    const valid: File[] = [];
+    for (const file of incoming) {
+      const isVideo = file.type.startsWith("video/");
+      const max = isVideo ? MAX_VIDEO_SIZE : MAX_PHOTO_SIZE;
+      if (!allowedMime.has(file.type)) { setError("Use JPG, PNG or WebP photos, or MP4, WebM or MOV videos."); continue; }
+      if (file.size > max) { setError(isVideo ? "Each video must be 50 MB or smaller." : "Each photo must be 10 MB or smaller."); continue; }
+      if (isVideo) {
+        const duration = await new Promise<number>((resolve) => {
+          const url = URL.createObjectURL(file); const video = document.createElement("video"); video.preload = "metadata";
+          video.onloadedmetadata = () => { URL.revokeObjectURL(url); resolve(video.duration); };
+          video.onerror = () => { URL.revokeObjectURL(url); resolve(Number.POSITIVE_INFINITY); }; video.src = url;
+        });
+        if (!Number.isFinite(duration) || duration > MAX_VIDEO_SECONDS) { setError("Each video must be 60 seconds or shorter."); continue; }
       }
-      return true;
+      valid.push(file);
+    }
+    setFiles((current) => [...current, ...valid.map((file) => { const preview = URL.createObjectURL(file); previewUrlsRef.current.push(preview); return { file, objectPath: "", preview, progress: 0 }; })]);
+    if (inputRef.current) inputRef.current.value = "";
+  }
+
+  function uploadFile(url: string, file: File, onProgress: (value: number) => void) {
+    return new Promise<void>((resolve, reject) => {
+      const xhr = new XMLHttpRequest(); xhr.open("PUT", url); xhr.setRequestHeader("Content-Type", file.type);
+      xhr.upload.onprogress = (event) => { if (event.lengthComputable) onProgress(Math.round((event.loaded / event.total) * 100)); };
+      xhr.onload = () => xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error("A photo or video could not be uploaded. Please try again."));
+      xhr.onerror = () => reject(new Error("Upload connection failed. Please check your internet and try again.")); xhr.send(file);
     });
-    setFiles((current) => [...current, ...valid.map((file) => { const preview = URL.createObjectURL(file); previewUrlsRef.current.push(preview); return { file, objectPath: "", preview }; })]);
   }
 
   async function nextFromAbout() {
@@ -105,12 +124,9 @@ export default function WriteProductReviewPage() {
         });
         const signedData = await signed.json();
         if (!signed.ok) throw new Error(signedData.error || "Could not prepare your media upload.");
-        const uploaded = await fetch(signedData.uploadUrl, {
-          method: "PUT",
-          headers: { "Content-Type": item.file.type },
-          body: item.file,
+        await uploadFile(signedData.uploadUrl, item.file, (progress) => {
+          setFiles((current) => current.map((entry) => entry.preview === item.preview ? { ...entry, progress } : entry));
         });
-        if (!uploaded.ok) throw new Error("A photo or video could not be uploaded. Please try again.");
         mediaPaths.push(signedData.objectPath);
       }
 
@@ -184,10 +200,10 @@ export default function WriteProductReviewPage() {
           <p className="write-review-subtitle">Upload a photo or video to support your review.</p>
           <button className="write-review-upload-zone" type="button" onClick={() => inputRef.current?.click()} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); addFiles(event.dataTransfer.files); }}>
             <span className="write-review-upload-icon">↥</span><strong>Click to upload</strong> or drag and drop
-            <small>Up to 4 files · Photos: JPG, PNG or WebP (15 MB max each) · Videos: MP4, WebM or MOV (80 MB max each)</small>
+            <small>Up to 4 files · Photos: JPG, PNG or WebP (10 MB max each) · Videos: MP4, WebM or MOV (50 MB max, 60 seconds max)</small>
           </button>
           <input ref={inputRef} className="write-review-file-input" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" multiple onChange={(event) => addFiles(event.target.files)} />
-          {files.length > 0 && <div className="write-review-file-list">{files.map((item,index) => <div key={item.preview}>{item.file.type.startsWith("image/") ? <img src={item.preview} alt="" /> : <span>VIDEO</span>}<small>{item.file.name}</small><button type="button" aria-label={"Remove " + item.file.name} onClick={() => setFiles((current) => current.filter((_,i) => i !== index))}>×</button></div>)}</div>}
+          {files.length > 0 && <div className="write-review-file-list">{files.map((item,index) => <div key={item.preview}>{item.file.type.startsWith("image/") ? <img src={item.preview} alt="" /> : <video src={item.preview} muted playsInline preload="metadata" />}<small>{item.file.name}<br />{(item.file.size / (1024 * 1024)).toFixed(1)} MB · {item.progress > 0 ? item.progress + "% uploaded" : "Ready to upload"}</small><button type="button" aria-label={"Remove " + item.file.name} onClick={() => setFiles((current) => current.filter((_,i) => i !== index))}>×</button></div>)}</div>}
           <label className="write-review-label" htmlFor="review-youtube">YouTube URL (Optional)</label>
           <input id="review-youtube" type="url" value={youtubeUrl} onChange={(event) => setYoutubeUrl(event.target.value)} placeholder="Paste your YouTube URL here" />
           <div className="write-review-footer-actions"><button type="button" className="write-review-back-button" onClick={() => setStep(2)}>← Back</button><button type="button" className="write-review-primary" disabled={busy} onClick={() => void submitReview()}>{busy ? "Uploading…" : "Submit Review"}</button></div>
