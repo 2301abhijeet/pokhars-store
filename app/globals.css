@@ -6397,3 +6397,44 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
     gap: 10px;
   }
 }
+
+
+/* Expandable review list action, styled like the community gallery's See all link. */
+.product-review-see-all-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 22px 0 4px;
+}
+.product-review-see-all {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 9px 20px;
+  border: 1px solid rgba(143,32,38,.24);
+  border-radius: 999px;
+  background: #fff8ed;
+  color: #8f2026;
+  font: 800 13px/1.2 var(--font-body);
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease, border-color .18s ease, transform .18s ease;
+}
+.product-review-see-all span {
+  font-size: 22px;
+  line-height: .8;
+}
+.product-review-see-all:hover,
+.product-review-see-all:focus-visible {
+  border-color: #8f2026;
+  background: #8f2026;
+  color: #fff8ed;
+}
+.product-review-see-all:focus-visible {
+  outline: 3px solid rgba(143,32,38,.2);
+  outline-offset: 3px;
+}
+@media (max-width: 520px) {
+  .product-review-see-all-wrap { margin-top: 18px; }
+  .product-review-see-all { min-height: 42px; padding: 9px 17px; }
+}
