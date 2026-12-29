@@ -28,6 +28,7 @@ export default function WriteProductReviewPage() {
   const [anonymous, setAnonymous] = useState(false);
   const [youtubeUrl, setYoutubeUrl] = useState("");
   const [files, setFiles] = useState<UploadedMedia[]>([]);
+  const [selectedPreview, setSelectedPreview] = useState<UploadedMedia | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [product, setProduct] = useState<Product | null>(null);
@@ -220,7 +221,24 @@ export default function WriteProductReviewPage() {
             <small>Up to 4 files · Photos: JPG, PNG or WebP (10 MB max each) · Videos: MP4, WebM or MOV (50 MB max, 60 seconds max)</small>
           </button>
           <input ref={inputRef} className="write-review-file-input" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" multiple onChange={(event) => addFiles(event.target.files)} />
-          {files.length > 0 && <div className="write-review-file-list">{files.map((item,index) => <div key={item.preview}>{item.file.type.startsWith("image/") ? <img src={item.preview} alt="" /> : <video src={item.preview} muted playsInline preload="metadata" />}<div className="write-review-file-details"><span className="write-review-file-name" title={item.file.name}>{item.file.name}</span><span className="write-review-file-status">{(item.file.size / (1024 * 1024)).toFixed(1)} MB · {item.progress > 0 ? item.progress + "% uploaded" : "Ready to upload"}</span><progress max="100" value={item.progress} /></div><button type="button" aria-label={"Remove " + item.file.name} onClick={() => setFiles((current) => current.filter((_,i) => i !== index))}>×</button></div>)}</div>}
+          {files.length > 0 && <div className="write-review-file-list">{files.map((item,index) => <article className="write-review-media-card" key={item.preview}>
+            <button className="write-review-media-preview" type="button" onClick={() => setSelectedPreview(item)} aria-label={"View full " + (item.file.type.startsWith("image/") ? "image: " : "video: ") + item.file.name}>
+              {item.file.type.startsWith("image/") ? <img src={item.preview} alt={item.file.name} /> : <><video src={item.preview} muted playsInline preload="metadata" /><span className="write-review-video-badge">VIDEO</span><span className="write-review-video-play">▶</span></>}
+            </button>
+            <button className="write-review-media-remove" type="button" aria-label={"Remove " + item.file.name} onClick={() => setFiles((current) => current.filter((_,i) => i !== index))}>×</button>
+            <div className="write-review-media-info">
+              <span className="write-review-file-name" title={item.file.name}>{item.file.name}</span>
+              <span className="write-review-file-status">{(item.file.size / (1024 * 1024)).toFixed(2)} MB · {item.progress >= 100 ? "Uploaded" : item.progress > 0 ? item.progress + "% uploaded" : "Ready to upload"}</span>
+              <progress max="100" value={item.progress} aria-label={"Upload progress for " + item.file.name} />
+            </div>
+          </article>)}</div>}
+          {selectedPreview && <div className="write-review-preview-backdrop" role="presentation" onClick={() => setSelectedPreview(null)}>
+            <div className="write-review-preview-dialog" role="dialog" aria-modal="true" aria-label={"Media preview: " + selectedPreview.file.name} onClick={(event) => event.stopPropagation()}>
+              <button className="write-review-preview-close" type="button" onClick={() => setSelectedPreview(null)} aria-label="Close preview">×</button>
+              {selectedPreview.file.type.startsWith("image/") ? <img className="write-review-preview-full-image" src={selectedPreview.preview} alt={selectedPreview.file.name} /> : <video className="write-review-preview-full-video" src={selectedPreview.preview} controls autoPlay playsInline />}
+              <p>{selectedPreview.file.name} · {(selectedPreview.file.size / (1024 * 1024)).toFixed(2)} MB</p>
+            </div>
+          </div>}
           <label className="write-review-label" htmlFor="review-youtube">YouTube URL (Optional)</label>
           <input id="review-youtube" type="url" value={youtubeUrl} onChange={(event) => setYoutubeUrl(event.target.value)} placeholder="Paste your YouTube URL here" />
           <div className="write-review-footer-actions"><button type="button" className="write-review-back-button" onClick={() => setStep(2)}>← Back</button><button type="button" className="write-review-primary" disabled={busy} onClick={() => void submitReview()}>{busy ? "Uploading…" : "Submit Review"}</button></div>
