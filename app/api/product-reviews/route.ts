@@ -85,8 +85,8 @@ export async function POST(request: Request) {
       const [metadata] = await file.getMetadata();
       const contentType = String(metadata.contentType || "");
       const size = Number(metadata.size || 0);
-      const validImage = ["image/jpeg", "image/png", "image/webp"].includes(contentType) && size <= 15 * 1024 * 1024;
-      const validVideo = ["video/mp4", "video/webm", "video/quicktime"].includes(contentType) && size <= 80 * 1024 * 1024;
+      const validImage = ["image/jpeg", "image/png", "image/webp"].includes(contentType) && size <= 10 * 1024 * 1024;
+      const validVideo = ["video/mp4", "video/webm", "video/quicktime"].includes(contentType) && size <= 50 * 1024 * 1024;
       if (!validImage && !validVideo) return jsonError("A media file has an unsupported format or size.", 400);
       const token = randomUUID();
       await file.setMetadata({ metadata: { firebaseStorageDownloadTokens: token } });
