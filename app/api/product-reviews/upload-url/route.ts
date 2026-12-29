@@ -18,8 +18,8 @@ export async function POST(request: Request) {
     const contentType = String(body.contentType || "").toLowerCase();
     const size = Number(body.size);
     if (!allowedTypes.has(contentType)) return jsonError("Upload a JPG, PNG, WebP photo or an MP4, WebM, MOV video.", 400);
-    const maxSize = contentType.startsWith("video/") ? 80 * 1024 * 1024 : 15 * 1024 * 1024;
-    if (!Number.isFinite(size) || size <= 0 || size > maxSize) return jsonError("This file is too large. Photos can be up to 15 MB and videos up to 80 MB.", 400);
+    const maxSize = contentType.startsWith("video/") ? 50 * 1024 * 1024 : 10 * 1024 * 1024;
+    if (!Number.isFinite(size) || size <= 0 || size > maxSize) return jsonError("This file is too large. Photos can be up to 10 MB and videos up to 50 MB.", 400);
 
     const extension = contentType === "image/jpeg" ? "jpg"
       : contentType === "image/png" ? "png"
