@@ -5473,3 +5473,19 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 .product-detail-main .product-detail-add-label {
   text-transform: none !important;
 }
+
+
+/* Keep the product information dividers spanning the full accordion width. */
+.product-detail-main .product-detail-inline-details,
+.product-detail-main .product-detail-accordion-list,
+.product-detail-main .product-detail-accordion {
+  width: 100%;
+  box-sizing: border-box;
+}
+.product-detail-main .product-detail-accordion {
+  display: block;
+  border-bottom: 1px solid rgba(74, 33, 28, .2);
+}
+.product-detail-main .product-detail-accordion-list {
+  border-top: 1px solid rgba(74, 33, 28, .2);
+}
