@@ -15,11 +15,18 @@ const allowedYouTube = (value: string) => {
 async function getImageKitFile(fileId: string) {
   const privateKey = process.env.IMAGEKIT_PRIVATE_KEY;
   if (!privateKey) throw new Error("ImageKit is not configured.");
-  const response = await fetch(`https://api.imagekit.io/v1/files/${encodeURIComponent(fileId)}`, {
+  const response = await fetch(`https://api.imagekit.io/v1/files/${encodeURIComponent(fileId)}/details`, {
     headers: { Authorization: `Basic ${Buffer.from(`${privateKey}:`).toString("base64")}` },
     cache: "no-store",
   });
-  if (!response.ok) throw new Error("Uploaded media could not be verified.");
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    console.error("[product-reviews] ImageKit file-details verification failed:", {
+      status: response.status,
+      response: detail.slice(0, 500),
+    });
+    throw new Error("Uploaded media could not be verified.");
+  }
   return response.json() as Promise<{ fileId: string; filePath: string; url: string; fileType: string; size: number; name?: string }>;
 }
 
