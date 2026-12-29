@@ -259,6 +259,7 @@ export function ShippingChecker({ subtotalPaise = 0, weightGrams = 0 }: { subtot
                 else if (locationSuggestions[0]) await chooseLocation(locationSuggestions[0]);
               }}>
                 <input aria-label="Search delivery location by area, city or PIN code" autoComplete="off" placeholder="Search area, landmark, city or PIN code" value={locationSearch} onChange={(event) => { setLocationSearch(event.target.value); setQuote(null); setError(null); setLocationArea(""); setIsLocationBased(false); }} />
+                {locationSearch && <button className="shipping-location-clear" type="button" aria-label="Clear location search" title="Clear search" onClick={() => { setLocationSearch(""); setLocationSuggestions([]); setSearchingLocations(false); setQuote(null); setError(null); setLocationArea(""); setIsLocationBased(false); }}><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></svg></button>}
               </form>
               {(searchingLocations || locationSuggestions.length > 0) && <div className="shipping-location-suggestions" role="listbox" aria-label="Matching delivery locations">
                 {searchingLocations && <p className="shipping-location-search-hint">Searching places across India…</p>}{!searchingLocations && locationSearch.trim().length >= 2 && locationSuggestions.length === 0 && <p className="shipping-location-search-hint">No matching place found. Try a shorter name, nearby area or PIN code.</p>}
