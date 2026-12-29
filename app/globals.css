@@ -5260,3 +5260,110 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 .shipping-location-suggestion small { margin-top:3px; color:#77736d; font:400 12px/1.4 var(--font-body); }
 .shipping-location-search-hint { margin:0; padding:14px 18px; color:#77736d; font:400 13px var(--font-body); }
 @media (max-width:640px) { .shipping-location-search-wrap { width:100%; } .shipping-location-suggestions { max-height:240px; } }
+
+/* POKHARS brand palette: delivery location card and picker */
+.product-detail-shell .shipping-location-card {
+  border-color: #ead8c5;
+  background: #fffaf1;
+  box-shadow: 0 10px 30px rgba(74,33,28,.07);
+}
+.product-detail-shell .shipping-location-map {
+  background: #f1e8dc;
+}
+.product-detail-shell .shipping-location-map svg rect:first-child {
+  fill: #eee6dc;
+}
+.product-detail-shell .shipping-location-map svg g[stroke="#fff"] {
+  stroke: #fffaf2;
+}
+.product-detail-shell .shipping-location-map svg g[stroke="#d3d3d3"] {
+  stroke: #d9cbbb;
+}
+.product-detail-shell .shipping-location-map svg path[fill="#80bd37"] {
+  fill: #8f2026;
+}
+.product-detail-shell .shipping-location-card-copy strong {
+  color: #7f1d24;
+}
+.product-detail-shell .shipping-location-card-copy span {
+  color: #60483d;
+}
+.product-detail-shell .shipping-location-card-copy small {
+  color: #947b68;
+}
+.product-detail-shell .shipping-location-edit {
+  background: #f4e4c5;
+  color: #a87532;
+  transition: background .2s ease, color .2s ease, transform .2s ease;
+}
+.product-detail-shell .shipping-location-edit:hover {
+  background: #8f2026;
+  color: #fff8ed;
+  transform: translateY(-1px);
+}
+.shipping-location-modal {
+  border-color: #ead8c5;
+  border-radius: 18px;
+  background: #fff8ed;
+}
+.shipping-location-modal h3 {
+  color: #7f1d24;
+  text-transform: lowercase;
+}
+.shipping-location-modal-close {
+  color: #7f1d24;
+}
+.shipping-location-detect {
+  background: #8f2026;
+  color: #fff8ed;
+  border-radius: 10px;
+}
+.shipping-location-detect:hover:not(:disabled) {
+  background: #741920;
+}
+.shipping-location-or {
+  border-color: #dfcdb8;
+  color: #9a806c;
+  background: #fffdf8;
+}
+.shipping-location-search input {
+  border-color: #dfcdb8;
+  border-radius: 10px;
+  background: #fffdf8;
+  color: #4a211c;
+}
+.shipping-location-search input:focus {
+  border-color: #8f2026;
+  box-shadow: 0 0 0 3px rgba(143,32,38,.10);
+}
+.shipping-location-search input::placeholder {
+  color: #9b8878;
+}
+.shipping-location-suggestions {
+  border-color: #ead8c5;
+  border-radius: 12px;
+  background: #fffdf8;
+}
+.shipping-location-suggestion {
+  border-bottom-color: #eee2d3;
+  background: #fffdf8;
+  color: #4a211c;
+}
+.shipping-location-suggestion:hover,
+.shipping-location-suggestion:focus-visible {
+  background: #f8eddd;
+}
+.shipping-location-suggestion-pin {
+  color: #8f2026;
+}
+.shipping-location-suggestion small,
+.shipping-location-search-hint {
+  color: #8c7868;
+}
+.shipping-location-modal-status {
+  color: #705849;
+}
+.shipping-location-modal-status.is-error {
+  color: #a52b2b;
+}
+
