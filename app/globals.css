@@ -5913,3 +5913,199 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   .write-review-preview-backdrop { padding: 12px; }
   .write-review-preview-dialog { padding: 12px; }
 }
+
+
+/* POKHARS feedback experience: match the warm location-card visual language. */
+.write-review-page {
+  background: #f4eadb;
+  color: #4a211c;
+}
+.write-review-dialog {
+  width: min(760px, 100%);
+  padding: clamp(28px, 4vw, 48px);
+  border: 1px solid #ead8c5;
+  border-radius: 24px;
+  background: #fffaf1;
+  color: #4a211c;
+  box-shadow: 0 18px 54px rgba(74,33,28,.12);
+}
+.write-review-dialog h1,
+.write-review-product-title {
+  color: #7f1d24;
+}
+.write-review-subtitle {
+  color: #705849;
+}
+.write-review-close {
+  color: #7f1d24;
+  border-radius: 50%;
+}
+.write-review-close:hover {
+  border-color: #d9bfa5;
+  background: #f7eddf;
+}
+.write-review-product-image {
+  border: 1px solid #ead8c5;
+  border-radius: 18px;
+  background: #f8edda;
+}
+.write-review-stars button {
+  color: #c99536;
+}
+.write-review-stars button:hover,
+.write-review-stars button.is-selected {
+  color: #c99536;
+}
+.write-review-star-labels,
+.write-review-label {
+  color: #60483d;
+}
+.write-review-dialog textarea,
+.write-review-dialog input[type="email"],
+.write-review-dialog input[type="text"],
+.write-review-dialog input[type="url"],
+.write-review-dialog input:not([type]) {
+  border: 1px solid #dfcdb8;
+  border-radius: 10px;
+  background: #fffdf8;
+  color: #4a211c;
+}
+.write-review-dialog textarea:focus,
+.write-review-dialog input:focus {
+  border-color: #8f2026;
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(143,32,38,.10);
+}
+.write-review-dialog textarea::placeholder,
+.write-review-dialog input::placeholder {
+  color: #9b8878;
+}
+.write-review-help,
+.write-review-character-count {
+  color: #8c7868;
+}
+.write-review-anonymous {
+  color: #60483d;
+}
+.write-review-anonymous input {
+  accent-color: #8f2026;
+}
+.write-review-primary,
+.write-review-primary:visited {
+  border: 0;
+  border-radius: 10px;
+  background: #8f2026;
+  color: #fff8ed;
+  box-shadow: 0 5px 14px rgba(143,32,38,.13);
+  transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+.write-review-primary:hover:not(:disabled) {
+  background: #741920;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(143,32,38,.18);
+}
+.write-review-primary:disabled {
+  background: #c9a9a0;
+  color: #fffaf1;
+  opacity: .8;
+}
+.write-review-back-button {
+  color: #7f1d24;
+}
+.write-review-back-button:hover {
+  color: #a13a3f;
+}
+.write-review-upload-zone {
+  border: 1px dashed #cdb69e;
+  border-radius: 16px;
+  background: #fffdf8;
+  color: #60483d;
+}
+.write-review-upload-zone:hover {
+  border-color: #8f2026;
+  background: #fbf3e8;
+}
+.write-review-upload-icon {
+  color: #8f2026;
+}
+.write-review-file-list > .write-review-media-card {
+  border-color: #ead8c5;
+  border-radius: 14px;
+  background: #fffdf8;
+}
+.write-review-media-preview {
+  background: #f1e8dc;
+}
+.write-review-media-remove {
+  color: #8f2026;
+  border: 1px solid #ead8c5;
+}
+.write-review-media-info .write-review-file-name {
+  color: #4a211c;
+}
+.write-review-media-info .write-review-file-status {
+  color: #80685a;
+}
+.write-review-media-info progress {
+  accent-color: #8f2026;
+}
+.write-review-error {
+  color: #9a252b;
+}
+.write-review-thanks-mark {
+  background: #f4e4c5;
+  color: #8f2026;
+}
+.write-review-thanks-copy {
+  color: #705849;
+}
+.write-review-preview-dialog {
+  border: 1px solid #ead8c5;
+  background: #2b211d;
+}
+.write-review-preview-dialog p {
+  color: #fff8ed;
+}
+
+/* Published customer feedback cards use the same cream, beige and maroon palette. */
+.product-review-card {
+  border: 1px solid #ead8c5;
+  border-radius: 22px;
+  background: #fffaf1;
+  box-shadow: 0 10px 30px rgba(74,33,28,.07);
+}
+.product-review-card blockquote {
+  color: #4a211c;
+}
+.product-review-person {
+  border-top-color: #ead8c5;
+}
+.product-review-person > span {
+  background: #f4e4c5;
+  color: #8f2026;
+}
+.product-review-person strong {
+  color: #7f1d24;
+}
+.product-review-person small,
+.product-reviews-subtitle,
+.product-reviews-disclaimer {
+  color: #8c7868;
+}
+.product-reviews-write-button,
+.product-reviews-icon-button {
+  border-color: #dfcdb8;
+  border-radius: 10px;
+  background: #fff8ed;
+  color: #8f2026;
+}
+.product-reviews-write-button:hover,
+.product-reviews-icon-button:hover {
+  border-color: #8f2026;
+  background: #f8eddd;
+}
+@media (max-width: 620px) {
+  .write-review-dialog {
+    border-radius: 20px;
+  }
+}
