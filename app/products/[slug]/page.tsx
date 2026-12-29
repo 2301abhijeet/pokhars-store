@@ -382,7 +382,7 @@ export default function ProductDetailPage() {
                 <img className="product-detail-kid-gif" src="/images/Animated%20cartoon%20boy%20pointing%20down%20(0.5x).gif" alt="" aria-hidden="true" draggable="false" />
               </button>
               {feedback && <p className="product-detail-feedback" role="status">{feedback}</p>}
-              {feedback && <Link className="product-detail-viewbag" href="/?openBag=1">VIEW YOUR BAG ↗</Link>}
+              {feedback && <button className="product-detail-viewbag" type="button" onClick={() => setProductCartOpen(true)}>VIEW YOUR BAG ↗</button>}
               {cartError && <p className="product-detail-feedback is-error" role="alert">{cartError}</p>}
               {!cartReady && <p className="product-detail-feedback">Preparing your saved bag…</p>}
               <p className="product-detail-safe-note"><span>✳</span> Secure checkout <span>✳</span> Made in Bihar <span>✳</span> Packed with care</p>
