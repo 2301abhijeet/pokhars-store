@@ -49,7 +49,7 @@ export function ShippingChecker({ subtotalPaise = 0, weightGrams = 0 }: { subtot
 
   useEffect(() => {
     const query = locationSearch.trim();
-    if (query.length < 3 || !locationPickerOpen) {
+    if (query.length < 2 || !locationPickerOpen) {
       setLocationSuggestions([]);
       setSearchingLocations(false);
       return;
@@ -57,6 +57,7 @@ export function ShippingChecker({ subtotalPaise = 0, weightGrams = 0 }: { subtot
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
       setSearchingLocations(true);
+      setLocationSuggestions([]);
       try {
         const response = await fetch(`/api/store/location-search?q=${encodeURIComponent(query)}`, {
           signal: controller.signal,
@@ -80,7 +81,7 @@ export function ShippingChecker({ subtotalPaise = 0, weightGrams = 0 }: { subtot
       } finally {
         if (!controller.signal.aborted) setSearchingLocations(false);
       }
-    }, 300);
+    }, 250);
     return () => { window.clearTimeout(timer); controller.abort(); };
   }, [locationSearch, locationPickerOpen]);
 
@@ -256,10 +257,10 @@ export function ShippingChecker({ subtotalPaise = 0, weightGrams = 0 }: { subtot
                 if (/^[1-9][0-9]{5}$/.test(locationSearch.trim())) { setPincode(locationSearch.trim()); await checkPincode(locationSearch.trim()); setLocationPickerOpen(false); }
                 else if (locationSuggestions[0]) await chooseLocation(locationSuggestions[0]);
               }}>
-                <input aria-label="Search delivery location by area, city or PIN code" autoComplete="off" placeholder="Search area, city or PIN code" value={locationSearch} onChange={(event) => { setLocationSearch(event.target.value); setQuote(null); setError(null); setLocationArea(""); setIsLocationBased(false); }} />
+                <input aria-label="Search delivery location by area, city or PIN code" autoComplete="off" placeholder="Search any place in India — e.g. Gaya College" value={locationSearch} onChange={(event) => { setLocationSearch(event.target.value); setQuote(null); setError(null); setLocationArea(""); setIsLocationBased(false); }} />
               </form>
               {(searchingLocations || locationSuggestions.length > 0) && <div className="shipping-location-suggestions" role="listbox" aria-label="Matching delivery locations">
-                {searchingLocations && <p className="shipping-location-search-hint">Searching locations…</p>}
+                {searchingLocations && <p className="shipping-location-search-hint">Searching places across India…</p>}{!searchingLocations && locationSearch.trim().length >= 2 && locationSuggestions.length === 0 && <p className="shipping-location-search-hint">No matching place found. Try a shorter name, nearby area or PIN code.</p>}
                 {locationSuggestions.map((suggestion) => <button className="shipping-location-suggestion" type="button" role="option" key={suggestion.place_id} onClick={() => void chooseLocation(suggestion)}>
                   <span className="shipping-location-suggestion-pin" aria-hidden="true">⌖</span><span><strong>{suggestion.name}</strong><small>{suggestion.area || suggestion.display_name}</small></span>
                 </button>)}
