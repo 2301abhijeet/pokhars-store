@@ -94,13 +94,13 @@ export default function WriteProductReviewPage() {
     form.append("expire", String(authData.expire));
     return new Promise<string>((resolve, reject) => {
       const xhr = new XMLHttpRequest();
-      xhr.open("POST", "https://upload.imagekit.io/api/v1/files");
+      xhr.open("POST", "https://upload.imagekit.io/api/v1/files/upload");
       xhr.upload.onprogress = (event) => { if (event.lengthComputable) onProgress(Math.round((event.loaded / event.total) * 100)); };
       xhr.onload = () => {
-        let data: { fileId?: string; error?: { message?: string } };
+        let data: { fileId?: string; message?: string; error?: { message?: string } };
         try { data = JSON.parse(xhr.responseText); } catch { reject(new Error("ImageKit returned an unreadable upload response.")); return; }
         if (xhr.status >= 200 && xhr.status < 300 && data.fileId) resolve(data.fileId);
-        else reject(new Error(data.error?.message || "A photo or video could not be uploaded. Please try again."));
+        else reject(new Error(data.error?.message || data.message || `ImageKit upload failed (HTTP ${xhr.status}). Please try again.`));
       };
       xhr.onerror = () => reject(new Error("Upload connection failed. Please check your internet and try again."));
       xhr.send(form);
