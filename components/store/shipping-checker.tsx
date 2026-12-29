@@ -86,27 +86,34 @@ export function ShippingChecker({ subtotalPaise = 0, weightGrams = 0 }: { subtot
   }, [locationSearch, locationPickerOpen]);
 
   async function chooseLocation(suggestion: LocationSuggestion) {
-    let pin = suggestion.postcode;
-    if (!/^[1-9][0-9]{5}$/.test(pin) && Number.isFinite(suggestion.lat) && Number.isFinite(suggestion.lon)) {
-      try {
-        const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&lat=${suggestion.lat}&lon=${suggestion.lon}`, { headers: { Accept: "application/json" } });
-        if (response.ok) {
-          const data = await response.json() as { address?: { postcode?: string } };
-          pin = (data.address?.postcode || "").replace(/[^0-9]/g, "").slice(0, 6);
-        }
-      } catch { /* The manual PIN option remains available if reverse lookup fails. */ }
+    setBusy(true);
+    setError(null);
+    try {
+      const response = await fetch(`/api/store/location-search?placeId=${encodeURIComponent(suggestion.place_id)}`, { cache: "no-store" });
+      const data = await response.json().catch(() => ({})) as {
+        place?: { name?: string; displayName?: string; area?: string; postcode?: string };
+        error?: string;
+      };
+      if (!response.ok || !data.place) throw new Error(data.error || "Could not verify this location. Please choose another result.");
+
+      const pin = (data.place.postcode || "").replace(/[^0-9]/g, "").slice(0, 6);
+      if (!/^[1-9][0-9]{5}$/.test(pin)) {
+        setError("Google found this place, but no 6-digit PIN code is attached to its address. Try a nearby locality or enter the PIN code manually.");
+        return;
+      }
+
+      setPincode(pin);
+      setLocationArea(data.place.name || data.place.area || suggestion.name);
+      setIsLocationBased(true);
+      setLocationSearch(data.place.displayName || suggestion.display_name);
+      setLocationSuggestions([]);
+      await checkPincode(pin);
+      setLocationPickerOpen(false);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not verify this location. Please try again.");
+    } finally {
+      setBusy(false);
     }
-    if (!/^[1-9][0-9]{5}$/.test(pin)) {
-      setError("We found this place, but its PIN code is not available in the map data. Try a nearby locality or enter the 6-digit PIN code.");
-      return;
-    }
-    setPincode(pin);
-    setLocationArea(suggestion.name || suggestion.area);
-    setIsLocationBased(true);
-    setLocationSearch(suggestion.display_name);
-    setLocationSuggestions([]);
-    await checkPincode(pin);
-    setLocationPickerOpen(false);
   }
 
   async function checkPincode(pin: string) {
