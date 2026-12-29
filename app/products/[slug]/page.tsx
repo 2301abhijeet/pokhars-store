@@ -77,6 +77,7 @@ export default function ProductDetailPage() {
   const [selectedQuantity, setSelectedQuantity] = useState(1);
   const reviewsTrackRef = useRef<HTMLDivElement>(null);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
+  const [openProductDetailSection, setOpenProductDetailSection] = useState<string | null>(null);
   const [reviewFilter, setReviewFilter] = useState<"all" | "1" | "2" | "3" | "4" | "5">("all");
   const [reviewSort, setReviewSort] = useState<"recent" | "highest" | "lowest" | "pictures" | "picturesFirst" | "videosFirst" | "helpful">("recent");
   const [reviewFilterOpen, setReviewFilterOpen] = useState(false);
@@ -462,16 +463,20 @@ export default function ProductDetailPage() {
                 <p>The details that matter, all in one place.</p>
               </div>
               <div className="product-detail-accordion-list">
-                {productDetails.map(([heading, value]) => (
-                  <details className="product-detail-accordion" key={heading} onToggle={(event) => { const current = event.currentTarget; if (current.open) { const list = current.parentElement; list?.querySelectorAll<HTMLDetailsElement>("details.product-detail-accordion[open]").forEach((item) => { if (item !== current) item.open = false; }); } }}>
-                    <summary>{heading}<span className="product-detail-accordion-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m6 9 6 6 6-6" /></svg></span></summary>
-                    <p>{value}</p>
-                  </details>
-                ))}
-                <details className="product-detail-accordion">
-                  <summary>Delivery & returns<span className="product-detail-accordion-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m6 9 6 6 6-6" /></svg></span></summary>
-                  <p>Check delivery availability with your pin code above. Shipping and return eligibility are confirmed according to the store policy at checkout.</p>
-                </details>
+                {[...productDetails, ["Delivery & returns", "Check delivery availability with your pin code above. Shipping and return eligibility are confirmed according to the store policy at checkout."]].map(([heading, value]) => {
+                  const isOpen = openProductDetailSection === heading;
+                  return (
+                    <div className={`product-detail-accordion${isOpen ? " is-open" : ""}`} key={heading}>
+                      <button type="button" className="product-detail-accordion-trigger" aria-expanded={isOpen} onClick={() => setOpenProductDetailSection((current) => current === heading ? null : heading)}>
+                        <span>{heading}</span>
+                        <span className="product-detail-accordion-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m6 9 6 6 6-6" /></svg></span>
+                      </button>
+                      <div className="product-detail-accordion-panel" aria-hidden={!isOpen}>
+                        <div className="product-detail-accordion-panel-inner"><p>{value}</p></div>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </section>
           </div>
