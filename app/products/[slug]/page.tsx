@@ -463,7 +463,7 @@ export default function ProductDetailPage() {
               </div>
               <div className="product-detail-accordion-list">
                 {productDetails.map(([heading, value]) => (
-                  <details className="product-detail-accordion" key={heading}>
+                  <details className="product-detail-accordion" key={heading} onToggle={(event) => { const current = event.currentTarget; if (current.open) { const list = current.parentElement; list?.querySelectorAll<HTMLDetailsElement>("details.product-detail-accordion[open]").forEach((item) => { if (item !== current) item.open = false; }); } }}>
                     <summary>{heading}<span className="product-detail-accordion-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m6 9 6 6 6-6" /></svg></span></summary>
                     <p>{value}</p>
                   </details>
