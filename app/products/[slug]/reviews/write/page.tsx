@@ -184,7 +184,7 @@ export default function WriteProductReviewPage() {
           <p className="write-review-subtitle">Upload a photo or video to support your review.</p>
           <button className="write-review-upload-zone" type="button" onClick={() => inputRef.current?.click()} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); addFiles(event.dataTransfer.files); }}>
             <span className="write-review-upload-icon">↥</span><strong>Click to upload</strong> or drag and drop
-            <small>JPG, PNG, WebP, MP4, WebM or MOV · Up to 4 files</small>
+            <small>Up to 4 files · Photos: JPG, PNG or WebP (15 MB max each) · Videos: MP4, WebM or MOV (80 MB max each)</small>
           </button>
           <input ref={inputRef} className="write-review-file-input" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" multiple onChange={(event) => addFiles(event.target.files)} />
           {files.length > 0 && <div className="write-review-file-list">{files.map((item,index) => <div key={item.preview}>{item.file.type.startsWith("image/") ? <img src={item.preview} alt="" /> : <span>VIDEO</span>}<small>{item.file.name}</small><button type="button" aria-label={"Remove " + item.file.name} onClick={() => setFiles((current) => current.filter((_,i) => i !== index))}>×</button></div>)}</div>}
