@@ -59,7 +59,7 @@ function publicDescription(value: string | undefined): string | null {
 export default function ProductDetailPage() {
   const params = useParams<{ slug: string }>();
   const slug = params.slug;
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, signInWithGoogle } = useAuth();
   const [products, setProducts] = useState<Product[]>([]);
   const [catalogueReady, setCatalogueReady] = useState(false);
   const [catalogueError, setCatalogueError] = useState<string | null>(null);
@@ -72,6 +72,8 @@ export default function ProductDetailPage() {
   const [adding, setAdding] = useState(false);
   const [productAddedToBag, setProductAddedToBag] = useState(false);
   const [productCartOpen, setProductCartOpen] = useState(false);
+  const [productCouponInput, setProductCouponInput] = useState("");
+  const [productCouponMessage, setProductCouponMessage] = useState<string | null>(null);
   const [selectedQuantity, setSelectedQuantity] = useState(1);
   const reviewsTrackRef = useRef<HTMLDivElement>(null);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
@@ -394,40 +396,61 @@ export default function ProductDetailPage() {
                     <div><p className="section-kicker">YOUR FLAVOUR PICKS</p><h2 id="product-cart-title">Your bag <em>({cartQuantity})</em></h2></div>
                     <button className="close-drawer" type="button" aria-label="Close bag" onClick={() => setProductCartOpen(false)}>✕</button>
                   </div>
-                  <div className="cart-lines">
-                    <div className="cart-line">
-                      <div className="cart-thumb" style={{ "--flavour": product.accent, "--flavour-ink": product.ink } as React.CSSProperties}>P.</div>
-                      <div className="cart-line-detail">
-                        <strong>{product.name}</strong>
-                        <span>{product.weight} · {money(product.price)}</span>
-                        <div className="quantity-control">
-                          <button type="button" disabled={cartQuantity <= 1} aria-label={"Remove one " + product.name} onClick={() => {
-                            const next = cartQuantity - 1;
-                            setCartQuantity(next);
-                            setSelectedQuantity(1);
-                            if (user) void saveCloudCartItem(user.uid, product.id, next);
-                            else { const guest = readGuestCart(); if (next > 0) guest[product.id] = next; else delete guest[product.id]; window.localStorage.setItem("pokhars-cart-v1", JSON.stringify(guest)); }
-                          }}>−</button>
-                          <span>{cartQuantity}</span>
-                          <button type="button" disabled={cartQuantity >= 20} aria-label={"Add one " + product.name} onClick={() => {
-                            const next = cartQuantity + 1;
-                            setCartQuantity(next);
-                            if (user) void saveCloudCartItem(user.uid, product.id, next);
-                            else { const guest = readGuestCart(); guest[product.id] = next; window.localStorage.setItem("pokhars-cart-v1", JSON.stringify(guest)); }
-                          }}>+</button>
+                  {cartQuantity === 0 ? (
+                    <div className="empty-cart"><span>✳</span><h3>Your bag is feeling empty.</h3><p>Find your flavour and bring some crunch home.</p><button className="drawer-cta" type="button" onClick={() => setProductCartOpen(false)}>BACK TO FLAVOURS</button></div>
+                  ) : (
+                    <>
+                      <div className="cart-lines">
+                        <div className="cart-line">
+                          <div className="cart-thumb" style={{ "--flavour": product.accent, "--flavour-ink": product.ink } as React.CSSProperties}>P.</div>
+                          <div className="cart-line-detail">
+                            <strong>{product.name}</strong>
+                            <span>{product.weight} · {money(product.price)}</span>
+                            <div className="quantity-control">
+                              <button type="button" disabled={cartQuantity <= 1} aria-label={"Remove one " + product.name} onClick={() => {
+                                const next = cartQuantity - 1; setCartQuantity(next); setSelectedQuantity(1);
+                                if (user) void saveCloudCartItem(user.uid, product.id, next);
+                                else { const guest = readGuestCart(); if (next > 0) guest[product.id] = next; else delete guest[product.id]; window.localStorage.setItem("pokhars-cart-v1", JSON.stringify(guest)); }
+                              }}>−</button>
+                              <span>{cartQuantity}</span>
+                              <button type="button" disabled={cartQuantity >= 20} aria-label={"Add one " + product.name} onClick={() => {
+                                const next = cartQuantity + 1; setCartQuantity(next);
+                                if (user) void saveCloudCartItem(user.uid, product.id, next);
+                                else { const guest = readGuestCart(); guest[product.id] = next; window.localStorage.setItem("pokhars-cart-v1", JSON.stringify(guest)); }
+                              }}>+</button>
+                            </div>
+                          </div>
+                          <strong className="line-total">{money(product.price * cartQuantity)}</strong>
                         </div>
                       </div>
-                      <strong className="line-total">{money(product.price * cartQuantity)}</strong>
-                    </div>
-                  </div>
-                  <div className="drawer-summary">
-                    <div className="price-breakdown">
-                      <div className="price-breakdown-row"><span>Items subtotal ({cartQuantity} {cartQuantity === 1 ? "pack" : "packs"})</span><strong>{money(product.price * cartQuantity)}</strong></div>
-                      <div className="price-breakdown-row price-breakdown-total"><span>Subtotal</span><strong>{money(product.price * cartQuantity)}</strong></div>
-                    </div>
-                    <p className="price-breakdown-footnote">Delivery and applicable charges will be confirmed during checkout.</p>
-                    <button className="drawer-cta" type="button" onClick={() => setProductCartOpen(false)}>CONTINUE SHOPPING</button>
-                  </div>
+                      <div className="drawer-summary">
+                        <p className="cart-sync-note">{user ? "✓ Cart synced to your account" : "Cart saved on this device"}</p>
+                        <section className="price-breakdown" aria-label="Price breakup">
+                          <div className="price-breakdown-row"><span>Items subtotal ({cartQuantity} {cartQuantity === 1 ? "pack" : "packs"})</span><strong>{money(product.price * cartQuantity)}</strong></div>
+                          <div className="price-breakdown-row"><span>Discount / coupon</span><strong>{money(0)}</strong></div>
+                          <div className="price-breakdown-row"><span>Delivery</span><strong>{isDemoCatalogueMode ? money(0) : "Calculated at checkout"}</strong></div>
+                          <div className="price-breakdown-row"><span>GST / taxes</span><strong>{isDemoCatalogueMode ? "Not charged" : "Not included"}</strong></div>
+                          <div className="price-breakdown-row price-breakdown-total"><span>{isDemoCatalogueMode ? "Total for test payment" : "Items total before delivery"}</span><strong>{money(product.price * cartQuantity)}</strong></div>
+                        </section>
+                        <div className="coupon-apply-row">
+                          <label htmlFor="product-checkout-coupon">COUPON CODE<input id="product-checkout-coupon" maxLength={32} value={productCouponInput} onChange={(event) => { setProductCouponInput(event.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, "")); setProductCouponMessage(null); }} placeholder="ENTER CODE" /></label>
+                          <button type="button" disabled={!productCouponInput.trim() || !user} onClick={() => setProductCouponMessage(user ? "This coupon could not be applied to this test cart." : "Sign in before applying a coupon.")}>APPLY</button>
+                        </div>
+                        {productCouponMessage && <p className="checkout-feedback error" role="alert">{productCouponMessage}</p>}
+                        <p className="price-breakdown-footnote">{isDemoCatalogueMode ? "Demo sample prices only. Coupon discounts are simulated; delivery and GST are not collected. This test order will not be shipped and will not change stock." : "This checkout is test-only. Delivery is confirmed at checkout. No real payment is collected."}</p>
+                        {isDemoCatalogueMode ? (
+                          <div className="checkout-notice demo-checkout-notice"><strong>DEMO TEST CHECKOUT · NO DELIVERY</strong><span>Use Razorpay Test Mode to simulate payment for sample products. No real money is taken, no parcel is shipped and sample stock is never changed.</span></div>
+                        ) : <ShippingChecker subtotalPaise={Math.round(product.price * cartQuantity * 100)} weightGrams={(Number(product.weightGrams) || 0) * cartQuantity} />}
+                        {!user ? <div className="checkout-notice">Sign in to choose a saved address/contact before test checkout. No real payment will be taken.</div> : <div className="checkout-notice">Your account is signed in. Checkout availability will be confirmed before payment.</div>}
+                        <button className="drawer-cta checkout-button" type="button" onClick={() => {
+                          if (!user) void signInWithGoogle().catch((cause) => setCartError(cause instanceof Error ? cause.message : "Please sign in to continue."));
+                          else setCartError("Checkout is not available from this product preview yet.");
+                        }}>{user ? "CONTINUE TO TEST PAYMENT" : "SIGN IN TO CHECK OUT"}</button>
+                        <p className="checkout-method-note">UPI · CARDS · NETBANKING · WALLETS · PAYMENT OPTIONS SHOWN BY RAZORPAY</p>
+                        <p className="checkout-live-note">{isDemoCatalogueMode ? "DEMO TEST ONLY · NO REAL MONEY · NO DELIVERY OR STOCK CHANGES" : "TEST MODE ONLY · NO REAL PAYMENT · LIVE PAYMENTS DISABLED"}</p>
+                      </div>
+                    </>
+                  )}
                 </aside>
               </div>
             )}
