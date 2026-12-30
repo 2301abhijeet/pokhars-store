@@ -6694,3 +6694,12 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   .address-page .address-detect-copy { flex:1 1 calc(100% - 76px); }
   .address-page .address-detect-button { width:100%; min-height:48px; }
 }
+
+/* Address type and alternate contact fields in the delivery address form. */
+.address-page .address-type-field { display:flex; align-items:center; flex-wrap:wrap; gap:18px 34px; min-width:0; margin:0; padding:0; border:0; }
+.address-page .address-type-field legend { width:100%; margin:0 0 2px; padding:0; color:#4a211c; font:800 9px var(--font-body); letter-spacing:.12em; }
+.address-page .address-type-field label { display:inline-flex; align-items:center; gap:10px; color:#4a211c; font:500 16px/1.4 var(--font-body); cursor:pointer; }
+.address-page .address-type-field input { appearance:none; width:18px; height:18px; margin:0; border:2px solid #a79c8e; border-radius:50%; background:#fffdf8; display:grid; place-items:center; }
+.address-page .address-type-field input:checked { border-color:#92252b; }
+.address-page .address-type-field input:checked::before { content:""; width:8px; height:8px; border-radius:50%; background:#92252b; }
+.address-page .saved-address-type { display:inline-flex; margin-top:4px; padding:4px 10px; border-radius:999px; background:#f4e4c7; color:#842329; font:800 9px var(--font-body); letter-spacing:.08em; text-transform:uppercase; }
