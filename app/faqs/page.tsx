@@ -90,9 +90,9 @@ export default function FAQsPage() {
         <p className="pokhars-faq-kicker">A REAL PERSON, WHEN YOU NEED ONE</p>
         <h2 id="pokhars-faq-contact-title">Still have a question?</h2>
         <div className="pokhars-faq-contact-grid">
-          <article><span>✉</span><h3>Email us</h3><p>For product, order and general enquiries.</p><a href="mailto:officialpokhars@gmail.com">officialpokhars@gmail.com ↗</a></article>
-          <article><span>✉</span><h3>Contact POKHAR’S</h3><p>Have a question about an order, our products or a business enquiry? Our team is here to help.</p><Link href="/contact">Visit our contact page ↗</Link></article>
-          <article><span>⌂</span><h3>Explore POKHAR’S</h3><p>Discover our roasted makhana flavours and the story rooted in Bihar.</p><Link href="/#story">Discover our story ↗</Link></article>
+          <article><span className="pokhars-faq-icon pokhars-faq-icon-mail" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.5" /><path d="m4 7 8 7 8-7" /></svg></span><h3>Email us</h3><p>For product, order and general enquiries.</p><a href="mailto:officialpokhars@gmail.com">officialpokhars@gmail.com ↗</a></article>
+          <article><span className="pokhars-faq-icon pokhars-faq-icon-user" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21c.5-4.2 3.3-6.5 8-6.5s7.5 2.3 8 6.5" /></svg></span><h3>Contact POKHAR’S</h3><p>Have a question about an order, our products or a business enquiry? Our team is here to help.</p><Link href="/contact">Visit our contact page ↗</Link></article>
+          <article><span className="pokhars-faq-icon pokhars-faq-icon-compass" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="m15.8 8.2-2.7 5-4.9 2.6 2.6-4.9 5-2.7Z" /></svg></span><h3>Explore POKHAR’S</h3><p>Discover our roasted makhana flavours and the story rooted in Bihar.</p><Link href="/#story">Discover our story ↗</Link></article>
         </div>
       </section>
 
