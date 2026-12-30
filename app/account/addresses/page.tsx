@@ -251,7 +251,7 @@ export default function AddressesPage() {
   return (
     <main id="top" className="site-shell address-page">
       <div className="announcement">
-        <span>MADE IN BIHAR</span><b>✳</b><span>YOUR DETAILS, YOUR WAY</span><b>✳</b><span>SNACK HAPPY</span>
+        <span>Made in Bihar</span><b>✳</b><span>Your details, your way</span><b>✳</b><span>Snack happy</span>
       </div>
 
       <header className="site-header address-header">
@@ -260,13 +260,13 @@ export default function AddressesPage() {
           <span className="brand-word">POKHAR’S</span>
           <span className="brand-sub">MAKHANA WITH A MOOD</span>
         </Link>
-        <Link className="address-back-link" href="/">BACK TO SHOP ↗</Link>
+        <Link className="address-back-link" href="/">Back to shop ↗</Link>
       </header>
 
       <section className="addresses-content">
         <div className="addresses-heading">
           <div>
-            <p className="section-kicker">YOUR ACCOUNT</p>
+            <p className="section-kicker">Your account</p>
             <h1>Delivery <span>addresses</span></h1>
             <p className="addresses-subtitle">
               Keep your favourite delivery spots handy for a quicker checkout.
@@ -275,7 +275,7 @@ export default function AddressesPage() {
           </div>
           {!formOpen && user && (
             <button className="address-primary-button" type="button" onClick={startAdd}>
-              <b>+</b> ADD NEW ADDRESS
+              <b>+</b> Add new address
             </button>
           )}
         </div>
@@ -287,7 +287,7 @@ export default function AddressesPage() {
             <span className="addresses-empty-icon">⌂</span>
             <h2>Sign in to manage your addresses.</h2>
             <p>Your saved delivery addresses are private to your POKHAR’S account.</p>
-            <Link className="address-primary-button" href="/">GO TO SIGN IN ↗</Link>
+            <Link className="address-primary-button" href="/">Go to sign in ↗</Link>
           </div>
         ) : (
           <>
@@ -298,10 +298,10 @@ export default function AddressesPage() {
               <form className="address-form-card" onSubmit={handleSubmit}>
                 <div className="address-form-heading">
                   <div>
-                    <p className="section-kicker">DELIVERY DETAILS</p>
+                    <p className="section-kicker">Delivery details</p>
                     <h2>{editingId ? "Edit address" : "Add a new address"}</h2>
                   </div>
-                  <button className="address-text-button" type="button" onClick={cancelForm}>CANCEL</button>
+                  <button className="address-text-button" type="button" onClick={cancelForm}>Cancel</button>
                 </div>
 
                 <div className="address-detect-card">
@@ -318,50 +318,50 @@ export default function AddressesPage() {
                   </div>
                   <button className="address-detect-button" type="button" disabled={detectingAddress} onClick={() => void handleDetectAddress()}>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-7.1 7-13a7 7 0 1 0-14 0c0 5.9 7 13 7 13Z"/><circle cx="12" cy="9" r="2.3"/></svg>
-                    {detectingAddress ? "DETECTING…" : "DETECT MY LOCATION"}
+                    {detectingAddress ? "Detecting…" : "Detect my location"}
                   </button>
                 </div>
 
                 <div className="address-fields-grid">
                   <label className="address-field">
-                    <span>RECIPIENT NAME *</span>
+                    <span>Recipient name *</span>
                     <input autoComplete="name" value={form.recipientName} onChange={(event) => updateField("recipientName", event.target.value)} placeholder="Full name" maxLength={80} required />
                   </label>
                   <label className="address-field">
-                    <span>MOBILE NUMBER *</span>
+                    <span>Mobile number *</span>
                     <input autoComplete="tel" inputMode="tel" value={form.phone} onChange={(event) => updateField("phone", event.target.value)} placeholder="10-digit mobile number" maxLength={15} required />
                   </label>
                   <fieldset className="address-type-field address-field-wide">
-                    <legend>ADDRESS TYPE</legend>
+                    <legend>Address type</legend>
                     <label><input type="radio" name="addressType" value="Home" checked={form.addressType === "Home"} onChange={() => updateField("addressType", "Home")} /><span>Home</span></label>
                     <label><input type="radio" name="addressType" value="Work" checked={form.addressType === "Work"} onChange={() => updateField("addressType", "Work")} /><span>Work</span></label>
                   </fieldset>
                   <label className="address-field address-field-wide">
-                    <span>ALTERNATE PHONE (OPTIONAL)</span>
+                    <span>Alternate phone (optional)</span>
                     <input autoComplete="tel" inputMode="tel" value={form.alternatePhone} onChange={(event) => updateField("alternatePhone", event.target.value)} placeholder="Alternate mobile number" maxLength={15} />
                   </label>
                   <label className="address-field address-field-wide">
-                    <span>HOUSE / FLAT / STREET *</span>
+                    <span>House / flat / street *</span>
                     <input autoComplete="address-line1" value={form.line1} onChange={(event) => updateField("line1", event.target.value)} placeholder="House no., building, street" maxLength={160} required />
                   </label>
                   <label className="address-field">
-                    <span>AREA / LOCALITY</span>
+                    <span>Area / locality</span>
                     <input autoComplete="address-line2" value={form.line2} onChange={(event) => updateField("line2", event.target.value)} placeholder="Locality or area" maxLength={100} />
                   </label>
                   <label className="address-field">
-                    <span>LANDMARK</span>
+                    <span>Landmark</span>
                     <input value={form.landmark} onChange={(event) => updateField("landmark", event.target.value)} placeholder="Nearby landmark (optional)" maxLength={100} />
                   </label>
                   <label className="address-field">
-                    <span>CITY / TOWN *</span>
+                    <span>City / town *</span>
                     <input autoComplete="address-level2" value={form.city} onChange={(event) => updateField("city", event.target.value)} placeholder="City" maxLength={80} required />
                   </label>
                   <label className="address-field">
-                    <span>STATE *</span>
+                    <span>State *</span>
                     <input autoComplete="address-level1" value={form.state} onChange={(event) => updateField("state", event.target.value)} placeholder="State" maxLength={80} required />
                   </label>
                   <label className="address-field">
-                    <span>PIN CODE *</span>
+                    <span>Pin code *</span>
                     <input autoComplete="postal-code" inputMode="numeric" value={form.pincode} onChange={(event) => updateField("pincode", event.target.value.replace(/[^0-9]/g, "").slice(0, 6))} placeholder="6-digit PIN code" maxLength={6} required />
                   </label>
                 </div>
@@ -375,9 +375,9 @@ export default function AddressesPage() {
 
                 <div className="address-form-actions">
                   <button className="address-primary-button" type="submit" disabled={saving}>
-                    {saving ? "SAVING…" : editingId ? "SAVE CHANGES" : "SAVE ADDRESS"}
+                    {saving ? "Saving…" : editingId ? "Save changes" : "Save address"}
                   </button>
-                  <button className="address-text-button" type="button" onClick={cancelForm} disabled={saving}>CANCEL</button>
+                  <button className="address-text-button" type="button" onClick={cancelForm} disabled={saving}>Cancel</button>
                 </div>
               </form>
             )}
@@ -389,7 +389,7 @@ export default function AddressesPage() {
                 <span className="addresses-empty-icon">⌂</span>
                 <h2>No delivery addresses saved yet.</h2>
                 <p>Add an address now. You can change it any time before checkout.</p>
-                <button className="address-primary-button" type="button" onClick={startAdd}>ADD YOUR FIRST ADDRESS</button>
+                <button className="address-primary-button" type="button" onClick={startAdd}>Add your first address</button>
               </div>
             ) : (
               <div className="addresses-grid">
@@ -397,7 +397,7 @@ export default function AddressesPage() {
                   <article className="saved-address-card" key={address.id}>
                     <div className="saved-address-top">
                       <span className="saved-address-icon">⌂</span>
-                      {address.isDefault && <span className="default-address-badge">DEFAULT</span>}
+                      {address.isDefault && <span className="default-address-badge">Default</span>}
                     </div>
                     <h2>{address.recipientName}</h2>
                     <p className="saved-address-phone">{address.phone}</p>
@@ -413,11 +413,11 @@ export default function AddressesPage() {
                     <div className="saved-address-actions">
                       {!address.isDefault && (
                         <button className="address-text-button" type="button" disabled={busyId === address.id} onClick={() => void handleMakeDefault(address.id)}>
-                          {busyId === address.id ? "PLEASE WAIT…" : "MAKE DEFAULT"}
+                          {busyId === address.id ? "Please wait…" : "MAKE Default"}
                         </button>
                       )}
-                      <button className="address-text-button" type="button" disabled={busyId === address.id} onClick={() => startEdit(address)}>EDIT</button>
-                      <button className="address-delete-button" type="button" disabled={busyId === address.id} onClick={() => void handleDelete(address)}>DELETE</button>
+                      <button className="address-text-button" type="button" disabled={busyId === address.id} onClick={() => startEdit(address)}>Edit</button>
+                      <button className="address-delete-button" type="button" disabled={busyId === address.id} onClick={() => void handleDelete(address)}>Delete</button>
                     </div>
                   </article>
                 ))}
@@ -438,7 +438,7 @@ export default function AddressesPage() {
             <label htmlFor="footer-email">Your email address</label>
             <div>
               <input id="footer-email" type="email" name="email" placeholder="you@example.com" required />
-              <button type="submit">SAY HELLO ↗</button>
+              <button type="submit">Say hello ↗</button>
             </div>
             <small>We’ll only use your email to reply to your note.</small>
           </form>
