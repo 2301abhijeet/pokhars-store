@@ -272,6 +272,24 @@ export default function AddressesPage() {
         <Link className="address-back-link" href="/">Back to shop ↗</Link>
       </header>
 
+      <section className="address-heritage-hero" aria-label="A Mithila welcome to your address book">
+        <div className="address-heritage-art">
+          {/* These are the exact uploaded PNG assets from public/images. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            className="address-heritage-text"
+            src="/images/नीचाँ%20देल%20गेल%20%E2%80%94%20पता%20भरू.png"
+            alt="नीचाँ देल गेल — पता भरू"
+          />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            className="address-heritage-house"
+            src="/images/Madhubani%20Thatched%20House%20Illustration%20(1).png"
+            alt="Madhubani thatched house illustration"
+          />
+        </div>
+      </section>
+
       <section className="addresses-content">
         <div className="addresses-heading">
           <div>
