@@ -6512,38 +6512,41 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 }
 
 
-/* FAQ contact cards: bold black circular icons matching the supplied references. */
+/* FAQ contact icons: standalone brand-colour symbols, without circular badges. */
 .pokhars-faq-contact-grid .pokhars-faq-icon {
   width: 64px;
   height: 64px;
   flex: 0 0 64px;
   display: grid;
   place-items: center;
-  border-radius: 50%;
-  background: #000;
-  color: #fff;
+  border-radius: 0;
+  background: transparent;
+  color: #8b1e24;
 }
 .pokhars-faq-contact-grid .pokhars-faq-icon svg {
-  width: 42px;
-  height: 42px;
+  width: 54px;
+  height: 54px;
   display: block;
   fill: none;
-  stroke: #fff;
+  stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+.pokhars-faq-contact-grid .pokhars-faq-icon-mail svg rect {
+  stroke-width: 2.5;
 }
 .pokhars-faq-contact-grid .pokhars-faq-icon-compass svg circle {
   display: none;
 }
 .pokhars-faq-contact-grid .pokhars-faq-icon-compass svg path {
-  fill: #fff;
-  stroke: #fff;
+  fill: currentColor;
+  stroke: currentColor;
   stroke-width: 1;
 }
 .pokhars-faq-contact-grid .pokhars-faq-icon-user svg circle,
 .pokhars-faq-contact-grid .pokhars-faq-icon-user svg path {
-  fill: #fff;
-  stroke: #fff;
+  fill: currentColor;
+  stroke: currentColor;
   stroke-width: 1;
 }
