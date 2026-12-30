@@ -6743,3 +6743,21 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 .address-page .footer-subscribe button {
   text-transform: none;
 }
+
+
+/* Precise typography for the sentence-case address-page labels */
+.address-page .announcement,
+.address-page .address-back-link,
+.address-page .section-kicker,
+.address-page .address-primary-button,
+.address-page .address-text-button,
+.address-page .address-delete-button,
+.address-page .address-detect-button,
+.address-page .address-field > span,
+.address-page .address-type-field legend,
+.address-page .default-address-badge,
+.address-page .saved-address-actions,
+.address-page .footer-subscribe button {
+  font-size: 8px;
+  letter-spacing: 0.50em;
+}
