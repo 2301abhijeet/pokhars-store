@@ -63,7 +63,7 @@ export function subscribeToCustomerAddresses(
           recipientName: String(data.recipientName ?? ""),
           phone: String(data.phone ?? ""),
           alternatePhone: data.alternatePhone ? String(data.alternatePhone) : undefined,
-          addressType: data.addressType === "Work" ? "Work" : "Home",
+          addressType: (data.addressType === "Work" ? "Work" : "Home") as CustomerAddress["addressType"],
           line1: String(data.line1 ?? ""),
           line2: data.line2 ? String(data.line2) : undefined,
           landmark: data.landmark ? String(data.landmark) : undefined,
