@@ -71,6 +71,8 @@ export default function AddressesPage() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [detectingAddress, setDetectingAddress] = useState(false);
+  const [locationStatus, setLocationStatus] = useState<string | null>(null);
 
   useEffect(() => {
     if (authLoading) return;
@@ -124,6 +126,45 @@ export default function AddressesPage() {
     setEditingId(null);
     setForm(emptyForm);
     setError(null);
+  }
+
+  async function handleDetectAddress() {
+    setError(null);
+    setLocationStatus(null);
+    if (!("geolocation" in navigator)) {
+      setLocationStatus("Location is not available in this browser. Please enter your address manually.");
+      return;
+    }
+    setDetectingAddress(true);
+    setLocationStatus("Finding your current location…");
+    navigator.geolocation.getCurrentPosition(async ({ coords }) => {
+      try {
+        const response = await fetch(`/api/store/location-reverse?lat=${encodeURIComponent(String(coords.latitude))}&lon=${encodeURIComponent(String(coords.longitude))}`, { cache: "no-store" });
+        const data = await response.json().catch(() => ({})) as {
+          postcode?: string; area?: string; formatted?: string; addressLine1?: string;
+          locality?: string; city?: string; state?: string; error?: string;
+        };
+        if (!response.ok || !data.postcode) throw new Error(data.error || "Could not detect a complete address. Please enter it manually.");
+        setForm((current) => ({
+          ...current,
+          line1: data.addressLine1 || current.line1,
+          line2: data.locality || current.line2,
+          city: data.city || current.city,
+          state: data.state || current.state,
+          pincode: data.postcode || current.pincode,
+        }));
+        setLocationStatus("Location detected. Please review the filled address before saving.");
+      } catch (cause) {
+        setLocationStatus(cause instanceof Error ? cause.message : "Could not detect your address. Please try again.");
+      } finally {
+        setDetectingAddress(false);
+      }
+    }, (cause) => {
+      setDetectingAddress(false);
+      if (cause.code === cause.PERMISSION_DENIED) setLocationStatus("Location permission is blocked. Allow location access for this site in your browser settings, then try again.");
+      else if (cause.code === cause.POSITION_UNAVAILABLE) setLocationStatus("Your device couldn't determine its location. Turn on location services or enter the address manually.");
+      else setLocationStatus("Location request timed out. Please try again or enter the address manually.");
+    }, { enableHighAccuracy: false, timeout: 20000, maximumAge: 60000 });
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -253,6 +294,28 @@ export default function AddressesPage() {
                     <h2>{editingId ? "Edit address" : "Add a new address"}</h2>
                   </div>
                   <button className="address-text-button" type="button" onClick={cancelForm}>CANCEL</button>
+                </div>
+
+                <div className="address-detect-card">
+                  <div className="address-detect-map" aria-hidden="true">
+                    <svg viewBox="0 0 600 220" preserveAspectRatio="xMidYMid slice">
+                      <rect width="600" height="220" fill="#eee9df" />
+                      <g fill="none" stroke="#fff" strokeWidth="5"><path d="M-20 35 130 85 220 10 360 70 620 15M-10 160 120 120 230 210 370 130 610 190M70 -20 95 240M205 -20 180 240M340 -20 310 240M485 -20 460 240M-20 95 620 105" /></g>
+                      <g fill="none" stroke="#d8cec0" strokeWidth="2"><path d="m0 70 170 20 80-65 100 60 120-35 130 30M0 190l160-60 80 75 130-65 230 40M145 0l-20 220m220-220-20 220m170-220-30 220" /></g>
+                      <path d="M300 55c-30 0-54 24-54 54 0 42 54 91 54 91s54-49 54-91c0-30-24-54-54-54Z" fill="#92252b"/><circle cx="300" cy="109" r="19" fill="#fff"/>
+                    </svg>
+                  </div>
+                  <div className="address-detect-bottom">
+                    <div className="address-detect-copy">
+                      <strong>Use your current location</strong>
+                      <span>Detect your location and automatically fill your address</span>
+                      {locationStatus && <small role="status">{locationStatus}</small>}
+                    </div>
+                    <button className="address-detect-button" type="button" disabled={detectingAddress} onClick={() => void handleDetectAddress()}>
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-7.1 7-13a7 7 0 1 0-14 0c0 5.9 7 13 7 13Z"/><circle cx="12" cy="9" r="2.3"/></svg>
+                      {detectingAddress ? "DETECTING…" : "DETECT MY LOCATION"}
+                    </button>
+                  </div>
                 </div>
 
                 <div className="address-fields-grid">
