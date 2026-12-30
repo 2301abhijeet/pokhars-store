@@ -15,9 +15,8 @@ import {
 function HomeBadgeIcon() {
   return (
     <span className="saved-address-icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" focusable="false">
-        <path d="M3.5 10.5 12 3.7l8.5 6.8v9.2h-6v-6h-5v6h-6z" />
-      </svg>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/images/social-icons/home.png" alt="" />
     </span>
   );
 }
