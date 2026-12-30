@@ -91,7 +91,7 @@ export default function FAQsPage() {
         <h2 id="pokhars-faq-contact-title">Still have a question?</h2>
         <div className="pokhars-faq-contact-grid">
           <article><span>✉</span><h3>Email us</h3><p>For product, order and general enquiries.</p><a href="mailto:officialpokhars@gmail.com">officialpokhars@gmail.com ↗</a></article>
-          <article><span>✳</span><h3>Need delivery help?</h3><p>Check serviceability and the estimated delivery window for your PIN code.</p><Link href="/#flavours">Find your flavour ↗</Link></article>
+          <article><span>✉</span><h3>Contact POKHAR’S</h3><p>Have a question about an order, our products or a business enquiry? Our team is here to help.</p><Link href="/contact">Visit our contact page ↗</Link></article>
           <article><span>⌂</span><h3>Explore POKHAR’S</h3><p>Discover our roasted makhana flavours and the story rooted in Bihar.</p><Link href="/#story">Discover our story ↗</Link></article>
         </div>
       </section>
