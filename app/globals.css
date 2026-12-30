@@ -6565,3 +6565,62 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   height: 64px;
   object-fit: contain;
 }
+
+
+/* Address book contrast fixes on the light account-page background. */
+.address-page .address-back-link {
+  color: #842329;
+  border-bottom-color: rgba(132,35,41,.45);
+}
+.address-page .address-back-link:hover {
+  color: #4a211c;
+  border-color: #4a211c;
+}
+.address-page .addresses-heading h1,
+.address-page .addresses-heading h1 span {
+  color: #4a211c;
+}
+.address-page .addresses-heading .section-kicker {
+  color: #922c2d;
+}
+.address-page .addresses-subtitle {
+  color: #66544c;
+}
+.address-page .addresses-user {
+  color: #842329;
+}
+.address-page .address-primary-button {
+  color: #4a211c;
+}
+.address-page .addresses-empty {
+  color: #4a211c;
+  border-color: rgba(74,33,28,.24);
+}
+.address-page .addresses-empty p {
+  color: #66544c;
+}
+.address-page .saved-address-card,
+.address-page .address-form-card {
+  color: #4a211c;
+}
+.address-page .saved-address-phone,
+.address-page .saved-address-lines {
+  color: #4b5b50;
+}
+.address-page .address-field > span {
+  color: #4a211c;
+}
+.address-page .address-field input {
+  color: #4a211c;
+  background: #fffdf8;
+}
+.address-page .address-field input::placeholder {
+  color: #88766d;
+  opacity: 1;
+}
+.address-page .address-text-button {
+  color: #842329;
+}
+.address-page .address-delete-button {
+  color: #a43b32;
+}
