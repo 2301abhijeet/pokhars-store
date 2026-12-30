@@ -6627,3 +6627,17 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 .address-page .address-delete-button {
   color: #a43b32;
 }
+
+/* Location detection card inside the saved-address form. */
+.address-page .address-detect-card { overflow:hidden; margin:0 0 22px; border:1px solid #dfc8a8; border-radius:22px; background:#fffaf0; box-shadow:0 5px 0 rgba(91,57,37,.08); }
+.address-page .address-detect-map { height:clamp(130px,18vw,190px); overflow:hidden; border-radius:21px 21px 16px 16px; background:#eee9df; }
+.address-page .address-detect-map svg { display:block; width:100%; height:100%; }
+.address-page .address-detect-bottom { display:flex; align-items:center; justify-content:space-between; gap:18px; padding:17px 20px 19px; }
+.address-page .address-detect-copy { display:flex; min-width:0; flex-direction:column; gap:6px; }
+.address-page .address-detect-copy strong { color:#842329; font:700 clamp(17px,2vw,22px)/1.2 var(--font-body); }
+.address-page .address-detect-copy span { color:#66544c; font:400 14px/1.4 var(--font-body); }
+.address-page .address-detect-copy small { color:#842329; font:600 11px/1.5 var(--font-body); }
+.address-page .address-detect-button { display:inline-flex; flex:0 0 auto; align-items:center; justify-content:center; gap:8px; min-height:48px; padding:0 17px; border:0; border-radius:999px; background:#92252b; color:#fffaf0; font:900 9px var(--font-body); letter-spacing:.08em; cursor:pointer; }
+.address-page .address-detect-button svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:2; }
+.address-page .address-detect-button:disabled { opacity:.6; cursor:wait; }
+@media(max-width:620px) { .address-page .address-detect-bottom { align-items:stretch; flex-direction:column; padding:14px; } .address-page .address-detect-button { width:100%; } }
