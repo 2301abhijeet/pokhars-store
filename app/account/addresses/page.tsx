@@ -319,27 +319,29 @@ export default function AddressesPage() {
               <div className="addresses-grid">
                 {addresses.map((address) => (
                   <article className="saved-address-card" key={address.id}>
-                    <div className="saved-address-top">
-                      <span className="saved-address-icon">⌂</span>
-                      {address.isDefault && <span className="default-address-badge">DEFAULT</span>}
-                    </div>
-                    <h2>{address.recipientName}</h2>
-                    <p className="saved-address-phone">{address.phone}</p>
-                    <p className="saved-address-lines">
-                      {address.line1}
-                      {address.line2 && <><br />{address.line2}</>}
-                      {address.landmark && <><br />Near {address.landmark}</>}
-                      <br />{address.city}, {address.state} – {address.pincode}
-                      <br />India
-                    </p>
-                    <div className="saved-address-actions">
-                      {!address.isDefault && (
-                        <button className="address-text-button" type="button" disabled={busyId === address.id} onClick={() => void handleMakeDefault(address.id)}>
-                          {busyId === address.id ? "PLEASE WAIT…" : "MAKE DEFAULT"}
-                        </button>
-                      )}
-                      <button className="address-text-button" type="button" disabled={busyId === address.id} onClick={() => startEdit(address)}>EDIT</button>
-                      <button className="address-delete-button" type="button" disabled={busyId === address.id} onClick={() => void handleDelete(address)}>DELETE</button>
+                    <div className="saved-address-inner">
+                      <div className="saved-address-top">
+                        <span className="saved-address-icon">⌂</span>
+                        {address.isDefault && <span className="default-address-badge">DEFAULT</span>}
+                      </div>
+                      <h2>{address.recipientName}</h2>
+                      <p className="saved-address-phone">{address.phone}</p>
+                      <p className="saved-address-lines">
+                        {address.line1}
+                        {address.line2 && <><br />{address.line2}</>}
+                        {address.landmark && <><br />Near {address.landmark}</>}
+                        <br />{address.city}, {address.state} – {address.pincode}
+                        <br />India
+                      </p>
+                      <div className="saved-address-actions">
+                        {!address.isDefault && (
+                          <button className="address-text-button" type="button" disabled={busyId === address.id} onClick={() => void handleMakeDefault(address.id)}>
+                            {busyId === address.id ? "PLEASE WAIT…" : "MAKE DEFAULT"}
+                          </button>
+                        )}
+                        <button className="address-text-button" type="button" disabled={busyId === address.id} onClick={() => startEdit(address)}>EDIT</button>
+                        <button className="address-delete-button" type="button" disabled={busyId === address.id} onClick={() => void handleDelete(address)}>DELETE</button>
+                      </div>
                     </div>
                   </article>
                 ))}
