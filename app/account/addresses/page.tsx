@@ -12,6 +12,16 @@ import {
   type CustomerAddress,
 } from "@/lib/firebase/addresses";
 
+function HomeBadgeIcon() {
+  return (
+    <span className="saved-address-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" focusable="false">
+        <path d="M3.5 10.5 12 3.7l8.5 6.8v9.2h-6v-6h-5v6h-6z" />
+      </svg>
+    </span>
+  );
+}
+
 type FormState = {
   recipientName: string;
   phone: string;
@@ -284,7 +294,7 @@ export default function AddressesPage() {
           <div className="addresses-empty">Checking your account…</div>
         ) : !user ? (
           <div className="addresses-empty">
-            <span className="addresses-empty-icon">⌂</span>
+            <HomeBadgeIcon />
             <h2>Sign in to manage your addresses.</h2>
             <p>Your saved delivery addresses are private to your POKHAR’S account.</p>
             <Link className="address-primary-button" href="/">Go to sign in ↗</Link>
@@ -396,7 +406,7 @@ export default function AddressesPage() {
                 {addresses.map((address) => (
                   <article className="saved-address-card" key={address.id}>
                     <div className="saved-address-top">
-                      <span className="saved-address-icon">⌂</span>
+                      <HomeBadgeIcon />
                       {address.isDefault && <span className="default-address-badge">Default</span>}
                     </div>
                     <h2>{address.recipientName}</h2>
