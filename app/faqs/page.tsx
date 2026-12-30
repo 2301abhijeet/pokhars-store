@@ -90,9 +90,9 @@ export default function FAQsPage() {
         <p className="pokhars-faq-kicker">A REAL PERSON, WHEN YOU NEED ONE</p>
         <h2 id="pokhars-faq-contact-title">Still have a question?</h2>
         <div className="pokhars-faq-contact-grid">
-          <article><span className="pokhars-faq-icon pokhars-faq-icon-mail" aria-hidden="true"><img src="/images/pokhars-email-icon.svg" alt="" /></span><h3>Email us</h3><p>For product, order and general enquiries.</p><a href="mailto:officialpokhars@gmail.com">officialpokhars@gmail.com ↗</a></article>
-          <article><span className="pokhars-faq-icon pokhars-faq-icon-user" aria-hidden="true"><img src="/images/pokhars-contact-icon.svg" alt="" /></span><h3>Contact POKHAR’S</h3><p>Have a question about an order, our products or a business enquiry? Our team is here to help.</p><Link href="/contact">Visit our contact page ↗</Link></article>
-          <article><span className="pokhars-faq-icon pokhars-faq-icon-compass" aria-hidden="true"><img src="/images/pokhars-explore-icon.svg" alt="" /></span><h3>Explore POKHAR’S</h3><p>Discover our roasted makhana flavours and the story rooted in Bihar.</p><Link href="/#story">Discover our story ↗</Link></article>
+          <article><span className="pokhars-faq-icon pokhars-faq-icon-mail" aria-hidden="true"><img src="/images/social-icons/email.png" alt="" /></span><h3>Email us</h3><p>For product, order and general enquiries.</p><a href="mailto:officialpokhars@gmail.com">officialpokhars@gmail.com ↗</a></article>
+          <article><span className="pokhars-faq-icon pokhars-faq-icon-user" aria-hidden="true"><img src="/images/social-icons/user%20(1).png" alt="" /></span><h3>Contact POKHAR’S</h3><p>Have a question about an order, our products or a business enquiry? Our team is here to help.</p><Link href="/contact">Visit our contact page ↗</Link></article>
+          <article><span className="pokhars-faq-icon pokhars-faq-icon-compass" aria-hidden="true"><img src="/images/social-icons/compass.png" alt="" /></span><h3>Explore POKHAR’S</h3><p>Discover our roasted makhana flavours and the story rooted in Bihar.</p><Link href="/#story">Discover our story ↗</Link></article>
         </div>
       </section>
 
