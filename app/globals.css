@@ -3397,14 +3397,21 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 }
 
 .contact-icon {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #f5e9e5;
-  color: #8b2025;
-  font-size: 19px;
+  overflow: hidden;
+  background: transparent;
+}
+
+.contact-icon img {
+  display: block;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
 }
 
 .contact-card h2 {
