@@ -6816,3 +6816,130 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
     padding-top: 20px;
   }
 }
+
+
+/* Customer account and order-history contrast on the warm cream page */
+.customer-account-page {
+  color: #4a211c;
+}
+.customer-account-page .customer-account-heading h1,
+.customer-account-page .customer-account-heading h1 span {
+  color: #4a211c;
+}
+.customer-account-page .customer-account-heading .section-kicker,
+.customer-account-page .customer-orders-heading .section-kicker {
+  color: #922c2d;
+}
+.customer-account-page .customer-account-heading p:not(.section-kicker) {
+  color: #66544c;
+}
+.customer-account-page .customer-profile-card {
+  color: #4a211c;
+  border-color: #e4cda9;
+  background: #fff8e9;
+}
+.customer-account-page .customer-profile-kicker,
+.customer-account-page .customer-order-kicker {
+  color: #922c2d;
+}
+.customer-account-page .customer-profile-copy h2 {
+  color: #4a211c;
+}
+.customer-account-page .customer-profile-copy p:last-child {
+  color: #66544c;
+}
+.customer-account-page .customer-profile-link {
+  color: #842329;
+}
+.customer-account-page .customer-orders-heading h2 {
+  color: #4a211c;
+}
+.customer-account-page .customer-orders-actions > span {
+  color: #842329;
+}
+.customer-account-page .customer-orders-refresh {
+  color: #842329;
+  border-color: rgba(132,35,41,.35);
+}
+.customer-account-page .customer-account-empty {
+  color: #4a211c;
+  border-color: rgba(74,33,28,.24);
+  background: rgba(255,250,240,.55);
+}
+.customer-account-page .customer-account-empty h2 {
+  color: #4a211c;
+}
+.customer-account-page .customer-account-empty p {
+  color: #66544c;
+}
+.customer-account-page .customer-account-error {
+  color: #8f2727;
+}
+.customer-account-page .customer-order-card {
+  color: #4a211c;
+  background: #fffaf0;
+  border: 1px solid #dfc8a8;
+}
+.customer-account-page .customer-order-top h3 {
+  color: #4a211c;
+}
+.customer-account-page .customer-order-top > div:first-child > span {
+  color: #66544c;
+}
+.customer-account-page .customer-order-status {
+  color: #356344;
+}
+.customer-account-page .customer-order-bottom {
+  color: #66544c;
+}
+.customer-account-page .customer-order-bottom strong {
+  color: #4a211c;
+}
+.customer-account-page .customer-tracking-head,
+.customer-account-page .customer-tracking-head strong {
+  color: #4a211c;
+}
+.customer-account-page .customer-tracking-steps li {
+  color: #66544c;
+}
+.customer-account-page .customer-tracking-steps li.is-complete {
+  color: #245b3e;
+}
+.customer-account-page .customer-tracking-carrier span,
+.customer-account-page .customer-tracking-history small {
+  color: #66544c;
+}
+.customer-account-page .customer-tracking-carrier strong,
+.customer-account-page .customer-tracking-history strong {
+  color: #4a211c;
+}
+.customer-account-page .customer-tracking-history p,
+.customer-account-page .customer-tracking-note {
+  color: #66544c;
+}
+.customer-account-page .customer-tracking-carrier a {
+  color: #842329;
+}
+.customer-account-page .customer-test-attempts {
+  color: #4a211c;
+}
+.customer-account-page .customer-test-attempts summary,
+.customer-account-page .customer-test-attempts summary strong,
+.customer-account-page .customer-test-attempts summary small,
+.customer-account-page .customer-test-attempt,
+.customer-account-page .customer-test-attempt strong,
+.customer-account-page .customer-test-attempt small {
+  color: #4a211c;
+}
+.customer-account-page .customer-test-attempt-status {
+  color: #842329;
+}
+.customer-account-page .customer-test-attempt-bottom span {
+  color: #66544c;
+}
+.customer-account-page .customer-account-demo {
+  color: #4a211c;
+}
+.customer-account-page .customer-account-demo span {
+  color: #66544c;
+}
