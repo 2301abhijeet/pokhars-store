@@ -6762,3 +6762,57 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   font-size: 10px;
   letter-spacing: 0.05em;
 }
+
+
+/* Mithila artwork banner above the delivery-address section */
+.address-heritage-hero {
+  width: min(1080px, 86%);
+  height: clamp(330px, 36vw, 450px);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.address-heritage-art {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(42px, 7vw, 92px);
+}
+.address-heritage-text {
+  display: block;
+  width: min(39%, 390px);
+  height: auto;
+  object-fit: contain;
+  transform: rotate(-2deg);
+  transform-origin: center;
+}
+.address-heritage-house {
+  display: block;
+  width: min(34%, 365px);
+  height: auto;
+  object-fit: contain;
+}
+.address-page .addresses-content {
+  padding-top: 12px;
+}
+@media (max-width: 700px) {
+  .address-heritage-hero {
+    width: 90%;
+    height: 245px;
+  }
+  .address-heritage-art {
+    gap: 18px;
+  }
+  .address-heritage-text {
+    width: 48%;
+  }
+  .address-heritage-house {
+    width: 42%;
+  }
+  .address-page .addresses-content {
+    padding-top: 20px;
+  }
+}
