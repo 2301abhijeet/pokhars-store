@@ -329,7 +329,7 @@ export default function ProductDetailPage() {
           <span className="brand-mark">P</span><span className="brand-word">POKHAR’S</span><span className="brand-sub">MAKHANA WITH A MOOD</span>
         </Link>
         <nav className="main-nav product-detail-nav">
-          <Link href="/#flavours">Flavours</Link><Link href="/#story">Our story</Link><a href="mailto:officialpokhars@gmail.com">Contact</a>
+          <Link href="/#flavours">Flavours</Link><Link href="/#story">Our story</Link><Link href="/contact">Contact</Link>
         </nav>
         <AccountMenu />
         <Link className="product-detail-bag" href="/?openBag=1">{isDemoCatalogueMode ? "DEMO BAG ↗" : "YOUR BAG ↗"}</Link>
