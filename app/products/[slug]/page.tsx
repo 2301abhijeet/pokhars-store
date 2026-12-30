@@ -332,7 +332,7 @@ export default function ProductDetailPage() {
           <Link href="/#flavours">Flavours</Link><Link href="/#story">Our story</Link><Link href="/contact">Contact</Link>
         </nav>
         <AccountMenu />
-        <Link className="product-detail-bag" href="/?openBag=1">{isDemoCatalogueMode ? "DEMO BAG ↗" : "YOUR BAG ↗"}</Link>
+        <Link className="product-detail-bag" href="/?openBag=1">{isDemoCatalogueMode ? "Demo bag ↗" : "Your bag ↗"}</Link>
       </header>
 
       <section className="product-detail-main">
