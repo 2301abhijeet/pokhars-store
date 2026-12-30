@@ -21,8 +21,11 @@ export async function POST(request: Request) {
   const origin = request.headers.get("origin") || "";
   let originUrl: URL;
   try { originUrl = new URL(origin); } catch { return jsonError("Uploads are only available from the POKHAR’S staging storefront.", 403); }
-  if (originUrl.protocol !== "https:" || !/^pokhars-store-[a-z0-9-]+-2301abhijeets-projects\.vercel\.app$/i.test(originUrl.hostname)) {
-    return jsonError("Uploads are only available from the POKHAR’S staging storefront.", 403);
+  const hostname = originUrl.hostname.toLowerCase();
+  const isProductionStorefront = hostname === "pokhars-store.vercel.app";
+  const isVercelPreview = /^pokhars-store-[a-z0-9-]+-2301abhijeets-projects\.vercel\.app$/i.test(hostname);
+  if (originUrl.protocol !== "https:" || (!isProductionStorefront && !isVercelPreview)) {
+    return jsonError("Uploads are only available from an approved POKHAR’S storefront.", 403);
   }
 
   const token = randomUUID();
