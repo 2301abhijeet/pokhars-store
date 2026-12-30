@@ -106,177 +106,177 @@ export default function AccountPage() {
 
   return (
     <main className="site-shell customer-account-page">
-      <div className="announcement"><span>MADE IN BIHAR</span><b>✳</b><span>YOUR POKHAR’S ACCOUNT</span><b>✳</b><span>SNACK HAPPY</span></div>
+      <div className="announcement"><span>Made in Bihar</span><b>✳</b><span>Your POKHAR’S account</span><b>✳</b><span>Snack happy</span></div>
       <header className="site-header customer-account-header">
         <Link className="brand" href="/" aria-label="POKHAR’S home">
           <span className="brand-mark">P</span><span className="brand-word">POKHAR’S</span><span className="brand-sub">MAKHANA WITH A MOOD</span>
         </Link>
         <nav className="customer-account-nav">
-          <Link href="/account/addresses">DELIVERY ADDRESSES</Link>
-          <Link href="/">BACK TO SHOP ↗</Link>
+          <Link href="/account/addresses">Delivery addresses</Link>
+          <Link href="/">Back to shop ↗</Link>
         </nav>
         <AccountMenu />
       </header>
 
-      <section className="customer-account-content">
-        <div className="customer-account-heading">
-          <div><p className="section-kicker">YOUR ACCOUNT</p><h1>Good to see <span>you.</span></h1>
-            <p>Keep your delivery details close and see your POKHAR’S orders in one place.</p>
-          </div>
-        </div>
-
+      <section className="customer-account-content customer-account-dashboard">
         {authLoading ? (
           <div className="customer-account-empty">Checking your account…</div>
         ) : !user ? (
           <div className="customer-account-empty">
             <span className="customer-account-icon">P</span>
-            <h2>Sign in to view your account.</h2>
-            <p>Open the Sign In control above and continue securely with Google. Your orders and saved addresses are private to your account.</p>
+            <h2>Sign in to view your orders.</h2>
+            <p>Your order history and saved delivery addresses are private to your POKHAR’S account.</p>
           </div>
         ) : (
-          <>
-            <section className="customer-profile-card">
-              <div className="customer-profile-avatar">
-                {user.photoURL ? <img src={user.photoURL} alt="" /> : <span>{(user.displayName || user.email || "P").slice(0, 1).toUpperCase()}</span>}
+          <div className="customer-account-layout">
+            <aside className="customer-account-sidebar" aria-label="Account navigation">
+              <div className="customer-sidebar-identity">
+                <span className="customer-sidebar-avatar">{(user.displayName || user.email || "P").slice(0, 1).toUpperCase()}</span>
+                <strong>{user.displayName || "POKHAR’S customer"}</strong>
+                <small>{user.phoneNumber || user.email || "Signed in to POKHAR’S"}</small>
               </div>
-              <div className="customer-profile-copy">
-                <p className="customer-profile-kicker">SIGNED IN AS</p>
-                <h2>{user.displayName || "POKHAR’S customer"}</h2>
-                <p>{user.email || "Google account connected"}</p>
-              </div>
-              <Link className="customer-profile-link" href="/account/addresses">MANAGE ADDRESSES ↗</Link>
-            </section>
+              <nav className="customer-sidebar-nav">
+                <Link href="/account/addresses" className="customer-sidebar-link">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z"/><path d="M9 21v-7h6v7"/></svg>
+                  <span>My addresses</span>
+                </Link>
+                <a href="#order-history" className="customer-sidebar-link is-active" aria-current="page">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+                  <span>My orders</span>
+                </a>
+              </nav>
+            </aside>
 
-            {isDemoCatalogueMode && (
-              <div className="demo-store-banner customer-account-demo" role="note">
-                <strong>DEMO STORE · TEST PAYMENTS ONLY</strong>
-                <span>Sample products can be used for Razorpay Test Mode simulations only. Demo orders are not dispatched, do not reduce stock and are excluded from live sales.</span>
+            <section className="customer-orders-panel" id="order-history">
+              <div className="customer-orders-panel-heading">
+                <div>
+                  <p className="section-kicker">Your snack journey</p>
+                  <h1>Order history</h1>
+                </div>
+                <div className="customer-orders-actions">
+                  <span>{visibleOrders.length} order{visibleOrders.length === 1 ? "" : "s"}</span>
+                  <button type="button" className="customer-orders-refresh" disabled={ordersLoading} onClick={() => setRefreshKey((current) => current + 1)}>{ordersLoading ? "Refreshing…" : "Refresh status ↻"}</button>
+                </div>
               </div>
-            )}
 
-            <div className="customer-orders-heading">
-              <div><p className="section-kicker">YOUR SNACK JOURNEY</p><h2>Order history</h2></div>
-              <div className="customer-orders-actions"><span>{visibleOrders.length} ORDER{visibleOrders.length === 1 ? "" : "S"}</span><button type="button" className="customer-orders-refresh" disabled={ordersLoading} onClick={() => setRefreshKey((current) => current + 1)}>{ordersLoading ? "REFRESHING…" : "REFRESH STATUS ↻"}</button></div>
-            </div>
-
-            {error && <p className="customer-account-error" role="alert">{error}</p>}
-            {ordersLoading ? (
-              <div className="customer-account-empty">Loading your orders…</div>
-            ) : visibleOrders.length === 0 ? (
-              <div className="customer-account-empty">
-                <span className="customer-account-icon">✳</span>
-                <h2>No active or completed orders yet.</h2>
-                <p>{isDemoCatalogueMode ? "Your sample bag is ready to explore. Expired demo attempts are kept separately below for your reference." : "Once you place your first order, its status and details will appear here."}</p>
-                <Link className="address-primary-button" href="/">Explore Flavours ↗</Link>
-              </div>
-            ) : (
-              <div className="customer-orders-list">
-                {visibleOrders.map((order) => (
-                  <article className="customer-order-card" key={order.id}>
-                    <div className="customer-order-top">
-                      <div><p className="customer-order-kicker">ORDER NUMBER</p><h3>{order.orderNumber}</h3><span>{dateLabel(order.createdAt)}</span></div>
-                      <div className="customer-order-status"><span className={"customer-order-status-dot status-" + order.status} />{order.demoOrder ? (order.paymentStatus === "paid" ? "Demo payment complete" : statusLabel(order.status)) : statusLabel(order.status)}</div>
-                    </div>
-                    {order.demoOrder && (
-                      <div className="demo-store-banner customer-account-demo" role="note">
-                        <strong>DEMO TEST ORDER · NOT FOR DELIVERY</strong>
-                        <span>This payment is a test simulation only. No physical product will be packed or shipped.</span>
-                      </div>
-                    )}
-                    <section className="customer-tracking">
-                      <div className="customer-tracking-head"><span>{order.demoOrder ? "TEST PAYMENT RECORD" : "DELIVERY PROGRESS"}</span><strong>{order.demoOrder && order.paymentStatus === "paid" ? "Test payment captured" : statusLabel(order.status)}</strong></div>
-                      {order.status === "cancelled" || order.status === "refunded" || order.status === "expired" ? (
-                        <p className="customer-tracking-note">This order is {statusLabel(order.status).toLowerCase()}.</p>
-                      ) : (
-                        <ol className="customer-tracking-steps">
-                          {(["confirmed", "processing", "shipped", "delivered"] as const).map((step, index) => {
-                            const steps = ["confirmed", "processing", "shipped", "delivered"];
-                            const currentIndex = steps.indexOf(order.status);
-                            const done = currentIndex >= index;
-                            return <li className={done ? "is-complete" : ""} key={step}><span className="customer-tracking-step-dot">{done ? "✓" : index + 1}</span><span>{statusLabel(step)}</span></li>;
-                          })}
-                        </ol>
-                      )}
-                      {(order.shippingZoneName || order.deliveryMinDays !== null || order.shippingPaise > 0) && (
-                        <div className="customer-tracking-carrier">
-                          {order.shippingZoneName && <div><span>DELIVERY ZONE</span><strong>{order.shippingZoneName}</strong></div>}
-                          <div><span>SHIPPING CHARGE</span><strong>{money(order.shippingPaise)}</strong></div>
-                          {order.deliveryMinDays !== null && order.deliveryMaxDays !== null && <div><span>ESTIMATED DELIVERY</span><strong>{order.deliveryMinDays}–{order.deliveryMaxDays} days</strong></div>}
+              {isDemoCatalogueMode && (
+                <div className="demo-store-banner customer-account-demo" role="note">
+                  <strong>Demo store · Test payments only</strong>
+                  <span>Sample products are for Razorpay Test Mode simulations. Demo orders are not dispatched and are excluded from live sales.</span>
+                </div>
+              )}
+              {error && <p className="customer-account-error" role="alert">{error}</p>}
+              {ordersLoading ? (
+                <div className="customer-account-empty">Loading your orders…</div>
+              ) : visibleOrders.length === 0 ? (
+                <div className="customer-account-empty customer-orders-empty">
+                  <span className="customer-account-icon">✳</span>
+                  <h2>No orders yet</h2>
+                  <p>Your POKHAR’S orders will appear here once you place your first order.</p>
+                  <Link className="address-primary-button" href="/">Explore flavours ↗</Link>
+                </div>
+              ) : (
+                <div className="customer-orders-list">
+                  {visibleOrders.map((order) => {
+                    const cancelled = ["cancelled", "refunded", "expired", "failed"].includes(order.status);
+                    const displayStatus = order.demoOrder && order.paymentStatus === "paid" ? "Demo payment complete" : statusLabel(order.status);
+                    return (
+                      <article className="customer-order-card" key={order.id}>
+                        <div className="customer-order-summary">
+                          <span className={"customer-order-result-icon " + (cancelled ? "is-cancelled" : "is-success")} aria-hidden="true">
+                            {cancelled ? "×" : "✓"}
+                          </span>
+                          <div className="customer-order-summary-copy">
+                            <h2>{displayStatus}</h2>
+                            <p>{money(order.totalPaise)} <span>·</span> {dateLabel(order.createdAt)}</p>
+                            <small>Order {order.orderNumber}</small>
+                          </div>
+                          <span className={"customer-order-status-pill " + (cancelled ? "is-cancelled" : "is-success")}>{statusLabel(order.status)}</span>
                         </div>
-                      )}
-                      {(order.carrier || order.trackingNumber) && (
-                        <div className="customer-tracking-carrier">
-                          <div><span>COURIER</span><strong>{order.carrier || "Courier partner"}</strong></div>
-                          <div><span>TRACKING NUMBER</span><strong>{order.trackingNumber || "Pending"}</strong></div>
-                          {order.trackingUrl && <a href={order.trackingUrl} target="_blank" rel="noreferrer">TRACK SHIPMENT ↗</a>}
-                        </div>
-                      )}
-                      {order.statusHistory.length > 0 && (
-                        <div className="customer-tracking-history">
-                          {order.statusHistory.slice().reverse().map((event, index) => (
-                            <div key={event.status + "-" + event.occurredAt + "-" + index}>
-                              <span className="customer-history-dot" />
-                              <div><strong>{event.event === "tracking_updated" ? "Tracking details updated" : statusLabel(event.status)}</strong>{event.note && <p>{event.note}</p>}<small>{dateLabel(event.occurredAt)}</small></div>
+                        {order.demoOrder && (
+                          <div className="demo-store-banner customer-account-demo" role="note">
+                            <strong>Demo test order · Not for delivery</strong>
+                            <span>This payment is a test simulation only. No physical product will be packed or shipped.</span>
+                          </div>
+                        )}
+                        <div className="customer-order-items">
+                          {order.items.map((item, index) => (
+                            <div className="customer-order-item" key={item.productId + "-" + index}>
+                              <span className="customer-order-item-symbol" aria-hidden="true">✳</span>
+                              <span className="customer-order-item-name">{item.name} <small>× {item.quantity}</small></span>
+                              <strong>{money(item.lineTotalPaise)}</strong>
                             </div>
                           ))}
                         </div>
-                      )}
-                    </section>
-                    <div className="customer-order-items">
-                      {order.items.map((item, index) => (
-                        <div className="customer-order-item" key={item.productId + "-" + index}>
-                          <span>{item.name} × {item.quantity}</span><strong>{money(item.lineTotalPaise)}</strong>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="customer-order-bottom">
-                      <span>{order.demoOrder ? "DEMO TEST PAYMENT · NO DELIVERY" : order.paymentMode === "test" ? "TEST PAYMENT" : order.paymentStatus.toUpperCase()}</span>
-                      <strong>{money(order.totalPaise)}</strong>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            )}
-
-            {testAttempts.length > 0 && (
-              <details className="customer-test-attempts">
-                <summary>
-                  <span>
-                    <strong>Test attempts</strong>
-                    <small>Expired or unsuccessful demo checkouts · kept for your records</small>
-                  </span>
-                  <span className="customer-test-attempt-count">{testAttempts.length}</span>
-                </summary>
-                <div className="customer-test-attempt-list">
-                  {testAttempts.map((order) => (
-                    <article className="customer-test-attempt" key={order.id}>
-                      <div className="customer-test-attempt-top">
-                        <div>
-                          <span className="customer-order-kicker">TEST ORDER</span>
-                          <strong>{order.orderNumber}</strong>
-                          <small>{dateLabel(order.createdAt)}</small>
-                        </div>
-                        <span className="customer-test-attempt-status">{statusLabel(order.status)}</span>
-                      </div>
-                      <div className="customer-test-attempt-items">
-                        {order.items.map((item, index) => (
-                          <span key={item.productId + "-attempt-" + index}>{item.name} × {item.quantity}</span>
-                        ))}
-                      </div>
-                      <div className="customer-test-attempt-bottom">
-                        <span>Not charged · No delivery · Stock unchanged</span>
-                        <strong>{money(order.totalPaise)}</strong>
-                      </div>
-                    </article>
-                  ))}
+                        <details className="customer-order-details">
+                          <summary><span>View order details</span><span aria-hidden="true">＋</span></summary>
+                          <section className="customer-tracking">
+                            <div className="customer-tracking-head"><span>{order.demoOrder ? "Test payment record" : "Delivery progress"}</span><strong>{order.demoOrder && order.paymentStatus === "paid" ? "Test payment captured" : statusLabel(order.status)}</strong></div>
+                            {cancelled ? (
+                              <p className="customer-tracking-note">This order is {statusLabel(order.status).toLowerCase()}.</p>
+                            ) : (
+                              <ol className="customer-tracking-steps">
+                                {(["confirmed", "processing", "shipped", "delivered"] as const).map((step, index) => {
+                                  const steps = ["confirmed", "processing", "shipped", "delivered"];
+                                  const currentIndex = steps.indexOf(order.status);
+                                  const done = currentIndex >= index;
+                                  return <li className={done ? "is-complete" : ""} key={step}><span className="customer-tracking-step-dot">{done ? "✓" : index + 1}</span><span>{statusLabel(step)}</span></li>;
+                                })}
+                              </ol>
+                            )}
+                            {(order.shippingZoneName || order.deliveryMinDays !== null || order.shippingPaise > 0) && (
+                              <div className="customer-tracking-carrier">
+                                {order.shippingZoneName && <div><span>Delivery zone</span><strong>{order.shippingZoneName}</strong></div>}
+                                <div><span>Shipping charge</span><strong>{money(order.shippingPaise)}</strong></div>
+                                {order.deliveryMinDays !== null && order.deliveryMaxDays !== null && <div><span>Estimated delivery</span><strong>{order.deliveryMinDays}–{order.deliveryMaxDays} days</strong></div>}
+                              </div>
+                            )}
+                            {(order.carrier || order.trackingNumber) && (
+                              <div className="customer-tracking-carrier">
+                                <div><span>Courier</span><strong>{order.carrier || "Courier partner"}</strong></div>
+                                <div><span>Tracking number</span><strong>{order.trackingNumber || "Pending"}</strong></div>
+                                {order.trackingUrl && <a href={order.trackingUrl} target="_blank" rel="noreferrer">Track shipment ↗</a>}
+                              </div>
+                            )}
+                            {order.statusHistory.length > 0 && (
+                              <div className="customer-tracking-history">
+                                {order.statusHistory.slice().reverse().map((event, index) => (
+                                  <div key={event.status + "-" + event.occurredAt + "-" + index}>
+                                    <span className="customer-history-dot" />
+                                    <div><strong>{event.event === "tracking_updated" ? "Tracking details updated" : statusLabel(event.status)}</strong>{event.note && <p>{event.note}</p>}<small>{dateLabel(event.occurredAt)}</small></div>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </section>
+                          <div className="customer-order-details-total"><span>Order total</span><strong>{money(order.totalPaise)}</strong></div>
+                          <p className="customer-order-payment-note">{order.demoOrder ? "Demo test payment · No delivery" : order.paymentMode === "test" ? "Test payment" : order.paymentStatus.toUpperCase()}</p>
+                        </details>
+                      </article>
+                    );
+                  })}
                 </div>
-              </details>
-            )}
-          </>
+              )}
+
+              {testAttempts.length > 0 && (
+                <details className="customer-test-attempts">
+                  <summary><span><strong>Test attempts</strong><small>Expired or unsuccessful demo checkouts · kept for your records</small></span><span className="customer-test-attempt-count">{testAttempts.length}</span></summary>
+                  <div className="customer-test-attempt-list">
+                    {testAttempts.map((order) => (
+                      <article className="customer-test-attempt" key={order.id}>
+                        <div className="customer-test-attempt-top"><div><span className="customer-order-kicker">Test order</span><strong>{order.orderNumber}</strong><small>{dateLabel(order.createdAt)}</small></div><span className="customer-test-attempt-status">{statusLabel(order.status)}</span></div>
+                        <div className="customer-test-attempt-items">{order.items.map((item, index) => <span key={item.productId + "-attempt-" + index}>{item.name} × {item.quantity}</span>)}</div>
+                        <div className="customer-test-attempt-bottom"><span>Not charged · No delivery · Stock unchanged</span><strong>{money(order.totalPaise)}</strong></div>
+                      </article>
+                    ))}
+                  </div>
+                </details>
+              )}
+            </section>
+          </div>
         )}
       </section>
-
-      <footer className="site-footer address-footer"><div className="footer-bottom"><span>© {new Date().getFullYear()} POKHAR’S. ALL RIGHTS RESERVED.</span><Link href="/">BACK TO SHOP ↑</Link></div></footer>
+      <footer className="site-footer address-footer"><div className="footer-bottom"><span>© {new Date().getFullYear()} POKHAR’S. All rights reserved.</span><Link href="/">Back to shop ↑</Link></div></footer>
     </main>
   );
 }
