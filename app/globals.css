@@ -6599,7 +6599,10 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 .address-page .addresses-empty p {
   color: #66544c;
 }
-.address-page .saved-address-card,
+.address-page .saved-address-card {
+  color: #4a211c;
+  background: #fffaf0;
+}
 .address-page .address-form-card {
   color: #4a211c;
 }
