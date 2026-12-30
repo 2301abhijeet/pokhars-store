@@ -23,6 +23,12 @@ type AdminOrder = {
   carrier?: string; trackingNumber?: string; trackingUrl?: string;
 };
 type Coupon = { id: string; code: string; discountType: "percent" | "fixed"; discountValue: number; isActive: boolean; minOrderPaise?: number; maxDiscountPaise?: number | null; usageLimit?: number | null; usedCount?: number; reservedCount?: number; startsAt?: string | null; expiresAt?: string | null };
+type AdminReview = {
+  id: string; productSlug?: string; rating?: number; content?: string; displayName?: string;
+  email?: string; anonymous?: boolean; media?: Array<{ url: string; type: "image" | "video" }>;
+  youtubeUrl?: string | null; status?: "pending" | "approved" | "rejected";
+  moderationNote?: string | null; createdAt?: unknown;
+};
 type ShippingZoneForm = {
   id: string;
   name: string;
@@ -96,7 +102,12 @@ export default function AdminPage() {
   const [products, setProducts] = useState<AdminProduct[]>([]);
   const [orders, setOrders] = useState<AdminOrder[]>([]);
   const [coupons, setCoupons] = useState<Coupon[]>([]);
-  const [tab, setTab] = useState<"overview" | "products" | "inventory" | "orders" | "shipping" | "coupons">("overview");
+  const [reviews, setReviews] = useState<AdminReview[]>([]);
+  const [reviewStatus, setReviewStatus] = useState<"pending" | "approved" | "rejected" | "all">("pending");
+  const [reviewsLoading, setReviewsLoading] = useState(false);
+  const [reviewActionId, setReviewActionId] = useState<string | null>(null);
+  const [reviewNotes, setReviewNotes] = useState<Record<string, string>>({});
+  const [tab, setTab] = useState<"overview" | "products" | "inventory" | "orders" | "reviews" | "shipping" | "coupons">("overview");
   const [shippingForm, setShippingForm] = useState<ShippingForm>(blankShippingForm);
   const [productForm, setProductForm] = useState<ProductForm>(blankProduct);
   const [galleryUrlsText, setGalleryUrlsText] = useState("");
@@ -159,6 +170,43 @@ export default function AdminPage() {
   }, [api]);
 
   useEffect(() => { if (!loading && user) void loadData(); else if (!user) setAuthorized(false); }, [loading, user, loadData]);
+
+  const loadReviews = useCallback(async () => {
+    setReviewsLoading(true);
+    setError(null);
+    try {
+      const result = await api("/api/admin/product-reviews?status=" + reviewStatus);
+      setReviews(Array.isArray(result.reviews) ? result.reviews as AdminReview[] : []);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Customer reviews could not be loaded.");
+    } finally {
+      setReviewsLoading(false);
+    }
+  }, [api, reviewStatus]);
+
+  useEffect(() => {
+    if (authorized && tab === "reviews") void loadReviews();
+  }, [authorized, tab, loadReviews]);
+
+  async function moderateReview(review: AdminReview, status: "approved" | "rejected") {
+    const action = status === "approved" ? "approve" : "reject";
+    if (!window.confirm("Are you sure you want to " + action + " this customer review?")) return;
+    setReviewActionId(review.id);
+    setError(null);
+    setNotice(null);
+    try {
+      await api("/api/admin/product-reviews", {
+        method: "PATCH",
+        body: JSON.stringify({ reviewId: review.id, status, moderationNote: reviewNotes[review.id] ?? "" }),
+      });
+      setNotice("Review " + status + ".");
+      await loadReviews();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Review moderation failed.");
+    } finally {
+      setReviewActionId(null);
+    }
+  }
 
   const lowStock = products.filter((product) => product.stockQuantity <= 5);
   // Keep unpaid demo checkout attempts in the admin audit trail, but out of
@@ -458,7 +506,7 @@ export default function AdminPage() {
   }
 
   const tabs = useMemo(() => [
-    ["overview", "Overview"], ["products", "Products"], ["inventory", `Inventory${lowStock.length ? ` · ${lowStock.length}` : ""}`], ["orders", "Orders"], ["shipping", "Shipping"], ["coupons", "Coupons"],
+    ["overview", "Overview"], ["products", "Products"], ["inventory", `Inventory${lowStock.length ? ` · ${lowStock.length}` : ""}`], ["orders", "Orders"], ["reviews", "Customer Reviews"], ["shipping", "Shipping"], ["coupons", "Coupons"],
   ] as const, [lowStock.length]);
 
   if (loading || checking) return <main className="admin-gate"><div className="admin-gate-card"><span className="admin-mark">P</span><p>Checking secure access…</p></div></main>;
@@ -585,6 +633,38 @@ export default function AdminPage() {
             </details>
           )}
         </>}
+        {tab === "reviews" && <section className="admin-review-section">
+          <div className="admin-panel">
+            <div className="admin-panel-heading">
+              <div><p className="admin-eyebrow">CUSTOMER FEEDBACK</p><h2>Review moderation</h2><small>Check the written feedback and attached media before publishing.</small></div>
+              <button className="admin-secondary" type="button" onClick={() => void loadReviews()} disabled={reviewsLoading}>{reviewsLoading ? "Loading…" : "Refresh reviews"}</button>
+            </div>
+            <div className="admin-review-filters" role="group" aria-label="Filter customer reviews">
+              {(["pending", "approved", "rejected", "all"] as const).map((status) => <button type="button" key={status} className={reviewStatus === status ? "selected" : ""} onClick={() => setReviewStatus(status)}>{status === "all" ? "All reviews" : status[0].toUpperCase() + status.slice(1)}</button>)}
+            </div>
+            {reviewsLoading ? <EmptyState>Loading customer reviews…</EmptyState> : reviews.length === 0 ? <EmptyState>No {reviewStatus === "all" ? "" : reviewStatus + " "}reviews found.</EmptyState> : (
+              <div className="admin-review-list">
+                {reviews.map((review) => <article className="admin-review-card" key={review.id}>
+                  <div className="admin-review-card-top">
+                    <div><p className="admin-eyebrow">{review.productSlug || "Product review"}</p><h3>{review.anonymous ? "Anonymous customer" : review.displayName || "Customer"}</h3><small>{review.email || "Email unavailable"} · {dateLabel(review.createdAt)}</small></div>
+                    <div className="admin-review-status"><strong>{"★".repeat(Math.max(0, Math.min(5, Number(review.rating) || 0)))}</strong><span className={"admin-pill " + (review.status === "approved" ? "green" : review.status === "rejected" ? "muted" : "amber")}>{review.status || "pending"}</span></div>
+                  </div>
+                  <p className="admin-review-copy">{review.content || "No written feedback."}</p>
+                  {review.media && review.media.length > 0 && <div className="admin-review-media-grid">{review.media.map((media, index) => <a className="admin-review-media" href={media.url} target="_blank" rel="noreferrer" key={media.url + index} aria-label={"Open full " + media.type + " " + (index + 1)}>{media.type === "video" ? <video src={media.url} controls preload="metadata" /> : <img src={media.url} alt={"Customer review media " + (index + 1)} />}{media.type === "image" && <span>Open full image ↗</span>}</a>)}</div>}
+                  {review.youtubeUrl && <p className="admin-review-youtube"><a href={review.youtubeUrl} target="_blank" rel="noreferrer">Open customer YouTube video ↗</a></p>}
+                  {review.moderationNote && <p className="admin-review-note">Previous note: {review.moderationNote}</p>}
+                  <label className="admin-review-note-field">Moderation note (optional)
+                    <textarea rows={2} maxLength={500} value={reviewNotes[review.id] ?? ""} onChange={(event) => setReviewNotes((current) => ({ ...current, [review.id]: event.target.value }))} placeholder="Internal note for this moderation decision" />
+                  </label>
+                  <div className="admin-review-actions">
+                    {review.status !== "approved" && <button type="button" className="admin-primary" disabled={reviewActionId === review.id} onClick={() => void moderateReview(review, "approved")}>{reviewActionId === review.id ? "Saving…" : "Approve review"}</button>}
+                    {review.status !== "rejected" && <button type="button" className="admin-secondary" disabled={reviewActionId === review.id} onClick={() => void moderateReview(review, "rejected")}>{reviewActionId === review.id ? "Saving…" : "Reject review"}</button>}
+                  </div>
+                </article>)}
+              </div>
+            )}
+          </div>
+        </section>}
         {tab === "shipping" && (
           <div className="admin-products-layout shipping-admin-layout">
             <section className="admin-panel admin-form-panel">

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { CommunityMediaGallery } from "@/components/store/community-media-gallery";
 import { useParams, useSearchParams } from "next/navigation";
 
@@ -16,11 +17,22 @@ const reviews = [
 ];
 
 export default function ProductReviewsPage() {
+  const [ratingFilter, setRatingFilter] = useState<"all" | "1" | "2" | "3" | "4" | "5">("all");
+  const [sortOrder, setSortOrder] = useState<"recent" | "highest" | "lowest">("recent");
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [sortOpen, setSortOpen] = useState(false);
+  const [showAllReviews, setShowAllReviews] = useState(false);
   const params = useParams<{ slug: string }>();
   const search = useSearchParams();
   const slug = params.slug;
   const selected = Math.max(1, Math.min(reviews.length, Number(search.get("review")) || 1));
   const selectedReview = reviews[selected - 1];
+  const visibleReviews = reviews
+    .filter((review) => ratingFilter === "all" || review.stars === Number(ratingFilter))
+    .slice()
+    .sort((a, b) => sortOrder === "highest" ? b.stars - a.stars : sortOrder === "lowest" ? a.stars - b.stars : 0);
+  const displayedReviews = showAllReviews ? visibleReviews : visibleReviews.slice(0, 3);
+  const hasMoreReviews = visibleReviews.length > 3;
   const productName = decodeURIComponent(slug).replace(/-/g, " ").replace(/\\b\\w/g, (letter) => letter.toUpperCase());
   const counts = [0, 0, 0, 2, 6];
   return (
@@ -52,12 +64,36 @@ export default function ProductReviewsPage() {
             <p>This sample entry demonstrates how a customer review will appear on the POKHAR’S product page. Verified reviews can be shown here once customer review collection is enabled.</p>
             <div className="product-review-featured-footer"><span>Review {selected} of 8</span><Link href={"/products/" + encodeURIComponent(slug)}>Explore this flavour ↗</Link></div>
           </article>
-          <div className="product-review-list-heading"><h3>All feedback</h3><span>Newest first</span></div>
+          <div className="product-review-list-heading">
+            <h3>All feedback</h3>
+            <div className="product-review-list-tools">
+              <div className="product-review-menu-wrap">
+                <button className={"product-review-list-tool" + (ratingFilter !== "all" ? " is-active" : "")} type="button" aria-label="Filter reviews by rating" aria-expanded={filterOpen} onClick={() => { setFilterOpen((open) => !open); setSortOpen(false); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.2 7.1v5.2l-3.6 1.8v-7L4 5Z" /></svg><span>Filter</span></button>
+                {filterOpen && <div className="product-review-dropdown product-review-detail-dropdown" role="menu" aria-label="Filter by rating">
+                  <button type="button" role="menuitemradio" aria-checked={ratingFilter === "all"} className={ratingFilter === "all" ? "is-selected" : ""} onClick={() => { setRatingFilter("all"); setFilterOpen(false); }}>All ratings {ratingFilter === "all" && <b>✓</b>}</button>
+                  {[5,4,3,2,1].map((rating) => <button type="button" role="menuitemradio" aria-checked={ratingFilter === String(rating)} className={ratingFilter === String(rating) ? "is-selected" : ""} key={rating} onClick={() => { setRatingFilter(String(rating) as typeof ratingFilter); setFilterOpen(false); }}><span>{"★".repeat(rating)}{"☆".repeat(5-rating)}</span>{ratingFilter === String(rating) && <b>✓</b>}</button>)}
+                </div>}
+              </div>
+              <div className="product-review-menu-wrap">
+                <button className={"product-review-list-tool" + (sortOrder !== "recent" ? " is-active" : "")} type="button" aria-label="Sort reviews" aria-expanded={sortOpen} onClick={() => { setSortOpen((open) => !open); setFilterOpen(false); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v15m0 0-3-3m3 3 3-3M16 20V5m0 0-3 3m3-3 3 3" /></svg><span>Sort</span></button>
+                {sortOpen && <div className="product-review-dropdown product-review-detail-dropdown" role="menu" aria-label="Sort reviews">
+                  {([["recent","Newest first"],["highest","Highest rating"],["lowest","Lowest rating"]] as const).map(([value,label]) => <button type="button" role="menuitemradio" aria-checked={sortOrder === value} className={sortOrder === value ? "is-selected" : ""} key={value} onClick={() => { setSortOrder(value); setSortOpen(false); }}>{label}{sortOrder === value && <b>✓</b>}</button>)}
+                </div>}
+              </div>
+              <span className="product-review-count">{visibleReviews.length} of {reviews.length} reviews</span>
+            </div>
+          </div>
           <div className="product-review-list">
-            {reviews.map((review,index) => <Link className={"product-review-list-item" + (index + 1 === selected ? " is-selected" : "")} href={"/products/" + encodeURIComponent(slug) + "/reviews?review=" + (index + 1)} key={review.initials}>
-              <span className="product-review-avatar">{review.initials}</span><div className="product-review-list-main"><div className="product-review-list-meta"><strong>A sample customer</strong><span>DEMO</span></div><div className="product-review-list-stars">{"★".repeat(review.stars)}{"☆".repeat(5-review.stars)}</div><p>{review.quote}</p><small>{review.detail} · Sample review {index + 1}</small></div><span className="product-review-list-chevron">›</span>
+            {displayedReviews.map((review) => <Link className={"product-review-list-item" + (reviews.indexOf(review) + 1 === selected ? " is-selected" : "")} href={"/products/" + encodeURIComponent(slug) + "/reviews?review=" + (reviews.indexOf(review) + 1)} key={review.initials}>
+              <span className="product-review-avatar">{review.initials}</span><div className="product-review-list-main"><div className="product-review-list-meta"><strong>A sample customer</strong><span>DEMO</span></div><div className="product-review-list-stars">{"★".repeat(review.stars)}{"☆".repeat(5-review.stars)}</div><p>{review.quote}</p><small>{review.detail} · Sample review {reviews.indexOf(review) + 1}</small></div><span className="product-review-list-chevron">›</span>
             </Link>)}
           </div>
+          {hasMoreReviews && <div className="product-review-see-all-wrap">
+            <button className="product-review-see-all" type="button" onClick={() => setShowAllReviews((show) => !show)} aria-expanded={showAllReviews}>
+              {showAllReviews ? "Show fewer reviews" : "See all reviews"}
+              <span aria-hidden="true">{showAllReviews ? "⌃" : "›"}</span>
+            </button>
+          </div>}
         </section>
         <CommunityMediaGallery
           title="Customer photos and videos"

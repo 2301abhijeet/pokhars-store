@@ -14,7 +14,7 @@ import type { Product } from "@/lib/products";
 
 const isDemoCatalogueMode = process.env.NEXT_PUBLIC_CATALOGUE_DEMO_MODE === "true";
 
-type ReviewCard = { id?: string; initials: string; quote: string; detail: string; stars: number; displayName?: string };
+type ReviewCard = { id?: string; initials: string; quote: string; detail: string; stars: number; displayName?: string; createdAt?: string | null; media?: Array<{ url: string; type: "image" | "video" }>; helpfulCount?: number };
 type LiveProductReview = ReviewCard & { id: string; displayName: string; createdAt?: string | null; media?: Array<{ url: string; type: "image" | "video" }> };
 
 const sampleReviews: ReviewCard[] = [
@@ -59,7 +59,7 @@ function publicDescription(value: string | undefined): string | null {
 export default function ProductDetailPage() {
   const params = useParams<{ slug: string }>();
   const slug = params.slug;
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, signInWithGoogle } = useAuth();
   const [products, setProducts] = useState<Product[]>([]);
   const [catalogueReady, setCatalogueReady] = useState(false);
   const [catalogueError, setCatalogueError] = useState<string | null>(null);
@@ -70,11 +70,18 @@ export default function ProductDetailPage() {
   const [cartError, setCartError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  const [productAddedToBag, setProductAddedToBag] = useState(false);
+  const [productCartOpen, setProductCartOpen] = useState(false);
+  const [productCouponInput, setProductCouponInput] = useState("");
+  const [productCouponMessage, setProductCouponMessage] = useState<string | null>(null);
   const [selectedQuantity, setSelectedQuantity] = useState(1);
   const reviewsTrackRef = useRef<HTMLDivElement>(null);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
-  const [reviewFilter, setReviewFilter] = useState<"all" | "5" | "4">("all");
-  const [reviewSort, setReviewSort] = useState<"featured" | "rating">("featured");
+  const [openProductDetailSection, setOpenProductDetailSection] = useState<string | null>(null);
+  const [reviewFilter, setReviewFilter] = useState<"all" | "1" | "2" | "3" | "4" | "5">("all");
+  const [reviewSort, setReviewSort] = useState<"recent" | "highest" | "lowest" | "pictures" | "picturesFirst" | "videosFirst" | "helpful">("recent");
+  const [reviewFilterOpen, setReviewFilterOpen] = useState(false);
+  const [reviewSortOpen, setReviewSortOpen] = useState(false);
   const [realReviews, setRealReviews] = useState<LiveProductReview[]>([]);
   const slideReviews = (direction: "next" | "previous") => {
     const track = reviewsTrackRef.current;
@@ -138,7 +145,7 @@ export default function ProductDetailPage() {
       .then((data) => {
         if (!active) return;
         const reviews = Array.isArray(data.reviews) ? data.reviews : [];
-        setRealReviews(reviews.map((review: { id: string; rating: number; content: string; displayName: string; createdAt?: string | null; media?: Array<{ url: string; type: "image" | "video" }> }) => ({
+        setRealReviews(reviews.map((review: { id: string; rating: number; content: string; displayName: string; createdAt?: string | null; media?: Array<{ url: string; type: "image" | "video" }>; helpfulCount?: number }) => ({
           id: review.id,
           initials: String(review.displayName || "Customer").trim().slice(0, 2).toUpperCase(),
           quote: String(review.content || ""),
@@ -147,6 +154,7 @@ export default function ProductDetailPage() {
           displayName: String(review.displayName || "Customer"),
           createdAt: review.createdAt ?? null,
           media: Array.isArray(review.media) ? review.media : [],
+          helpfulCount: Number(review.helpfulCount) || 0,
         })));
       })
       .catch(() => { if (active) setRealReviews([]); });
@@ -212,8 +220,9 @@ export default function ProductDetailPage() {
         window.localStorage.setItem("pokhars-cart-v1", JSON.stringify(guest));
       }
       setCartQuantity(nextQuantity);
+      setProductAddedToBag(true);
       setFeedback(String(selectedQuantity) + (selectedQuantity === 1 ? " pack added to your bag." : " packs added to your bag."));
-      if (buyNow) window.location.href = "/?openBag=1";
+      if (buyNow) setProductCartOpen(true);
     } catch (cause) {
       setCartError(cause instanceof Error ? cause.message : "This product could not be added to your bag.");
     } finally {
@@ -263,8 +272,17 @@ export default function ProductDetailPage() {
   const reviewSource: ReviewCard[] = realReviews.length > 0 ? realReviews : sampleReviews;
   const visibleReviews = reviewSource
     .filter((review) => reviewFilter === "all" || String(review.stars) === reviewFilter)
+    .filter((review) => reviewSort !== "pictures" || Boolean(review.media?.some((item) => item.type === "image")))
     .slice()
-    .sort((a, b) => reviewSort === "rating" ? b.stars - a.stars : 0);
+    .sort((a, b) => {
+      if (reviewSort === "highest") return b.stars - a.stars;
+      if (reviewSort === "lowest") return a.stars - b.stars;
+      if (reviewSort === "picturesFirst") return Number(Boolean(b.media?.some((item) => item.type === "image"))) - Number(Boolean(a.media?.some((item) => item.type === "image")));
+      if (reviewSort === "videosFirst") return Number(Boolean(b.media?.some((item) => item.type === "video"))) - Number(Boolean(a.media?.some((item) => item.type === "video")));
+      if (reviewSort === "helpful") return (b.helpfulCount || 0) - (a.helpfulCount || 0);
+      if (reviewSort === "recent") return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+      return 0;
+    });
   const averageReviewRating = realReviews.length > 0 ? (realReviews.reduce((sum, review) => sum + review.stars, 0) / realReviews.length).toFixed(1) : "4.8";
 
   if (!catalogueReady) {
@@ -311,10 +329,10 @@ export default function ProductDetailPage() {
           <span className="brand-mark">P</span><span className="brand-word">POKHAR’S</span><span className="brand-sub">MAKHANA WITH A MOOD</span>
         </Link>
         <nav className="main-nav product-detail-nav">
-          <Link href="/#flavours">Flavours</Link><Link href="/#story">Our story</Link><Link href="/#heritage">Mithila vibes</Link>
+          <Link href="/#flavours">Flavours</Link><Link href="/#story">Our story</Link><Link href="/contact">Contact</Link>
         </nav>
         <AccountMenu />
-        <Link className="product-detail-bag" href="/?openBag=1">{isDemoCatalogueMode ? "DEMO BAG ↗" : "YOUR BAG ↗"}</Link>
+        <Link className="product-detail-bag" href="/?openBag=1">{isDemoCatalogueMode ? "Demo bag ↗" : "Your bag ↗"}</Link>
       </header>
 
       <section className="product-detail-main">
@@ -356,20 +374,87 @@ export default function ProductDetailPage() {
                   <output aria-live="polite">{selectedQuantity}</output>
                   <button type="button" aria-label="Increase quantity" disabled={cartQuantity + selectedQuantity >= 20} onClick={() => setSelectedQuantity((value) => Math.min(20 - cartQuantity, value + 1))}>+</button>
                 </div>
-                {cartQuantity > 0 ? <span className="product-detail-stock-note">{String(cartQuantity) + " already in your bag"}</span> : null}
+
               </div>
               <button className="product-detail-buy-now" type="button" disabled={!cartReady || adding || cartQuantity + selectedQuantity > 20} onClick={() => void addToBag(true)}>Buy it now</button>
-              <button className="product-detail-add" type="button" disabled={!cartReady || adding || cartQuantity + selectedQuantity > 20} onClick={() => void addToBag()}>
-                <span className="product-detail-add-label">{adding ? "adding to bag…" : isDemoCatalogueMode ? "Add to demo bag" : "Add to bag"} <b>↗</b></span>
+              <button className="product-detail-add" type="button" disabled={!cartReady || adding || (!productAddedToBag && cartQuantity + selectedQuantity > 20)} onClick={() => { if (productAddedToBag) setProductCartOpen(true); else void addToBag(); }}>
+                <span className="product-detail-add-label">{adding ? "Adding to Cart…" : productAddedToBag ? "Go to Cart" : "Add to Cart"} <b>↗</b></span>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img className="product-detail-kid-gif" src="/images/Animated%20cartoon%20boy%20pointing%20down%20(0.5x).gif" alt="" aria-hidden="true" draggable="false" />
               </button>
               {feedback && <p className="product-detail-feedback" role="status">{feedback}</p>}
-              {feedback && <Link className="product-detail-viewbag" href="/?openBag=1">VIEW YOUR BAG ↗</Link>}
+              {feedback && <button className="product-detail-viewbag" type="button" onClick={() => setProductCartOpen(true)}>VIEW YOUR BAG ↗</button>}
               {cartError && <p className="product-detail-feedback is-error" role="alert">{cartError}</p>}
               {!cartReady && <p className="product-detail-feedback">Preparing your saved bag…</p>}
               <p className="product-detail-safe-note"><span>✳</span> Secure checkout <span>✳</span> Made in Bihar <span>✳</span> Packed with care</p>
             </div>
+            {productCartOpen && (
+              <div className="drawer-backdrop" role="presentation" onMouseDown={(event) => {
+                if (event.target === event.currentTarget) setProductCartOpen(false);
+              }}>
+                <aside className="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="product-cart-title">
+                  <div className="drawer-header">
+                    <div><p className="section-kicker">YOUR FLAVOUR PICKS</p><h2 id="product-cart-title">Your bag <em>({cartQuantity})</em></h2></div>
+                    <button className="close-drawer" type="button" aria-label="Close bag" onClick={() => setProductCartOpen(false)}>✕</button>
+                  </div>
+                  {cartQuantity === 0 ? (
+                    <div className="empty-cart"><span>✳</span><h3>Your bag is feeling empty.</h3><p>Find your flavour and bring some crunch home.</p><button className="drawer-cta" type="button" onClick={() => setProductCartOpen(false)}>BACK TO FLAVOURS</button></div>
+                  ) : (
+                    <>
+                      <div className="cart-lines">
+                        <div className="cart-line">
+                          <div className="cart-thumb" style={{ "--flavour": product.accent, "--flavour-ink": product.ink } as React.CSSProperties}>P.</div>
+                          <div className="cart-line-detail">
+                            <strong>{product.name}</strong>
+                            <span>{product.weight} · {money(product.price)}</span>
+                            <div className="quantity-control">
+                              <button type="button" disabled={cartQuantity <= 1} aria-label={"Remove one " + product.name} onClick={() => {
+                                const next = cartQuantity - 1; setCartQuantity(next); setSelectedQuantity(1);
+                                if (user) void saveCloudCartItem(user.uid, product.id, next);
+                                else { const guest = readGuestCart(); if (next > 0) guest[product.id] = next; else delete guest[product.id]; window.localStorage.setItem("pokhars-cart-v1", JSON.stringify(guest)); }
+                              }}>−</button>
+                              <span>{cartQuantity}</span>
+                              <button type="button" disabled={cartQuantity >= 20} aria-label={"Add one " + product.name} onClick={() => {
+                                const next = cartQuantity + 1; setCartQuantity(next);
+                                if (user) void saveCloudCartItem(user.uid, product.id, next);
+                                else { const guest = readGuestCart(); guest[product.id] = next; window.localStorage.setItem("pokhars-cart-v1", JSON.stringify(guest)); }
+                              }}>+</button>
+                            </div>
+                          </div>
+                          <strong className="line-total">{money(product.price * cartQuantity)}</strong>
+                        </div>
+                      </div>
+                      <div className="drawer-summary">
+                        <p className="cart-sync-note">{user ? "✓ Cart synced to your account" : "Cart saved on this device"}</p>
+                        <section className="price-breakdown" aria-label="Price breakup">
+                          <div className="price-breakdown-row"><span>Items subtotal ({cartQuantity} {cartQuantity === 1 ? "pack" : "packs"})</span><strong>{money(product.price * cartQuantity)}</strong></div>
+                          <div className="price-breakdown-row"><span>Discount / coupon</span><strong>{money(0)}</strong></div>
+                          <div className="price-breakdown-row"><span>Delivery</span><strong>{isDemoCatalogueMode ? money(0) : "Calculated at checkout"}</strong></div>
+                          <div className="price-breakdown-row"><span>GST / taxes</span><strong>{isDemoCatalogueMode ? "Not charged" : "Not included"}</strong></div>
+                          <div className="price-breakdown-row price-breakdown-total"><span>{isDemoCatalogueMode ? "Total for test payment" : "Items total before delivery"}</span><strong>{money(product.price * cartQuantity)}</strong></div>
+                        </section>
+                        <div className="coupon-apply-row">
+                          <label htmlFor="product-checkout-coupon">COUPON CODE<input id="product-checkout-coupon" maxLength={32} value={productCouponInput} onChange={(event) => { setProductCouponInput(event.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, "")); setProductCouponMessage(null); }} placeholder="ENTER CODE" /></label>
+                          <button type="button" disabled={!productCouponInput.trim() || !user} onClick={() => setProductCouponMessage(user ? "This coupon could not be applied to this test cart." : "Sign in before applying a coupon.")}>APPLY</button>
+                        </div>
+                        {productCouponMessage && <p className="checkout-feedback error" role="alert">{productCouponMessage}</p>}
+                        <p className="price-breakdown-footnote">{isDemoCatalogueMode ? "Demo sample prices only. Coupon discounts are simulated; delivery and GST are not collected. This test order will not be shipped and will not change stock." : "This checkout is test-only. Delivery is confirmed at checkout. No real payment is collected."}</p>
+                        {isDemoCatalogueMode ? (
+                          <div className="checkout-notice demo-checkout-notice"><strong>DEMO TEST CHECKOUT · NO DELIVERY</strong><span>Use Razorpay Test Mode to simulate payment for sample products. No real money is taken, no parcel is shipped and sample stock is never changed.</span></div>
+                        ) : <ShippingChecker subtotalPaise={Math.round(product.price * cartQuantity * 100)} weightGrams={(Number(product.weightGrams) || 0) * cartQuantity} />}
+                        {!user ? <div className="checkout-notice">Sign in to choose a saved address/contact before test checkout. No real payment will be taken.</div> : <div className="checkout-notice">Your account is signed in. Checkout availability will be confirmed before payment.</div>}
+                        <button className="drawer-cta checkout-button" type="button" onClick={() => {
+                          if (!user) void signInWithGoogle().catch((cause) => setCartError(cause instanceof Error ? cause.message : "Please sign in to continue."));
+                          else setCartError("Checkout is not available from this product preview yet.");
+                        }}>{user ? "CONTINUE TO TEST PAYMENT" : "SIGN IN TO CHECK OUT"}</button>
+                        <p className="checkout-method-note">UPI · CARDS · NETBANKING · WALLETS · PAYMENT OPTIONS SHOWN BY RAZORPAY</p>
+                        <p className="checkout-live-note">{isDemoCatalogueMode ? "DEMO TEST ONLY · NO REAL MONEY · NO DELIVERY OR STOCK CHANGES" : "TEST MODE ONLY · NO REAL PAYMENT · LIVE PAYMENTS DISABLED"}</p>
+                      </div>
+                    </>
+                  )}
+                </aside>
+              </div>
+            )}
             <ShippingChecker subtotalPaise={Math.round(product.price * selectedQuantity * 100)} weightGrams={(Number(product.weightGrams) || 0) * selectedQuantity} />
             <section className="product-detail-inline-details" aria-label="Product information">
               <div className="product-detail-section-intro">
@@ -378,16 +463,20 @@ export default function ProductDetailPage() {
                 <p>The details that matter, all in one place.</p>
               </div>
               <div className="product-detail-accordion-list">
-                {productDetails.map(([heading, value]) => (
-                  <details className="product-detail-accordion" key={heading}>
-                    <summary>{heading}<span className="product-detail-accordion-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m6 9 6 6 6-6" /></svg></span></summary>
-                    <p>{value}</p>
-                  </details>
-                ))}
-                <details className="product-detail-accordion">
-                  <summary>Delivery & returns<span className="product-detail-accordion-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m6 9 6 6 6-6" /></svg></span></summary>
-                  <p>Check delivery availability with your pin code above. Shipping and return eligibility are confirmed according to the store policy at checkout.</p>
-                </details>
+                {[...productDetails, ["Delivery & returns", "Check delivery availability with your pin code above. Shipping and return eligibility are confirmed according to the store policy at checkout."]].map(([heading, value]) => {
+                  const isOpen = openProductDetailSection === heading;
+                  return (
+                    <div className={`product-detail-accordion${isOpen ? " is-open" : ""}`} key={heading}>
+                      <button type="button" className="product-detail-accordion-trigger" aria-expanded={isOpen} onClick={() => setOpenProductDetailSection((current) => current === heading ? null : heading)}>
+                        <span>{heading}</span>
+                        <span className="product-detail-accordion-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m6 9 6 6 6-6" /></svg></span>
+                      </button>
+                      <div className="product-detail-accordion-panel" aria-hidden={!isOpen}>
+                        <div className="product-detail-accordion-panel-inner"><p>{value}</p></div>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </section>
           </div>
@@ -409,12 +498,26 @@ export default function ProductDetailPage() {
           <div className="product-reviews-heading-actions">
             <div className="product-reviews-controls" aria-label="Review actions">
               <Link className="product-reviews-write-button" href={"/products/" + encodeURIComponent(product.slug || product.id) + "/reviews/write"}>Write a review</Link>
-              <button className={"product-reviews-icon-button is-filter" + (reviewFilter !== "all" ? " is-active" : "")} type="button" aria-label={reviewFilter === "all" ? "Filter reviews by rating" : "Clear review rating filter"} aria-pressed={reviewFilter !== "all"} title={reviewFilter === "all" ? "Show five-star reviews" : "Show all reviews"} onClick={() => setReviewFilter((value) => value === "all" ? "5" : value === "5" ? "4" : "all")}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.2 7.1v5.2l-3.6 1.8v-7L4 5Z" /></svg>
-              </button>
-              <button className={"product-reviews-icon-button is-sort" + (reviewSort === "rating" ? " is-active" : "")} type="button" aria-label={reviewSort === "featured" ? "Sort reviews by rating" : "Restore featured review order"} aria-pressed={reviewSort === "rating"} title={reviewSort === "featured" ? "Sort by rating" : "Featured order"} onClick={() => setReviewSort((value) => value === "featured" ? "rating" : "featured")}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v15m0 0-3-3m3 3 3-3M16 20V5m0 0-3 3m3-3 3 3" /></svg>
-              </button>
+              <div className="product-review-menu-wrap">
+                <button className={"product-review-list-tool" + (reviewFilter !== "all" ? " is-active" : "")} type="button" aria-label="Filter reviews by star rating" aria-expanded={reviewFilterOpen} aria-haspopup="menu" onClick={() => { setReviewFilterOpen((open) => !open); setReviewSortOpen(false); }}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.2 7.1v5.2l-3.6 1.8v-7L4 5Z" /></svg><span>Filter</span>
+                </button>
+                {reviewFilterOpen && <div className="product-review-dropdown product-review-filter-dropdown" role="menu" aria-label="Filter reviews by rating">
+                  <button type="button" role="menuitemradio" aria-checked={reviewFilter === "all"} className={reviewFilter === "all" ? "is-selected" : ""} onClick={() => { setReviewFilter("all"); setReviewFilterOpen(false); }}><span>All ratings</span>{reviewFilter === "all" && <b>✓</b>}</button>
+                  {[1, 2, 3, 4, 5].map((rating) => <button type="button" role="menuitemradio" aria-checked={reviewFilter === String(rating)} className={reviewFilter === String(rating) ? "is-selected" : ""} key={rating} onClick={() => { setReviewFilter(String(rating) as typeof reviewFilter); setReviewFilterOpen(false); }}><span><span className="product-review-filter-stars">{"★".repeat(rating)}{"☆".repeat(5-rating)}</span><small>{rating} {rating === 1 ? "star" : "stars"}</small></span>{reviewFilter === String(rating) && <b>✓</b>}</button>)}
+                </div>}
+              </div>
+              <div className="product-review-menu-wrap">
+                <button className={"product-review-list-tool" + (reviewSort !== "recent" ? " is-active" : "")} type="button" aria-label="Sort reviews" aria-expanded={reviewSortOpen} aria-haspopup="menu" onClick={() => { setReviewSortOpen((open) => !open); setReviewFilterOpen(false); }}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v15m0 0-3-3m3 3 3-3M16 20V5m0 0-3 3m3-3 3 3" /></svg><span>Sort</span>
+                </button>
+                {reviewSortOpen && <div className="product-review-dropdown product-review-sort-dropdown" role="menu" aria-label="Sort reviews">
+                  {([
+                    ["recent", "Most Recent"], ["highest", "Highest Rating"], ["lowest", "Lowest Rating"],
+                    ["pictures", "Only Pictures"], ["picturesFirst", "Pictures First"], ["videosFirst", "Videos First"], ["helpful", "Most Helpful"],
+                  ] as const).map(([value, label]) => <button type="button" role="menuitemradio" aria-checked={reviewSort === value} className={reviewSort === value ? "is-selected" : ""} key={value} onClick={() => { setReviewSort(value); setReviewSortOpen(false); }}>{reviewSort === value ? <b>✓</b> : <span className="product-review-sort-check" />}<span>{label}</span></button>)}
+                </div>}
+              </div>
             </div>
             <div className="product-reviews-score" aria-label="Sample review rating">
               <strong>{averageReviewRating}</strong><span>★★★★★</span><small>{realReviews.length > 0 ? realReviews.length + " verified review" + (realReviews.length === 1 ? "" : "s") : "sample rating · demo content"}</small>
@@ -437,7 +540,7 @@ export default function ProductDetailPage() {
         <p className="product-reviews-disclaimer">{realReviews.length > 0 ? "Showing approved customer feedback submitted by POKHAR’S customers." : reviewFilter === "all" ? "All 8 reviews are sample content for layout testing only. They are not real customer testimonials or verified ratings." : "Showing " + (reviewFilter === "5" ? "five-star" : "four-star") + " sample reviews. These are not real customer testimonials or verified ratings."}</p>
       </section>
 
-      <CommunityMediaGallery media={realReviews.flatMap((review) => review.media ?? []).map((item) => ({ src: item.url, type: item.type })).concat(realReviews.length > 0 ? [] : communityMediaImages.map((src) => ({ src, type: "image" as const })))} mediaLabel={realReviews.length > 0 ? "Customer review" : "POKHARS product preview"} note={realReviews.length > 0 ? "Photos and videos shared by POKHAR’S customers with their approved reviews." : undefined} />
+      <CommunityMediaGallery media={realReviews.flatMap((review) => review.media ?? []).map((item) => ({ src: item.url, type: item.type })).concat(realReviews.length > 0 ? [] : communityMediaImages.map((src) => ({ src, type: "image" as const })))} mediaLabel={realReviews.length > 0 ? "Customer review" : "POKHARS product preview"} note={realReviews.length > 0 ? "Photos and videos shared by POKHAR’S customers with their approved reviews." : undefined} uploadHref={"/products/" + encodeURIComponent(product.slug || product.id) + "/reviews/write"} />
 
       <section className="product-detail-mithila-prompt" aria-label="Questions? See all FAQs">
         <div className="product-detail-mithila-prompt-inner">

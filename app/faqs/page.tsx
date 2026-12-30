@@ -51,16 +51,16 @@ export default function FAQsPage() {
           <Link href="/#flavours">Flavours</Link><Link href="/#story">Our story</Link><Link href="/#heritage">Mithila vibes</Link>
         </nav>
         <AccountMenu />
-        <Link className="product-detail-bag" href="/?openBag=1">YOUR BAG ↗</Link>
+        <Link className="product-detail-bag" href="/?openBag=1">Your bag ↗</Link>
       </header>
 
       <section className="pokhars-faq-layout" aria-labelledby="pokhars-faq-title">
         <aside className="pokhars-faq-sidebar">
-          <p className="pokhars-faq-kicker">GOOD TO KNOW</p>
+          <p className="pokhars-faq-kicker">Good to know</p>
           <h1 id="pokhars-faq-title">Frequently asked questions</h1>
           <p>From the first crunch to the doorstep delivery, find the answers you need.</p>
           <p className="pokhars-faq-contact-line">Still unsure? <a href="mailto:officialpokhars@gmail.com">Write to our team ↗</a></p>
-          <Link className="pokhars-faq-back" href="/products/roasted-makhana">← BACK TO YOUR FLAVOUR</Link>
+          <Link className="pokhars-faq-back" href="/products/roasted-makhana">← Back to your flavour</Link>
         </aside>
 
         <div className="pokhars-faq-content">
@@ -87,12 +87,12 @@ export default function FAQsPage() {
       </section>
 
       <section className="pokhars-faq-contact" aria-labelledby="pokhars-faq-contact-title">
-        <p className="pokhars-faq-kicker">A REAL PERSON, WHEN YOU NEED ONE</p>
+        <p className="pokhars-faq-kicker">A real person, when you need one</p>
         <h2 id="pokhars-faq-contact-title">Still have a question?</h2>
         <div className="pokhars-faq-contact-grid">
-          <article><span>✉</span><h3>Email us</h3><p>For product, order and general enquiries.</p><a href="mailto:officialpokhars@gmail.com">officialpokhars@gmail.com ↗</a></article>
-          <article><span>✳</span><h3>Need delivery help?</h3><p>Check serviceability and the estimated delivery window for your PIN code.</p><Link href="/#flavours">Find your flavour ↗</Link></article>
-          <article><span>⌂</span><h3>Explore POKHAR’S</h3><p>Discover our roasted makhana flavours and the story rooted in Bihar.</p><Link href="/#story">Discover our story ↗</Link></article>
+          <article><span className="pokhars-faq-icon pokhars-faq-icon-mail" aria-hidden="true"><img src="/images/social-icons/email.png" alt="" /></span><h3>Email us</h3><p>For product, order and general enquiries.</p><a href="mailto:officialpokhars@gmail.com">officialpokhars@gmail.com ↗</a></article>
+          <article><span className="pokhars-faq-icon pokhars-faq-icon-user" aria-hidden="true"><img src="/images/social-icons/user%20(1).png" alt="" /></span><h3>Contact POKHAR’S</h3><p>Have a question about an order, our products or a business enquiry? Our team is here to help.</p><Link href="/contact">Visit our contact page ↗</Link></article>
+          <article><span className="pokhars-faq-icon pokhars-faq-icon-compass" aria-hidden="true"><img src="/images/social-icons/compass.png" alt="" /></span><h3>Explore POKHAR’S</h3><p>Discover our roasted makhana flavours and the story rooted in Bihar.</p><Link href="/#story">Discover our story ↗</Link></article>
         </div>
       </section>
 

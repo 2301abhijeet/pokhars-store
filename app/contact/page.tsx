@@ -48,7 +48,7 @@ export default function ContactPage() {
 
         <div className="contact-cards">
           <article className="contact-card">
-            <span className="contact-icon">✉</span>
+            <span className="contact-icon"><img src="/images/social-icons/email.png" alt="" /></span>
             <h2>Email</h2>
             <strong>{email}</strong>
             <p>Write to us anytime. We will be happy to help.</p>
@@ -56,7 +56,7 @@ export default function ContactPage() {
           </article>
 
           <article className="contact-card">
-            <span className="contact-icon">☎</span>
+            <span className="contact-icon"><img src="/images/social-icons/user%20(1).png" alt="" /></span>
             <h2>Call us</h2>
             <strong>{phone}</strong>
             <p>Speak with us about orders and enquiries.</p>
@@ -64,7 +64,7 @@ export default function ContactPage() {
           </article>
 
           <article className="contact-card">
-            <span className="contact-icon">◉</span>
+            <span className="contact-icon"><img src="/images/social-icons/whatsapp.png" alt="" /></span>
             <h2>WhatsApp</h2>
             <p>Need help with an order? Message us directly.</p>
             <a
@@ -77,7 +77,7 @@ export default function ContactPage() {
           </article>
 
           <article className="contact-card">
-            <span className="contact-icon">✳</span>
+            <span className="contact-icon"><img src="/images/social-icons/information-button.png" alt="" /></span>
             <h2>Business enquiries</h2>
             <p>Interested in retail, distribution or collaboration?</p>
             <a href={`mailto:${email}?subject=Business%20Enquiry`}>
