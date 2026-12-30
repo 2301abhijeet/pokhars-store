@@ -15,6 +15,8 @@ import {
 type FormState = {
   recipientName: string;
   phone: string;
+  alternatePhone: string;
+  addressType: "Home" | "Work";
   line1: string;
   line2: string;
   landmark: string;
@@ -27,6 +29,8 @@ type FormState = {
 const emptyForm: FormState = {
   recipientName: "",
   phone: "",
+  alternatePhone: "",
+  addressType: "Home",
   line1: "",
   line2: "",
   landmark: "",
@@ -40,6 +44,8 @@ function toForm(address: CustomerAddress): FormState {
   return {
     recipientName: address.recipientName,
     phone: address.phone,
+    alternatePhone: address.alternatePhone ?? "",
+    addressType: address.addressType === "Work" ? "Work" : "Home",
     line1: address.line1,
     line2: address.line2 ?? "",
     landmark: address.landmark ?? "",
@@ -185,6 +191,8 @@ export default function AddressesPage() {
       ...form,
       recipientName: form.recipientName.trim(),
       phone: form.phone.trim(),
+      alternatePhone: form.alternatePhone.trim(),
+      addressType: form.addressType,
       line1: form.line1.trim(),
       line2: form.line2.trim(),
       landmark: form.landmark.trim(),
@@ -323,6 +331,15 @@ export default function AddressesPage() {
                     <span>MOBILE NUMBER *</span>
                     <input autoComplete="tel" inputMode="tel" value={form.phone} onChange={(event) => updateField("phone", event.target.value)} placeholder="10-digit mobile number" maxLength={15} required />
                   </label>
+                  <fieldset className="address-type-field address-field-wide">
+                    <legend>ADDRESS TYPE</legend>
+                    <label><input type="radio" name="addressType" value="Home" checked={form.addressType === "Home"} onChange={() => updateField("addressType", "Home")} /><span>Home</span></label>
+                    <label><input type="radio" name="addressType" value="Work" checked={form.addressType === "Work"} onChange={() => updateField("addressType", "Work")} /><span>Work</span></label>
+                  </fieldset>
+                  <label className="address-field address-field-wide">
+                    <span>ALTERNATE PHONE (OPTIONAL)</span>
+                    <input autoComplete="tel" inputMode="tel" value={form.alternatePhone} onChange={(event) => updateField("alternatePhone", event.target.value)} placeholder="Alternate mobile number" maxLength={15} />
+                  </label>
                   <label className="address-field address-field-wide">
                     <span>HOUSE / FLAT / STREET *</span>
                     <input autoComplete="address-line1" value={form.line1} onChange={(event) => updateField("line1", event.target.value)} placeholder="House no., building, street" maxLength={160} required />
@@ -384,6 +401,8 @@ export default function AddressesPage() {
                     </div>
                     <h2>{address.recipientName}</h2>
                     <p className="saved-address-phone">{address.phone}</p>
+                    {address.alternatePhone && <p className="saved-address-phone">Alt: {address.alternatePhone}</p>}
+                    <span className="saved-address-type">{address.addressType ?? "Home"}</span>
                     <p className="saved-address-lines">
                       {address.line1}
                       {address.line2 && <><br />{address.line2}</>}
