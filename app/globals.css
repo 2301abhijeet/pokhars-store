@@ -6550,3 +6550,12 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   stroke: currentColor;
   stroke-width: 1;
 }
+
+
+/* Use the three supplied-shape POKHARS contact icons on the FAQ contact cards. */
+.pokhars-faq-contact-grid .pokhars-faq-icon img {
+  display: block;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
