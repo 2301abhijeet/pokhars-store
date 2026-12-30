@@ -6641,3 +6641,56 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 .address-page .address-detect-button svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:2; }
 .address-page .address-detect-button:disabled { opacity:.6; cursor:wait; }
 @media(max-width:620px) { .address-page .address-detect-bottom { align-items:stretch; flex-direction:column; padding:14px; } .address-page .address-detect-button { width:100%; } }
+
+/* Compact horizontal location card, matching the supplied reference layout. */
+.address-page .address-detect-card {
+  display:flex;
+  align-items:center;
+  gap:24px;
+  min-height:148px;
+  padding:22px 26px;
+  margin:0 0 22px;
+  overflow:hidden;
+  border:1px solid #dfd2bd;
+  border-radius:22px;
+  background:#fffaf0;
+  box-shadow:0 4px 0 rgba(91,57,37,.08);
+}
+.address-page .address-detect-pin {
+  display:grid;
+  flex:0 0 86px;
+  width:86px;
+  height:100px;
+  place-items:center;
+}
+.address-page .address-detect-pin svg { display:block; width:72px; height:88px; }
+.address-page .address-detect-copy { display:flex; flex:1; min-width:0; flex-direction:column; gap:6px; }
+.address-page .address-detect-copy strong { color:#842329; font:700 clamp(18px,2vw,23px)/1.2 var(--font-body); }
+.address-page .address-detect-copy span { color:#66544c; font:400 14px/1.4 var(--font-body); }
+.address-page .address-detect-copy small { color:#842329; font:600 11px/1.5 var(--font-body); }
+.address-page .address-detect-button {
+  display:inline-flex;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  min-height:54px;
+  padding:0 20px;
+  border:0;
+  border-radius:999px;
+  background:#92252b;
+  color:#fffaf0;
+  font:900 10px var(--font-body);
+  letter-spacing:.07em;
+  white-space:nowrap;
+  cursor:pointer;
+}
+.address-page .address-detect-button svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; }
+.address-page .address-detect-button:disabled { opacity:.6; cursor:wait; }
+@media(max-width:680px) {
+  .address-page .address-detect-card { flex-wrap:wrap; gap:12px; padding:18px; }
+  .address-page .address-detect-pin { flex-basis:58px; width:58px; height:68px; }
+  .address-page .address-detect-pin svg { width:52px; height:64px; }
+  .address-page .address-detect-copy { flex:1 1 calc(100% - 76px); }
+  .address-page .address-detect-button { width:100%; min-height:48px; }
+}
