@@ -209,13 +209,7 @@ export default function AccountPage() {
                 </div>
               </div>
 
-              {isDemoCatalogueMode && (
-                <div className="demo-store-banner customer-account-demo" role="note">
-                  <strong>Demo store · Test payments only</strong>
-                  <span>Sample products are for Razorpay Test Mode simulations. Demo orders are not dispatched and are excluded from live sales.</span>
-                </div>
-              )}
-              {showSampleOrders && <div className="demo-store-banner customer-account-demo" role="note"><strong>Sample preview only · Not real orders</strong><span>These example orders are shown locally to preview the order-history design. They are not saved to your account, Firestore, payments or inventory.</span></div>}\n              {error && <p className="customer-account-error" role="alert">{error}</p>}
+              {error && <p className="customer-account-error" role="alert">{error}</p>}
               {ordersLoading ? (
                 <div className="customer-account-empty">Loading your orders…</div>
               ) : displayedOrders.length === 0 ? (
