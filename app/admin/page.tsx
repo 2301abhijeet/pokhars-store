@@ -112,6 +112,7 @@ export default function AdminPage() {
   const [productForm, setProductForm] = useState<ProductForm>(blankProduct);
   const [galleryUrlsText, setGalleryUrlsText] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
+  const [couponEditingId, setCouponEditingId] = useState<string | null>(null);
   const [couponCode, setCouponCode] = useState("");
   const [couponType, setCouponType] = useState<"percent" | "fixed">("percent");
   const [couponValue, setCouponValue] = useState(10);
@@ -120,6 +121,7 @@ export default function AdminPage() {
   const [couponMaxDiscountRupees, setCouponMaxDiscountRupees] = useState("");
   const [couponUsageLimit, setCouponUsageLimit] = useState("");
   const [couponExpiresAt, setCouponExpiresAt] = useState("");
+  const [couponStartsAt, setCouponStartsAt] = useState("");
   const [busy, setBusy] = useState(false);
   const [imageUploading, setImageUploading] = useState(false);
   const [imageUploadProgress, setImageUploadProgress] = useState(0);
@@ -480,19 +482,54 @@ export default function AdminPage() {
     }
   }
 
-  async function createCoupon(event: FormEvent<HTMLFormElement>) {
+  function resetCouponForm() {
+    setCouponEditingId(null); setCouponCode(""); setCouponType("percent"); setCouponValue(10);
+    setCouponActive(false); setCouponMinOrderRupees(0); setCouponMaxDiscountRupees("");
+    setCouponUsageLimit(""); setCouponExpiresAt(""); setCouponStartsAt("");
+  }
+
+  function editCoupon(coupon: Coupon) {
+    setCouponEditingId(coupon.id); setCouponCode(coupon.code); setCouponType(coupon.discountType);
+    setCouponValue(coupon.discountValue); setCouponActive(coupon.isActive);
+    setCouponMinOrderRupees(Number(coupon.minOrderPaise ?? 0) / 100);
+    setCouponMaxDiscountRupees(coupon.maxDiscountPaise == null ? "" : (coupon.maxDiscountPaise / 100).toFixed(2));
+    setCouponUsageLimit(coupon.usageLimit == null ? "" : String(coupon.usageLimit));
+    setCouponExpiresAt(coupon.expiresAt ? new Date(new Date(coupon.expiresAt).getTime() - new Date(coupon.expiresAt).getTimezoneOffset() * 60000).toISOString().slice(0,16) : "");
+    setCouponStartsAt(coupon.startsAt ? new Date(new Date(coupon.startsAt).getTime() - new Date(coupon.startsAt).getTimezoneOffset() * 60000).toISOString().slice(0,16) : "");
+    setError(null); setNotice(null);
+  }
+
+  async function saveCoupon(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(null); setNotice(null);
     try {
-      await api("/api/admin/coupons", { method: "POST", body: JSON.stringify({
+      const payload = {
         code: couponCode.toUpperCase(), discountType: couponType, discountValue: couponValue,
         isActive: couponActive, minOrderPaise: Math.round(couponMinOrderRupees * 100),
         maxDiscountPaise: couponMaxDiscountRupees ? Math.round(Number(couponMaxDiscountRupees) * 100) : null,
         usageLimit: couponUsageLimit ? Number(couponUsageLimit) : null,
+        startsAt: couponStartsAt ? new Date(couponStartsAt).toISOString() : null,
         expiresAt: couponExpiresAt ? new Date(couponExpiresAt).toISOString() : null,
-      }) });
-      setCouponCode(""); setCouponActive(false); setCouponMinOrderRupees(0); setCouponMaxDiscountRupees(""); setCouponUsageLimit(""); setCouponExpiresAt("");
-      setNotice(couponActive ? "Active coupon created and ready for checkout." : "Inactive coupon created."); await loadData();
+      };
+      await api(couponEditingId ? `/api/admin/coupons/${couponEditingId}` : "/api/admin/coupons", {
+        method: couponEditingId ? "PATCH" : "POST", body: JSON.stringify(payload),
+      });
+      const wasEditing = Boolean(couponEditingId);
+      resetCouponForm();
+      setNotice(wasEditing ? "Coupon updated successfully." : (couponActive ? "Active coupon created and ready for checkout." : "Inactive coupon created."));
+      await loadData();
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Coupon could not be saved."); }
+    finally { setBusy(false); }
+  }
+
+  async function deleteCoupon(coupon: Coupon) {
+    if (!window.confirm(`Delete coupon ${coupon.code}? It will be deactivated and hidden from customers. Historical order records will be preserved.`)) return;
+    setBusy(true); setError(null); setNotice(null);
+    try {
+      await api(`/api/admin/coupons/${coupon.id}`, { method: "DELETE" });
+      if (couponEditingId === coupon.id) resetCouponForm();
+      setNotice(`Coupon ${coupon.code} deleted from active coupons. Historical records were preserved.`);
+      await loadData();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Coupon could not be deleted."); }
     finally { setBusy(false); }
   }
 
@@ -734,7 +771,7 @@ export default function AdminPage() {
             </section>
           </div>
         )}
-        {tab === "coupons" && <div className="admin-products-layout"><section className="admin-panel admin-form-panel"><div className="admin-panel-heading"><div><p className="admin-eyebrow">PROMOTIONS</p><h2>Create coupon</h2></div></div><div className="admin-alert warning">Coupons are validated again by the server when an order is created. Percentage discounts use a percentage; fixed discounts are entered in paise. Reserved uses are released when unpaid checkout attempts expire.</div><form className="admin-form" onSubmit={createCoupon}><label>Coupon code<input required minLength={3} maxLength={32} value={couponCode} onChange={(e) => setCouponCode(e.target.value.replace(/[^a-z0-9_-]/gi, "").toUpperCase())} /></label><label>Discount type<select value={couponType} onChange={(e) => setCouponType(e.target.value as "percent" | "fixed")}><option value="percent">Percentage</option><option value="fixed">Fixed amount (paise)</option></select></label><label>Discount value<input required type="number" min="1" max={couponType === "percent" ? 100 : undefined} step="1" value={couponValue} onChange={(e) => setCouponValue(Number(e.target.value))} /><small>Fixed amounts are entered in paise (₹1 = 100 paise).</small></label><label>Minimum cart value (₹)<input type="number" min="0" step="0.01" value={couponMinOrderRupees} onChange={(e) => setCouponMinOrderRupees(Number(e.target.value))} /></label><label>Maximum discount (₹, optional)<input type="number" min="0.01" step="0.01" value={couponMaxDiscountRupees} onChange={(e) => setCouponMaxDiscountRupees(e.target.value)} /></label><label>Usage limit (optional)<input type="number" min="1" step="1" value={couponUsageLimit} onChange={(e) => setCouponUsageLimit(e.target.value)} /></label><label>Expiry date (optional)<input type="datetime-local" value={couponExpiresAt} onChange={(e) => setCouponExpiresAt(e.target.value)} /></label><label className="admin-shipping-enable"><input type="checkbox" checked={couponActive} onChange={(e) => setCouponActive(e.target.checked)} /> Activate coupon immediately</label><button className="admin-primary" disabled={busy}>Create coupon</button></form></section><section className="admin-panel"><div className="admin-panel-heading"><div><p className="admin-eyebrow">{coupons.length} TOTAL</p><h2>Coupons</h2></div></div><div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Code</th><th>Discount</th><th>Status</th><th /></tr></thead><tbody>{coupons.map((coupon) => <tr key={coupon.id}><td><strong>{coupon.code}</strong></td><td>{coupon.discountType === "percent" ? `${coupon.discountValue}%` : money(coupon.discountValue)}</td><td><span className={`admin-pill ${coupon.isActive ? "green" : "muted"}`}>{coupon.isActive ? "active" : "inactive"}</span></td><td><button className="admin-row-button" onClick={() => void toggleCoupon(coupon)} disabled={busy}>{coupon.isActive ? "Deactivate" : "Activate"}</button><small>{coupon.usedCount ?? 0} used · {coupon.reservedCount ?? 0} pending</small></td></tr>)}</tbody></table>{coupons.length === 0 && <EmptyState>No coupon documents were found.</EmptyState>}</div></section></div>}
+        {tab === "coupons" && <div className="admin-products-layout"><section className="admin-panel admin-form-panel"><div className="admin-panel-heading"><div><p className="admin-eyebrow">PROMOTIONS</p><h2>{couponEditingId ? "Edit coupon" : "Create coupon"}</h2></div>{couponEditingId && <button type="button" className="admin-secondary" onClick={resetCouponForm} disabled={busy}>Cancel edit</button>}</div><div className="admin-alert warning">Coupons are validated again by the server when an order is created. Percentage discounts use a percentage; fixed discounts are entered in paise. Reserved uses are released when unpaid checkout attempts expire. Coupon codes cannot be renamed after creation.</div><form className="admin-form" onSubmit={saveCoupon}><label>Coupon code<input required minLength={3} maxLength={32} disabled={Boolean(couponEditingId)} value={couponCode} onChange={(e) => setCouponCode(e.target.value.replace(/[^a-z0-9_-]/gi, "").toUpperCase())} /></label><label>Discount type<select value={couponType} onChange={(e) => setCouponType(e.target.value as "percent" | "fixed")}><option value="percent">Percentage</option><option value="fixed">Fixed amount (paise)</option></select></label><label>Discount value<input required type="number" min="1" max={couponType === "percent" ? 100 : undefined} step="1" value={couponValue} onChange={(e) => setCouponValue(Number(e.target.value))} /><small>Fixed amounts are entered in paise (₹1 = 100 paise).</small></label><label>Minimum cart value (₹)<input type="number" min="0" step="0.01" value={couponMinOrderRupees} onChange={(e) => setCouponMinOrderRupees(Number(e.target.value))} /></label><label>Maximum discount (₹, optional)<input type="number" min="0.01" step="0.01" value={couponMaxDiscountRupees} onChange={(e) => setCouponMaxDiscountRupees(e.target.value)} /></label><label>Usage limit (optional)<input type="number" min="1" step="1" value={couponUsageLimit} onChange={(e) => setCouponUsageLimit(e.target.value)} /></label><label>Start date (optional)<input type="datetime-local" value={couponStartsAt} onChange={(e) => setCouponStartsAt(e.target.value)} /></label><label>Expiry date (optional)<input type="datetime-local" value={couponExpiresAt} onChange={(e) => setCouponExpiresAt(e.target.value)} /></label><label className="admin-shipping-enable"><input type="checkbox" checked={couponActive} onChange={(e) => setCouponActive(e.target.checked)} /> Activate coupon immediately</label><button className="admin-primary" disabled={busy}>{busy ? "Saving…" : couponEditingId ? "Save changes" : "Create coupon"}</button></form></section><section className="admin-panel"><div className="admin-panel-heading"><div><p className="admin-eyebrow">{coupons.length} TOTAL</p><h2>Coupons</h2></div></div><div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Code</th><th>Discount</th><th>Status</th><th>Actions</th></tr></thead><tbody>{coupons.map((coupon) => <tr key={coupon.id}><td><strong>{coupon.code}</strong></td><td>{coupon.discountType === "percent" ? `${coupon.discountValue}%` : money(coupon.discountValue)}</td><td><span className={`admin-pill ${coupon.isActive ? "green" : "muted"}`}>{coupon.isActive ? "active" : "inactive"}</span><small>{coupon.usedCount ?? 0} used · {coupon.reservedCount ?? 0} pending</small></td><td><div className="admin-coupon-actions"><button className="admin-row-button" onClick={() => editCoupon(coupon)} disabled={busy}>Edit</button><button className="admin-row-button" onClick={() => void toggleCoupon(coupon)} disabled={busy}>{coupon.isActive ? "Deactivate" : "Activate"}</button><button className="admin-row-button admin-coupon-delete" onClick={() => void deleteCoupon(coupon)} disabled={busy}>Delete</button></div></td></tr>)}</tbody></table>{coupons.length === 0 && <EmptyState>No coupon documents were found.</EmptyState>}</div></section></div>}
       </section>
     </main>
   );
