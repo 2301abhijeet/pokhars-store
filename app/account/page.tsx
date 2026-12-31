@@ -6,8 +6,6 @@ import { AccountMenu } from "@/components/auth/account-menu";
 import { useAuth } from "@/components/auth/auth-provider";
 import { getFirebaseAuth } from "@/lib/firebase/client";
 
-const isDemoCatalogueMode = process.env.NEXT_PUBLIC_CATALOGUE_DEMO_MODE === "true";
-
 type AccountOrder = {
   id: string;
   orderNumber: string;
@@ -231,7 +229,7 @@ export default function AccountPage() {
                 <div className="customer-orders-list">
                   {displayedOrders.map((order) => {
                     const cancelled = ["cancelled", "refunded", "expired", "failed"].includes(order.status);
-                    const displayStatus = order.demoOrder && order.paymentStatus === "paid" ? "Demo payment complete" : statusLabel(order.status);
+                    const displayStatus = order.status === "shipped" ? "On the way" : order.status === "delivered" ? "Delivered" : order.status === "processing" ? "Preparing your order" : statusLabel(order.status);
                     return (
                       <article className="customer-order-card" key={order.id}>
                         <div className="customer-order-summary">
@@ -241,16 +239,9 @@ export default function AccountPage() {
                           <div className="customer-order-summary-copy">
                             <h2>{displayStatus}</h2>
                             <p>{money(order.totalPaise)} <span>·</span> {dateLabel(order.createdAt)}</p>
-                            <small>Order {order.orderNumber}</small>
                           </div>
                           <span className={"customer-order-status-pill " + (cancelled ? "is-cancelled" : "is-success")}>{statusLabel(order.status)}</span>
                         </div>
-                        {order.demoOrder && (
-                          <div className="demo-store-banner customer-account-demo" role="note">
-                            <strong>Demo test order · Not for delivery</strong>
-                            <span>This payment is a test simulation only. No physical product will be packed or shipped.</span>
-                          </div>
-                        )}
                         <div className="customer-order-items">
                           {order.items.map((item, index) => (
                             <div className="customer-order-item" key={item.productId + "-" + index}>
@@ -261,9 +252,9 @@ export default function AccountPage() {
                           ))}
                         </div>
                         <details className="customer-order-details">
-                          <summary><span>View order details</span><span aria-hidden="true">＋</span></summary>
+                          <summary><span>Order details</span><span aria-hidden="true">→</span></summary>
                           <section className="customer-tracking">
-                            <div className="customer-tracking-head"><span>{order.demoOrder ? "Test payment record" : "Delivery progress"}</span><strong>{order.demoOrder && order.paymentStatus === "paid" ? "Test payment captured" : statusLabel(order.status)}</strong></div>
+                            <div className="customer-tracking-head"><span>Delivery progress</span><strong>{statusLabel(order.status)}</strong></div>
                             {cancelled ? (
                               <p className="customer-tracking-note">This order is {statusLabel(order.status).toLowerCase()}.</p>
                             ) : (
@@ -302,7 +293,7 @@ export default function AccountPage() {
                             )}
                           </section>
                           <div className="customer-order-details-total"><span>Order total</span><strong>{money(order.totalPaise)}</strong></div>
-                          <p className="customer-order-payment-note">{order.demoOrder ? "Demo test payment · No delivery" : order.paymentMode === "test" ? "Test payment" : order.paymentStatus.toUpperCase()}</p>
+                          <p className="customer-order-payment-note">{order.paymentStatus === "paid" ? "Payment successful" : statusLabel(order.paymentStatus)}</p>
                         </details>
                       </article>
                     );
