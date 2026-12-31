@@ -100,7 +100,7 @@ function statusLabel(value: string) {
 }
 
 export default function AccountPage() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, signOut } = useAuth();
   const [orders, setOrders] = useState<AccountOrder[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -217,6 +217,18 @@ export default function AccountPage() {
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
                   <span>My orders</span>
                 </a>
+                <Link href="/account/coupons" className="customer-sidebar-link">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 6v12M16 6v12M10 10h4"/></svg>
+                  <span>Coupon</span>
+                </Link>
+                <Link href="/account/privacy" className="customer-sidebar-link">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
+                  <span>Account privacy</span>
+                </Link>
+                <button type="button" className="customer-sidebar-link customer-sidebar-logout" onClick={() => void signOut()}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
+                  <span>Logout</span>
+                </button>
               </nav>
             </aside>
 
