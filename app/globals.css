@@ -7221,3 +7221,20 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
     font-size: 11px;
   }
 }
+
+
+/* Make product thumbnails and names in order cards open the matching product page. */
+.customer-orders-panel .customer-order-product-link {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 9px;
+  color: inherit;
+  text-decoration: none;
+}
+.customer-orders-panel .customer-order-product-link:hover .customer-order-item-name {
+  color: #842329;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
