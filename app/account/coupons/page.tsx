@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useAuth } from "@/components/auth/auth-provider";
 
 export default function AccountCouponsPage() {
-  const { user, loading } = useAuth();
+  const { user, loading, signOut } = useAuth();
   if (loading) return <main className="site-shell customer-account-page"><div className="customer-account-content customer-account-empty">Loading your account…</div></main>;
   if (!user) return <main className="site-shell customer-account-page"><div className="customer-account-content customer-account-empty"><h2>Sign in to view your coupons.</h2><Link href="/account">Back to account</Link></div></main>;
   return (
@@ -23,6 +23,7 @@ export default function AccountCouponsPage() {
               <Link href="/account" className="customer-sidebar-link"><span>▤</span><span>My orders</span></Link>
               <Link href="/account/coupons" className="customer-sidebar-link is-active" aria-current="page"><span>◇</span><span>Coupon</span></Link>
               <Link href="/account/privacy" className="customer-sidebar-link"><span>♙</span><span>Account privacy</span></Link>
+              <button type="button" className="customer-sidebar-link customer-sidebar-logout" onClick={() => void signOut()}><span>↪</span><span>Logout</span></button>
             </nav>
           </aside>
           <section className="customer-orders-panel">
