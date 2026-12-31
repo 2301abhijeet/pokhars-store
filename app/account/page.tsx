@@ -229,6 +229,7 @@ export default function AccountPage() {
             <span className="customer-account-icon">P</span>
             <h2>Sign in to view your orders.</h2>
             <p>Your order history and saved delivery addresses are private to your POKHAR’S account.</p>
+            <Link className="address-primary-button" href="/sign-in">SIGN IN / CREATE ACCOUNT ↗</Link>
           </div>
         ) : (
           <div className="customer-account-layout">
