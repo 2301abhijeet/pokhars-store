@@ -105,7 +105,13 @@ export default function AccountPage() {
   const [orders, setOrders] = useState<AccountOrder[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [refreshKey, setRefreshKey] = useState(0);\n  const [showSampleOrders, setShowSampleOrders] = useState(false);\n  const [isStagingPreview, setIsStagingPreview] = useState(false);\n\n  useEffect(() => {\n    setIsStagingPreview(window.location.hostname.endsWith("vercel.app") && window.location.hostname.startsWith("pokhars-store-"));\n  }, []);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [showSampleOrders, setShowSampleOrders] = useState(false);
+  const [isStagingPreview, setIsStagingPreview] = useState(false);
+
+  useEffect(() => {
+    setIsStagingPreview(window.location.hostname.endsWith("vercel.app") && window.location.hostname.startsWith("pokhars-store-"));
+  }, []);
 
   // Expired or unsuccessful demo checkout attempts remain in the database
   // for payment audit, but are separated from the customer's main order list.
