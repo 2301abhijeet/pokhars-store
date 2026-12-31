@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth/auth-provider";
 
-type Coupon = { id: string; code: string; discountType: "percent" | "fixed"; discountValue: number; minOrderPaise: number; maxDiscountPaise: number | null; usageLimit: number | null; expiresAt: string | null };
+type Coupon = { id: string; code: string; imageUrl?: string | null; discountType: "percent" | "fixed"; discountValue: number; minOrderPaise: number; maxDiscountPaise: number | null; usageLimit: number | null; expiresAt: string | null };
 
 const COUPON_ART: Record<string, string> = {
   "20": "/images/Madhubani%2020%20Off%20Coupon%20Ticket%20(1).png",
@@ -92,7 +92,7 @@ export default function AccountCouponsPage() {
             {couponsLoading ? <div className="customer-account-empty customer-orders-empty"><h2>Loading coupons…</h2></div> : coupons.length === 0 ? <div className="customer-account-empty customer-orders-empty"><span className="customer-account-icon">◇</span><h2>No coupons available</h2><p>Your available POKHAR’S coupons will appear here.</p><Link className="address-primary-button" href="/">Explore flavours ↗</Link></div> : <>
               <div className="customer-coupon-art-grid">
                 {coupons.map((coupon) => {
-                  const art = coupon.discountType === "percent" ? COUPON_ART[String(coupon.discountValue)] : undefined;
+                  const art = coupon.imageUrl || (coupon.discountType === "percent" ? COUPON_ART[String(coupon.discountValue)] : undefined);
                   const copied = copiedCode === coupon.code;
                   return <button type="button" className={`customer-coupon-art-button${copied ? " is-copied" : ""}`} key={coupon.id} onClick={() => void copyCoupon(coupon.code)} aria-label={`Copy coupon code ${coupon.code}`}>
                     {art ? <img className="customer-coupon-art-image" src={art} alt={`POKHAR’S ${coupon.discountValue}% off Mithila coupon. Click to copy code.`} /> : <span className="customer-coupon-fallback"><strong>{coupon.discountType === "percent" ? `${coupon.discountValue}% OFF` : `₹${coupon.discountValue} OFF`}</strong><small>{coupon.code}</small><small>Minimum order ₹{(coupon.minOrderPaise / 100).toFixed(0)}</small></span>}
