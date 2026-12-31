@@ -6,19 +6,54 @@ import { useAuth } from "@/components/auth/auth-provider";
 
 type Coupon = { id: string; code: string; discountType: "percent" | "fixed"; discountValue: number; minOrderPaise: number; maxDiscountPaise: number | null; usageLimit: number | null; expiresAt: string | null };
 
+const COUPON_ART: Record<string, string> = {
+  "20": "/images/Madhubani%2020%20Off%20Coupon%20Ticket%20(1).png",
+  "50": "/images/Pokhar%E2%80%99s%E2%84%A2%2050%20Off%20Mithila%20Coupon.png",
+};
+
 export default function AccountCouponsPage() {
   const { user, loading, signOut } = useAuth();
   const [coupons, setCoupons] = useState<Coupon[]>([]);
   const [couponsLoading, setCouponsLoading] = useState(true);
   const [copiedCode, setCopiedCode] = useState("");
+  const [copyError, setCopyError] = useState("");
+
   useEffect(() => {
     let active = true;
-    fetch("/api/coupons", { cache: "no-store" }).then((response) => response.ok ? response.json() : []).then((data) => { if (active) setCoupons(Array.isArray(data) ? data : []); }).catch(() => { if (active) setCoupons([]); }).finally(() => { if (active) setCouponsLoading(false); });
+    fetch("/api/coupons", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : [])
+      .then((data) => { if (active) setCoupons(Array.isArray(data) ? data : []); })
+      .catch(() => { if (active) setCoupons([]); })
+      .finally(() => { if (active) setCouponsLoading(false); });
     return () => { active = false; };
   }, []);
-  const copyCoupon = async (code: string) => { try { await navigator.clipboard.writeText(code); setCopiedCode(code); window.setTimeout(() => setCopiedCode(""), 1800); } catch { setCopiedCode(""); } };
+
+  const copyCoupon = async (code: string) => {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(code);
+      } else {
+        const field = document.createElement("textarea");
+        field.value = code;
+        field.style.position = "fixed";
+        field.style.opacity = "0";
+        document.body.appendChild(field);
+        field.select();
+        const copied = document.execCommand("copy");
+        field.remove();
+        if (!copied) throw new Error("Clipboard copy failed");
+      }
+      setCopiedCode(code);
+      setCopyError("");
+      window.setTimeout(() => setCopiedCode((current) => current === code ? "" : current), 2200);
+    } catch {
+      setCopyError("Could not copy automatically. Please allow clipboard access and try again.");
+    }
+  };
+
   if (loading) return <main className="site-shell customer-account-page"><div className="customer-account-content customer-account-empty">Loading your account…</div></main>;
   if (!user) return <main className="site-shell customer-account-page"><div className="customer-account-content customer-account-empty"><h2>Sign in to view your coupons.</h2><Link href="/account">Back to account</Link></div></main>;
+
   return (
     <main className="site-shell customer-account-page">
       <div className="announcement"><span>Made in Bihar</span><b>✳</b><span>Your POKHAR’S account</span><b>✳</b><span>Snack happy</span></div>
@@ -38,9 +73,21 @@ export default function AccountCouponsPage() {
               <button type="button" className="customer-sidebar-link customer-sidebar-logout" onClick={() => void signOut()}><span className="customer-sidebar-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg></span><span>Logout</span></button>
             </nav>
           </aside>
-          <section className="customer-orders-panel">
+          <section className="customer-orders-panel customer-coupons-panel">
             <div className="customer-orders-panel-heading"><h1>Coupons</h1></div>
-            {couponsLoading ? <div className="customer-account-empty customer-orders-empty"><h2>Loading coupons…</h2></div> : coupons.length === 0 ? <div className="customer-account-empty customer-orders-empty"><span className="customer-account-icon">◇</span><h2>No coupons available</h2><p>Your available POKHAR’S coupons will appear here.</p><Link className="address-primary-button" href="/">Explore flavours ↗</Link></div> : <div className="customer-coupon-grid">{coupons.map((coupon) => <article className="customer-coupon-card" key={coupon.id}><div className="customer-coupon-card-top"><span className="customer-coupon-kicker">POKHAR’S SPECIAL</span><strong>{coupon.discountType === "percent" ? `${coupon.discountValue}% OFF` : `₹${coupon.discountValue} OFF`}</strong></div><div className="customer-coupon-code-row"><code>{coupon.code}</code><button type="button" onClick={() => void copyCoupon(coupon.code)}>{copiedCode === coupon.code ? "Copied" : "Copy code"}</button></div><div className="customer-coupon-conditions"><strong>Coupon conditions</strong><p>Minimum order: ₹{(coupon.minOrderPaise / 100).toFixed(0)}</p>{coupon.discountType === "percent" && coupon.maxDiscountPaise ? <p>Maximum discount: ₹{(coupon.maxDiscountPaise / 100).toFixed(0)}</p> : null}{coupon.usageLimit ? <p>Limited uses: {coupon.usageLimit}</p> : null}{coupon.expiresAt ? <p>Valid until: {new Date(coupon.expiresAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</p> : <p>No expiry date specified</p>}</div></article>)}</div>}
+            {couponsLoading ? <div className="customer-account-empty customer-orders-empty"><h2>Loading coupons…</h2></div> : coupons.length === 0 ? <div className="customer-account-empty customer-orders-empty"><span className="customer-account-icon">◇</span><h2>No coupons available</h2><p>Your available POKHAR’S coupons will appear here.</p><Link className="address-primary-button" href="/">Explore flavours ↗</Link></div> : <>
+              <div className="customer-coupon-art-grid">
+                {coupons.map((coupon) => {
+                  const art = coupon.discountType === "percent" ? COUPON_ART[String(coupon.discountValue)] : undefined;
+                  const copied = copiedCode === coupon.code;
+                  return <button type="button" className={`customer-coupon-art-button${copied ? " is-copied" : ""}`} key={coupon.id} onClick={() => void copyCoupon(coupon.code)} aria-label={`Copy coupon code ${coupon.code}`}>
+                    {art ? <img className="customer-coupon-art-image" src={art} alt={`POKHAR’S ${coupon.discountValue}% off Mithila coupon. Click to copy code.`} /> : <span className="customer-coupon-fallback"><strong>{coupon.discountType === "percent" ? `${coupon.discountValue}% OFF` : `₹${coupon.discountValue} OFF`}</strong><small>{coupon.code}</small><small>Minimum order ₹{(coupon.minOrderPaise / 100).toFixed(0)}</small></span>}
+                    <span className={`customer-coupon-copy-feedback${copied ? " is-visible" : ""}`} role="status">{copied ? "✓ Copied!" : "Click to copy"}</span>
+                  </button>;
+                })}
+              </div>
+              {copyError ? <p className="customer-coupon-copy-error" role="alert">{copyError}</p> : null}
+            </>}
           </section>
         </div>
       </section>
