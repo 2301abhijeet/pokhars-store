@@ -731,9 +731,10 @@ a { color: inherit; text-decoration: none; }
 .admin-pill.muted { background: #e9e7df; color: #6d746d; }
 .admin-row-actions { display: flex; gap: 8px; }
 .admin-coupon-actions { display: flex; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: 10px 16px; min-width: 210px; }
-.admin-coupon-actions .admin-row-button { display: inline-flex; align-items: center; justify-content: center; min-height: 30px; padding: 5px 10px; border: 1px solid rgba(105,30,34,.22); border-radius: 7px; background: rgba(255,250,240,.75); color: var(--pink); line-height: 1; white-space: nowrap; }
-.admin-coupon-actions .admin-row-button:hover:not(:disabled) { background: var(--pink); color: #fff8e9; }
-.admin-coupon-actions .admin-coupon-delete { border-color: rgba(169,39,37,.3); color: #a92725; }
+.admin-coupon-actions .admin-row-button { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; min-width: 76px; padding: 8px 14px; border: 1.5px solid #8a2529 !important; border-radius: 9px; background: #fffaf0 !important; color: #741b20 !important; opacity: 1 !important; font-weight: 900; line-height: 1; white-space: nowrap; box-shadow: 0 1px 2px rgba(67,29,24,.08); }
+.admin-coupon-actions .admin-row-button:hover:not(:disabled) { background: #741b20 !important; border-color: #741b20 !important; color: #fff8e9 !important; }
+.admin-coupon-actions .admin-row-button:disabled { opacity: 1 !important; color: #741b20 !important; border-color: rgba(116,27,32,.55) !important; cursor: not-allowed; }
+.admin-coupon-actions .admin-coupon-delete { border-color: #a92725 !important; color: #a92725 !important; }
 .admin-row-actions button,.admin-row-button { border: 0; border-bottom: 1px solid var(--pink); padding: 0 0 3px; background: transparent; color: var(--green); font: 900 8px var(--font-body); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
 .admin-row-button:disabled { opacity: .5; cursor: wait; }
 .admin-dash { color: #9ca39a; }
