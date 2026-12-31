@@ -72,14 +72,17 @@ export default function AccountPrivacyPage() {
       <style jsx global>{`
         .customer-delete-modal-backdrop { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; padding: 20px; background: rgba(35, 20, 15, .58); backdrop-filter: blur(3px); }
         .customer-delete-modal { width: min(100%, 480px); padding: 30px; border: 1px solid #ead8c0; border-radius: 18px; background: #fffaf0; color: #38211d; box-shadow: 0 22px 70px rgba(25, 13, 9, .28); text-align: center; }
-        .customer-delete-modal-icon { display: grid; place-items: center; width: 48px; height: 48px; margin: 0 auto 16px; border-radius: 50%; background: #fff0d7; color: #a12c2c; border: 1px solid #edc99b; font-size: 28px; font-weight: 800; }
+        .customer-delete-modal-icon { display: grid; place-items: center; width: 48px; height: 48px; margin: 0 auto 16px; border-radius: 50%; background: #fff0d7; color: #86191f; border: 1px solid #edc99b; font-size: 28px; font-weight: 800; }
         .customer-delete-modal h2 { margin: 0 0 12px; font-size: 22px; line-height: 1.25; }
         .customer-delete-modal p { margin: 0 auto 12px; color: #66564b; font-size: 14px; line-height: 1.6; }
-        .customer-delete-modal .customer-delete-modal-emphasis { color: #a12c2c; font-weight: 700; }
+        .customer-delete-modal .customer-delete-modal-emphasis { color: #86191f; font-weight: 700; }
         .customer-delete-modal-actions { display: flex; justify-content: center; gap: 12px; margin-top: 24px; }
         .customer-delete-modal-actions button { min-height: 44px; padding: 0 18px; border-radius: 9px; font: inherit; font-weight: 700; cursor: pointer; }
         .customer-delete-modal-cancel { border: 1px solid #d8c8b5; background: #fff; color: #4c3b32; }
-        .customer-delete-modal-proceed { border: 1px solid #a12c2c; background: #a12c2c; color: white; }
+        .customer-delete-modal-proceed { border: 1px solid #86191f; background: #86191f; color: white; }
+        .customer-delete-confirm { background: #86191f !important; border-color: #86191f !important; color: #fff8ed !important; }
+        .customer-delete-confirm:hover:not(:disabled), .customer-delete-modal-proceed:hover:not(:disabled) { background: #6f1218 !important; border-color: #6f1218 !important; }
+
         .customer-delete-modal-actions button:disabled { opacity: .6; cursor: wait; }
         @media (max-width: 480px) { .customer-delete-modal { padding: 24px 18px; } .customer-delete-modal-actions { flex-direction: column-reverse; } .customer-delete-modal-actions button { width: 100%; } }
       `}</style>
