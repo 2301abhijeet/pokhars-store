@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AccountMenu } from "@/components/auth/account-menu";
 import { useAuth } from "@/components/auth/auth-provider";
 import { getFirebaseAuth } from "@/lib/firebase/client";
+import { subscribeToPublishedProducts } from "@/lib/firebase/catalogue";
 
 type AccountOrder = {
   id: string;
@@ -106,9 +107,28 @@ export default function AccountPage() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [showSampleOrders, setShowSampleOrders] = useState(false);
   const [isStagingPreview, setIsStagingPreview] = useState(false);
+  const [productImages, setProductImages] = useState<Record<string, string>>({});
 
   useEffect(() => {
     setIsStagingPreview(window.location.hostname.endsWith("vercel.app") && window.location.hostname.startsWith("pokhars-store-"));
+  }, []);
+
+  useEffect(() => {
+    try {
+      return subscribeToPublishedProducts((catalogue) => {
+        const images: Record<string, string> = {};
+        catalogue.forEach((product) => {
+          const image = product.imageUrl || product.imageUrls?.[0];
+          if (image) {
+            images[product.id] = image;
+            if (product.slug) images[product.slug] = image;
+          }
+        });
+        setProductImages(images);
+      }, () => setProductImages({}));
+    } catch {
+      setProductImages({});
+    }
   }, []);
 
   // Expired or unsuccessful demo checkout attempts remain in the database
@@ -239,7 +259,7 @@ export default function AccountPage() {
                         <div className="customer-order-items">
                           {order.items.map((item, index) => (
                             <div className="customer-order-item" key={item.productId + "-" + index}>
-                              {item.imageUrl ? <img className="customer-order-item-image" src={item.imageUrl} alt="" /> : <span className="customer-order-item-symbol" aria-hidden="true">✳</span>}
+                              {(item.imageUrl || productImages[item.productId]) ? <img className="customer-order-item-image" src={item.imageUrl || productImages[item.productId]} alt={item.name} loading="lazy" /> : <span className="customer-order-item-symbol" aria-hidden="true">✳</span>}
                               <span className="customer-order-item-name">{item.name} <small>× {item.quantity}</small></span>
                               <strong>{money(item.lineTotalPaise)}</strong>
                             </div>
