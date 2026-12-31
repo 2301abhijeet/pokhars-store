@@ -55,7 +55,8 @@ export default function AccountCouponsPage() {
   if (!user) return <main className="site-shell customer-account-page"><div className="customer-account-content customer-account-empty"><h2>Sign in to view your coupons.</h2><Link href="/account">Back to account</Link></div></main>;
 
   return (
-    <main className="site-shell customer-account-page">\n      <style jsx global>{`
+    <main className="site-shell customer-account-page">
+      <style jsx global>{`
         .customer-coupons-panel { background:#fff8eb; border-color:#ead9bd; }
         .customer-coupon-art-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; align-items:start; }
         .customer-coupon-art-button { position:relative; display:block; width:100%; min-width:0; padding:0; overflow:hidden; border:0; border-radius:0; background:transparent; cursor:pointer; text-align:left; }
