@@ -1,5 +1,7 @@
 "use client";
 
+import { LogoutConfirmButton } from "@/components/account/logout-confirmation";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AccountMenu } from "@/components/auth/account-menu";
@@ -253,10 +255,7 @@ export default function AccountPage() {
                   <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
                   <span>Account privacy</span>
                 </Link>
-                <button type="button" className="customer-sidebar-link customer-sidebar-logout" onClick={() => void signOut()}>
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
-                  <span>Logout</span>
-                </button>
+                <LogoutConfirmButton onConfirm={signOut} />
               </nav>
             </aside>
 
