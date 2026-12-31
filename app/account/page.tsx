@@ -123,6 +123,10 @@ export default function AccountPage() {
           if (product.slug) {
             slugs[product.id] = product.slug;
             slugs[product.slug] = product.slug;
+            [product.name, product.flavour].forEach((key) => {
+              const normalized = key.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+              if (normalized) slugs["name:" + normalized] = product.slug!;
+            });
           }
           const image = product.imageUrl || product.imageUrls?.[0];
           if (image) {
@@ -294,7 +298,12 @@ export default function AccountPage() {
                                   return catalogueName.includes(itemName) || itemName.includes(catalogueName);
                                 })?.[1];
                                 const image = item.imageUrl || productImages[item.productId] || productImages["name:" + itemName] || fuzzyImage;
-                                const slug = productSlugs[item.productId] || item.productId;
+                                const fuzzySlug = Object.entries(productSlugs).find(([key]) => {
+                                  if (!key.startsWith("name:")) return false;
+                                  const catalogueName = key.slice(5);
+                                  return catalogueName.includes(itemName) || itemName.includes(catalogueName);
+                                })?.[1];
+                                const slug = productSlugs[item.productId] || productSlugs["name:" + itemName] || fuzzySlug || item.productId;
                                 return (
                                   <Link className="customer-order-product-link" href={"/products/" + slug} aria-label={"View " + item.name}>
                                     {image ? <img className="customer-order-item-image" src={image} alt={item.name} loading="lazy" /> : <span className="customer-order-item-symbol" aria-hidden="true">✳</span>}
