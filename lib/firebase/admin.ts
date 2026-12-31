@@ -72,6 +72,10 @@ export function adminDb() {
   return getFirestore(getAdminApp());
 }
 
+export async function deleteAdminAuthUser(uid: string): Promise<void> {
+  await getAuth(getAdminApp()).deleteUser(uid);
+}
+
 export function adminStorageBucket() {
   const bucketName = process.env.FIREBASE_STORAGE_BUCKET ?? process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET;
   if (!bucketName) throw new Error("Firebase Storage bucket is not configured.");

@@ -13,6 +13,8 @@ export type CustomerAddress = {
   id: string;
   recipientName: string;
   phone: string;
+  alternatePhone?: string;
+  addressType?: "Home" | "Work";
   line1: string;
   line2?: string;
   landmark?: string;
@@ -34,6 +36,8 @@ function cleanInput(input: AddressInput) {
   return {
     recipientName: input.recipientName.trim(),
     phone: input.phone.trim(),
+    ...(input.alternatePhone?.trim() ? { alternatePhone: input.alternatePhone.trim() } : {}),
+    addressType: input.addressType === "Work" ? "Work" : "Home",
     line1: input.line1.trim(),
     ...(input.line2?.trim() ? { line2: input.line2.trim() } : {}),
     ...(input.landmark?.trim() ? { landmark: input.landmark.trim() } : {}),
@@ -58,6 +62,8 @@ export function subscribeToCustomerAddresses(
           id: item.id,
           recipientName: String(data.recipientName ?? ""),
           phone: String(data.phone ?? ""),
+          alternatePhone: data.alternatePhone ? String(data.alternatePhone) : undefined,
+          addressType: (data.addressType === "Work" ? "Work" : "Home") as CustomerAddress["addressType"],
           line1: String(data.line1 ?? ""),
           line2: data.line2 ? String(data.line2) : undefined,
           landmark: data.landmark ? String(data.landmark) : undefined,

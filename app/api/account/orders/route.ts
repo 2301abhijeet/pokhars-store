@@ -35,6 +35,7 @@ export async function GET(request: Request) {
             quantity: Number(item.quantity) || 0,
             unitPricePaise: Number(item.unitPricePaise) || 0,
             lineTotalPaise: Number(item.lineTotalPaise) || 0,
+            imageUrl: typeof item.imageUrl === "string" ? item.imageUrl : typeof item.imageUrlSnapshot === "string" ? item.imageUrlSnapshot : typeof item.imageSnapshot === "string" ? item.imageSnapshot : null,
           }))
         : [];
       const statusHistory = Array.isArray(data.statusHistory)

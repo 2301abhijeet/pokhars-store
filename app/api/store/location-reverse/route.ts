@@ -86,7 +86,18 @@ export async function GET(request: Request) {
     if (!/^[1-9][0-9]{5}$/.test(postcode)) {
       return Response.json({ error: "Your location was found, but its PIN code isn't available. Please enter it manually.", area: area || place.formatted || "" }, { status: 404 });
     }
-    return Response.json({ postcode, area: area || place.formatted || "", formatted: formatted || place.formatted || "" }, { headers: { "cache-control": "no-store" } });
+    const locality = uniqueParts([place.suburb, place.neighbourhood, place.quarter]).join(", ");
+    const city = place.city || place.town || place.village || place.district || "";
+    const addressLine1 = uniqueParts([streetLine]).join(", ");
+    return Response.json({
+      postcode,
+      area: area || place.formatted || "",
+      formatted: formatted || place.formatted || "",
+      addressLine1,
+      locality,
+      city,
+      state: place.state || "",
+    }, { headers: { "cache-control": "no-store" } });
   } catch {
     return Response.json({ error: "Couldn't resolve your location right now. Please try again or enter your PIN code." }, { status: 502 });
   }
