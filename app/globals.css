@@ -7094,3 +7094,49 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 }
 .customer-orders-panel .customer-order-payment-note { display:none; }
 .customer-orders-panel .customer-orders-list { gap: 10px; }
+
+
+/* Order item thumbnails and clean separators */
+.customer-orders-panel .customer-order-items {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:flex-start;
+  gap:9px;
+  margin:0;
+  padding:10px 13px;
+  border:0 !important;
+  background:#fff;
+}
+.customer-orders-panel .customer-order-item {
+  flex:0 1 210px;
+  width:210px;
+  min-height:66px;
+  max-width:100%;
+  padding:7px 9px;
+  gap:10px;
+  border:1px solid #eee9e6;
+  border-radius:9px;
+  background:#fff;
+}
+.customer-orders-panel .customer-order-item-image {
+  display:block;
+  width:48px;
+  height:48px;
+  flex:0 0 48px;
+  object-fit:contain;
+  border-radius:6px;
+  background:#fff;
+}
+.customer-orders-panel .customer-order-item-name {
+  font-size:10px;
+  line-height:1.35;
+  overflow-wrap:normal;
+  word-break:normal;
+}
+.customer-orders-panel .customer-order-details { border-top:0 !important; }
+.customer-orders-panel .customer-order-summary { border-bottom:0; }
+.customer-orders-panel .customer-order-card > .customer-order-items + .customer-order-details { border-top:0; }
+@media(max-width:600px) {
+  .customer-orders-panel .customer-order-item { flex-basis:100%; width:100%; }
+}
