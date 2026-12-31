@@ -205,7 +205,8 @@ export default function AccountPage() {
                   <h1>Order history</h1>
                 </div>
                 <div className="customer-orders-actions">
-                  <span>{visibleOrders.length} order{visibleOrders.length === 1 ? "" : "s"}</span>
+                  <span>{showSampleOrders ? samplePreviewOrders.length : visibleOrders.length} order{(showSampleOrders ? samplePreviewOrders.length : visibleOrders.length) === 1 ? "" : "s"}</span>
+                  {isStagingPreview && <button type="button" className="customer-orders-refresh" onClick={() => setShowSampleOrders((current) => !current)}>{showSampleOrders ? "Hide sample orders" : "Show sample orders"}</button>}
                   <button type="button" className="customer-orders-refresh" disabled={ordersLoading} onClick={() => setRefreshKey((current) => current + 1)}>{ordersLoading ? "Refreshing…" : "Refresh status ↻"}</button>
                 </div>
               </div>
