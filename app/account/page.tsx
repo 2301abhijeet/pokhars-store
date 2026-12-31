@@ -24,7 +24,7 @@ type AccountOrder = {
   trackingNumber: string | null;
   trackingUrl: string | null;
   statusHistory: Array<{ status: string; event?: string; note: string; occurredAt: string | null }>;
-  items: Array<{ productId: string; name: string; quantity: number; unitPricePaise: number; lineTotalPaise: number }>;
+  items: Array<{ productId: string; name: string; quantity: number; unitPricePaise: number; lineTotalPaise: number; imageUrl?: string | null }>;
 };
 
 
@@ -239,7 +239,7 @@ export default function AccountPage() {
                         <div className="customer-order-items">
                           {order.items.map((item, index) => (
                             <div className="customer-order-item" key={item.productId + "-" + index}>
-                              <span className="customer-order-item-symbol" aria-hidden="true">✳</span>
+                              {item.imageUrl ? <img className="customer-order-item-image" src={item.imageUrl} alt="" /> : <span className="customer-order-item-symbol" aria-hidden="true">✳</span>}
                               <span className="customer-order-item-name">{item.name} <small>× {item.quantity}</small></span>
                               <strong>{money(item.lineTotalPaise)}</strong>
                             </div>
