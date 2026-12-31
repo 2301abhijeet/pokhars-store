@@ -55,7 +55,21 @@ export default function AccountCouponsPage() {
   if (!user) return <main className="site-shell customer-account-page"><div className="customer-account-content customer-account-empty"><h2>Sign in to view your coupons.</h2><Link href="/account">Back to account</Link></div></main>;
 
   return (
-    <main className="site-shell customer-account-page">
+    <main className="site-shell customer-account-page">\n      <style jsx global>{`
+        .customer-coupons-panel { background:#fff8eb; border-color:#ead9bd; }
+        .customer-coupon-art-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; align-items:start; }
+        .customer-coupon-art-button { position:relative; display:block; width:100%; min-width:0; padding:0; overflow:hidden; border:0; border-radius:0; background:transparent; cursor:pointer; text-align:left; }
+        .customer-coupon-art-image { display:block; width:100%; height:auto; object-fit:contain; transition:transform .2s ease,filter .2s ease; }
+        .customer-coupon-art-button:hover .customer-coupon-art-image { transform:translateY(-2px); filter:drop-shadow(0 7px 8px rgba(74,33,28,.13)); }
+        .customer-coupon-copy-feedback { position:absolute; left:50%; bottom:12px; transform:translate(-50%,8px); padding:8px 15px; border-radius:999px; background:#4a211c; color:#fff8eb; font:700 12px/1.2 var(--font-body); opacity:0; pointer-events:none; transition:opacity .18s ease,transform .18s ease; white-space:nowrap; box-shadow:0 3px 12px rgba(0,0,0,.18); }
+        .customer-coupon-copy-feedback.is-visible { opacity:1; transform:translate(-50%,0); }
+        .customer-coupon-fallback { display:flex; min-height:170px; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:18px; border:2px dashed #9a292e; border-radius:12px; background:#fff3df; color:#4a211c; text-align:center; }
+        .customer-coupon-fallback strong { font:30px/1.1 var(--font-display); }
+        .customer-coupon-fallback small { font:600 12px/1.4 var(--font-body); }
+        .customer-coupon-copy-error { margin:12px 0 0; color:#a3292f; font:600 12px/1.5 var(--font-body); }
+        @media(max-width:760px) { .customer-coupon-art-grid { grid-template-columns:1fr; gap:15px; } .customer-coupon-copy-feedback { bottom:8px; } }
+      `}</style>
+
       <div className="announcement"><span>Made in Bihar</span><b>✳</b><span>Your POKHAR’S account</span><b>✳</b><span>Snack happy</span></div>
       <header className="site-header customer-account-header">
         <Link className="brand" href="/" aria-label="POKHAR’S home"><span className="brand-mark">P</span><span className="brand-word">POKHAR’S</span><span className="brand-sub">MAKHANA WITH A MOOD</span></Link>
