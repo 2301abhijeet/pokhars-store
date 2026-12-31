@@ -120,7 +120,8 @@ export default function AccountPage() {
     order.paymentStatus !== "paid" &&
     (["expired", "failed", "cancelled"].includes(order.status) || order.paymentStatus === "failed");
   const testAttempts = orders.filter(isFailedDemoAttempt);
-  const visibleOrders = orders.filter((order) => !isFailedDemoAttempt(order));\n  const displayedOrders = showSampleOrders ? samplePreviewOrders : visibleOrders;
+  const visibleOrders = orders.filter((order) => !isFailedDemoAttempt(order));
+  const displayedOrders = showSampleOrders ? samplePreviewOrders : visibleOrders;
 
   useEffect(() => {
     let active = true;
