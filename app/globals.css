@@ -7168,3 +7168,56 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 @media(max-width:600px) {
   .customer-orders-panel .customer-order-item { flex-basis:100%; width:100%; }
 }
+
+
+
+/* Roomier, more readable order delivery details */
+.customer-orders-panel .customer-order-details[open] .customer-tracking {
+  margin: 12px 0 14px;
+  padding: 16px;
+  border: 1px solid #e3e9e5;
+  border-radius: 12px;
+  background: #f7faf8;
+}
+.customer-orders-panel .customer-order-details[open] .customer-tracking-head {
+  margin-bottom: 14px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.customer-orders-panel .customer-order-details[open] .customer-tracking-head strong {
+  font-size: 12px;
+}
+.customer-orders-panel .customer-order-details[open] .customer-tracking-steps {
+  gap: 14px;
+}
+.customer-orders-panel .customer-order-details[open] .customer-tracking-steps li {
+  font-size: 12px;
+  line-height: 1.5;
+}
+.customer-orders-panel .customer-order-details[open] .customer-tracking-steps li small,
+.customer-orders-panel .customer-order-details[open] .customer-tracking-history small {
+  font-size: 10px;
+  line-height: 1.45;
+}
+.customer-orders-panel .customer-order-details[open] .customer-tracking-history p {
+  font-size: 11px;
+  line-height: 1.55;
+}
+.customer-orders-panel .customer-order-details[open] .customer-tracking-meta {
+  gap: 12px 18px;
+  padding: 12px 0;
+}
+.customer-orders-panel .customer-order-details[open] .customer-tracking-meta strong,
+.customer-orders-panel .customer-order-details[open] .customer-tracking-meta span {
+  font-size: 11px;
+  line-height: 1.45;
+}
+@media (max-width: 600px) {
+  .customer-orders-panel .customer-order-details[open] .customer-tracking {
+    margin: 10px 0 12px;
+    padding: 12px;
+  }
+  .customer-orders-panel .customer-order-details[open] .customer-tracking-steps li {
+    font-size: 11px;
+  }
+}
