@@ -1,10 +1,22 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth/auth-provider";
+
+type Coupon = { id: string; code: string; discountType: "percent" | "fixed"; discountValue: number; minOrderPaise: number; maxDiscountPaise: number | null; usageLimit: number | null; expiresAt: string | null };
 
 export default function AccountCouponsPage() {
   const { user, loading, signOut } = useAuth();
+  const [coupons, setCoupons] = useState<Coupon[]>([]);
+  const [couponsLoading, setCouponsLoading] = useState(true);
+  const [copiedCode, setCopiedCode] = useState("");
+  useEffect(() => {
+    let active = true;
+    fetch("/api/coupons", { cache: "no-store" }).then((response) => response.ok ? response.json() : []).then((data) => { if (active) setCoupons(Array.isArray(data) ? data : []); }).catch(() => { if (active) setCoupons([]); }).finally(() => { if (active) setCouponsLoading(false); });
+    return () => { active = false; };
+  }, []);
+  const copyCoupon = async (code: string) => { try { await navigator.clipboard.writeText(code); setCopiedCode(code); window.setTimeout(() => setCopiedCode(""), 1800); } catch { setCopiedCode(""); } };
   if (loading) return <main className="site-shell customer-account-page"><div className="customer-account-content customer-account-empty">Loading your account…</div></main>;
   if (!user) return <main className="site-shell customer-account-page"><div className="customer-account-content customer-account-empty"><h2>Sign in to view your coupons.</h2><Link href="/account">Back to account</Link></div></main>;
   return (
@@ -28,7 +40,7 @@ export default function AccountCouponsPage() {
           </aside>
           <section className="customer-orders-panel">
             <div className="customer-orders-panel-heading"><h1>Coupons</h1></div>
-            <div className="customer-account-empty customer-orders-empty"><span className="customer-account-icon">◇</span><h2>No coupons available</h2><p>Your available POKHAR’S coupons will appear here.</p><Link className="address-primary-button" href="/">Explore flavours ↗</Link></div>
+            {couponsLoading ? <div className="customer-account-empty customer-orders-empty"><h2>Loading coupons…</h2></div> : coupons.length === 0 ? <div className="customer-account-empty customer-orders-empty"><span className="customer-account-icon">◇</span><h2>No coupons available</h2><p>Your available POKHAR’S coupons will appear here.</p><Link className="address-primary-button" href="/">Explore flavours ↗</Link></div> : <div className="customer-coupon-grid">{coupons.map((coupon) => <article className="customer-coupon-card" key={coupon.id}><div className="customer-coupon-card-top"><span className="customer-coupon-kicker">POKHAR’S SPECIAL</span><strong>{coupon.discountType === "percent" ? `${coupon.discountValue}% OFF` : `₹${coupon.discountValue} OFF`}</strong></div><div className="customer-coupon-code-row"><code>{coupon.code}</code><button type="button" onClick={() => void copyCoupon(coupon.code)}>{copiedCode === coupon.code ? "Copied" : "Copy code"}</button></div><div className="customer-coupon-conditions"><strong>Coupon conditions</strong><p>Minimum order: ₹{(coupon.minOrderPaise / 100).toFixed(0)}</p>{coupon.discountType === "percent" && coupon.maxDiscountPaise ? <p>Maximum discount: ₹{(coupon.maxDiscountPaise / 100).toFixed(0)}</p> : null}{coupon.usageLimit ? <p>Limited uses: {coupon.usageLimit}</p> : null}{coupon.expiresAt ? <p>Valid until: {new Date(coupon.expiresAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</p> : <p>No expiry date specified</p>}</div></article>)}</div>}
           </section>
         </div>
       </section>
