@@ -20,6 +20,7 @@ export default function AccountPrivacyPage() {
   const [reason, setReason] = useState("");
   const [feedback, setFeedback] = useState("");
   const [busy, setBusy] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [error, setError] = useState("");
 
   async function submitDeletion() {
@@ -54,6 +55,34 @@ export default function AccountPrivacyPage() {
         <Link className="brand" href="/" aria-label="POKHAR’S home"><span className="brand-mark">P</span><span className="brand-word">POKHAR’S</span><span className="brand-sub">MAKHANA WITH A MOOD</span></Link>
         <nav className="customer-account-nav"><Link href="/account">My account</Link><Link href="/">Back to shop ↗</Link></nav>
       </header>
+      {showDeleteConfirm && step === "feedback" && (
+        <div className="customer-delete-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) setShowDeleteConfirm(false); }}>
+          <section className="customer-delete-modal" role="alertdialog" aria-modal="true" aria-labelledby="customer-delete-modal-title" aria-describedby="customer-delete-modal-description">
+            <span className="customer-delete-modal-icon" aria-hidden="true">!</span>
+            <h2 id="customer-delete-modal-title">Are you sure you want to delete your account?</h2>
+            <p id="customer-delete-modal-description">This action is permanent and cannot be undone. Your POKHAR’S account and associated personal information will be deleted. Some order records may be retained without personal details where legally required.</p>
+            <p className="customer-delete-modal-emphasis">Your account will be deleted only after you confirm below.</p>
+            <div className="customer-delete-modal-actions">
+              <button type="button" className="customer-delete-modal-cancel" disabled={busy} onClick={() => setShowDeleteConfirm(false)}>Cancel</button>
+              <button type="button" className="customer-delete-modal-proceed" disabled={busy} onClick={() => { setShowDeleteConfirm(false); void submitDeletion(); }}>{busy ? "Deleting…" : "Yes, delete my account"}</button>
+            </div>
+          </section>
+        </div>
+      )}
+      <style jsx global>{`
+        .customer-delete-modal-backdrop { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; padding: 20px; background: rgba(35, 20, 15, .58); backdrop-filter: blur(3px); }
+        .customer-delete-modal { width: min(100%, 480px); padding: 30px; border: 1px solid #ead8c0; border-radius: 18px; background: #fffaf0; color: #38211d; box-shadow: 0 22px 70px rgba(25, 13, 9, .28); text-align: center; }
+        .customer-delete-modal-icon { display: grid; place-items: center; width: 48px; height: 48px; margin: 0 auto 16px; border-radius: 50%; background: #fff0d7; color: #a12c2c; border: 1px solid #edc99b; font-size: 28px; font-weight: 800; }
+        .customer-delete-modal h2 { margin: 0 0 12px; font-size: 22px; line-height: 1.25; }
+        .customer-delete-modal p { margin: 0 auto 12px; color: #66564b; font-size: 14px; line-height: 1.6; }
+        .customer-delete-modal .customer-delete-modal-emphasis { color: #a12c2c; font-weight: 700; }
+        .customer-delete-modal-actions { display: flex; justify-content: center; gap: 12px; margin-top: 24px; }
+        .customer-delete-modal-actions button { min-height: 44px; padding: 0 18px; border-radius: 9px; font: inherit; font-weight: 700; cursor: pointer; }
+        .customer-delete-modal-cancel { border: 1px solid #d8c8b5; background: #fff; color: #4c3b32; }
+        .customer-delete-modal-proceed { border: 1px solid #a12c2c; background: #a12c2c; color: white; }
+        .customer-delete-modal-actions button:disabled { opacity: .6; cursor: wait; }
+        @media (max-width: 480px) { .customer-delete-modal { padding: 24px 18px; } .customer-delete-modal-actions { flex-direction: column-reverse; } .customer-delete-modal-actions button { width: 100%; } }
+      `}</style>
       <section className="customer-account-content customer-account-dashboard">
         <div className="customer-account-layout">
           <aside className="customer-account-sidebar">
@@ -75,7 +104,7 @@ export default function AccountPrivacyPage() {
               <button type="button" className="customer-privacy-delete" onClick={() => setStep("reason")}><span className="customer-privacy-trash">♲</span><span className="customer-privacy-delete-copy"><strong>Request to delete account</strong><small>Request for closure of your account</small></span><span className="customer-privacy-chevron">›</span></button>
             </>}
             {step === "reason" && <div className="customer-delete-flow"><button className="customer-delete-back" onClick={() => setStep("privacy")} type="button">‹ Back</button><h1>Delete my account</h1><p className="customer-delete-subtitle">Why would you like to delete your account?</p><div className="customer-delete-reasons">{reasons.map((item) => <button type="button" key={item} onClick={() => { setReason(item); setStep("feedback"); setError(""); }}><span>{item}</span><b>›</b></button>)}</div></div>}
-            {step === "feedback" && <div className="customer-delete-flow"><button className="customer-delete-back" onClick={() => setStep("reason")} type="button">‹ Back</button><h1>{reason}</h1><p className="customer-delete-subtitle">Do you have any feedback for us? We would love to hear from you! (optional)</p><textarea value={feedback} onChange={(event) => setFeedback(event.target.value)} maxLength={1000} placeholder="Please share your feedback (Optional)" aria-label="Optional feedback" /><button className="customer-delete-confirm" type="button" disabled={busy} onClick={() => void submitDeletion()}>{busy ? "Deleting account…" : "Delete my account"}</button><p className="customer-delete-warning">Note*: Your POKHAR’S account and associated personal account information will be permanently deleted. Order records required for legal and accounting purposes may be retained with personal details removed. This action cannot be undone.</p>{error && <p className="customer-delete-error" role="alert">{error}</p>}</div>}
+            {step === "feedback" && <div className="customer-delete-flow"><button className="customer-delete-back" onClick={() => setStep("reason")} type="button">‹ Back</button><h1>{reason}</h1><p className="customer-delete-subtitle">Do you have any feedback for us? We would love to hear from you! (optional)</p><textarea value={feedback} onChange={(event) => setFeedback(event.target.value)} maxLength={1000} placeholder="Please share your feedback (Optional)" aria-label="Optional feedback" /><button className="customer-delete-confirm" type="button" disabled={busy} onClick={() => setShowDeleteConfirm(true)}>{busy ? "Deleting account…" : "Delete my account"}</button><p className="customer-delete-warning">Note*: Your POKHAR’S account and associated personal account information will be permanently deleted. Order records required for legal and accounting purposes may be retained with personal details removed. This action cannot be undone.</p>{error && <p className="customer-delete-error" role="alert">{error}</p>}</div>}
             {step === "done" && <div className="customer-delete-done"><span aria-hidden="true">✓</span><h1>Account deleted</h1><p>Your POKHAR’S account deletion request has been completed. Thank you for sharing your feedback.</p><Link href="/">Back to POKHAR’S</Link></div>}
           </section>
         </div>
