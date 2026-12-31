@@ -114,6 +114,9 @@ useEffect(() => {
               <button className="account-action" type="button" disabled={working} onClick={handleGoogleSignIn}>
                 {working ? "OPENING GOOGLE…" : "CONTINUE WITH GOOGLE"}
               </button>
+              <Link className="account-action account-address-link" href="/sign-in" onClick={() => setOpen(false)}>
+                OPEN SIGN IN / CREATE ACCOUNT
+              </Link>
             </>
           )}
 
