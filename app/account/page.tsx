@@ -122,6 +122,10 @@ export default function AccountPage() {
           if (image) {
             images[product.id] = image;
             if (product.slug) images[product.slug] = image;
+            [product.name, product.flavour].forEach((key) => {
+              const normalized = key.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+              if (normalized) images["name:" + normalized] = image;
+            });
           }
         });
         setProductImages(images);
@@ -259,7 +263,7 @@ export default function AccountPage() {
                         <div className="customer-order-items">
                           {order.items.map((item, index) => (
                             <div className="customer-order-item" key={item.productId + "-" + index}>
-                              {(item.imageUrl || productImages[item.productId]) ? <img className="customer-order-item-image" src={item.imageUrl || productImages[item.productId]} alt={item.name} loading="lazy" /> : <span className="customer-order-item-symbol" aria-hidden="true">✳</span>}
+                              {(item.imageUrl || productImages[item.productId] || productImages["name:" + item.name.replace(/^Roasted Makhana · /i, "").replace(/\s*\(\d+g\).*$/i, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()]) ? <img className="customer-order-item-image" src={item.imageUrl || productImages[item.productId] || productImages["name:" + item.name.replace(/^Roasted Makhana · /i, "").replace(/\s*\(\d+g\).*$/i, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()]} alt={item.name} loading="lazy" /> : <span className="customer-order-item-symbol" aria-hidden="true">✳</span>}
                               <span className="customer-order-item-name">{item.name} <small>× {item.quantity}</small></span>
                               <strong>{money(item.lineTotalPaise)}</strong>
                             </div>
