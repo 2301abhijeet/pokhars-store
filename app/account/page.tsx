@@ -206,6 +206,19 @@ export default function AccountPage() {
         <AccountMenu />
       </header>
 
+      <style jsx global>{`
+        .customer-orders-no-orders { min-height: 390px; justify-content: flex-start; padding: 28px 24px 30px; }
+        .customer-orders-empty-art { width: min(100%, 560px); min-height: 165px; margin: 0 auto 18px; display: flex; align-items: center; justify-content: center; gap: clamp(18px, 4vw, 48px); }
+        .customer-orders-empty-cart { display: block; width: min(42%, 220px); max-height: 165px; object-fit: contain; }
+        .customer-orders-empty-message { display: block; width: min(48%, 265px); max-height: 145px; object-fit: contain; }
+        .customer-orders-no-orders h2 { margin-top: 0; }
+        @media (max-width: 600px) {
+          .customer-orders-no-orders { min-height: 0; padding: 22px 14px 26px; }
+          .customer-orders-empty-art { min-height: 120px; gap: 12px; margin-bottom: 16px; }
+          .customer-orders-empty-cart { max-height: 120px; }
+          .customer-orders-empty-message { max-height: 105px; }
+        }
+      `}</style>
       <section className="customer-account-content customer-account-dashboard">
         {authLoading ? (
           <div className="customer-account-empty">Checking your account…</div>
@@ -264,8 +277,13 @@ export default function AccountPage() {
               {ordersLoading ? (
                 <div className="customer-account-empty">Loading your orders…</div>
               ) : displayedOrders.length === 0 ? (
-                <div className="customer-account-empty customer-orders-empty">
-                  <span className="customer-account-icon">✳</span>
+                <div className="customer-account-empty customer-orders-empty customer-orders-no-orders">
+                  <div className="customer-orders-empty-art" aria-hidden="true">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img className="customer-orders-empty-cart" src="/images/Madhubani%20Folk%20Art%20Cart%20(1).png" alt="" />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img className="customer-orders-empty-message" src="/images/%E0%A4%85%E0%A4%96%E0%A4%A8%20%E0%A4%85%E0%A4%B9%E0%A4%BE%E0%A4%81%E0%A4%95%20%E0%A4%95%E0%A4%BE%E0%A4%B0%E0%A5%8D%E0%A4%9F%20%E0%A4%96%E0%A4%BE%E0%A4%B2%E0%A5%80%20%E0%A4%85%E0%A4%9B%E0%A4%BF%20(1).png" alt="" />
+                  </div>
                   <h2>No orders yet</h2>
                   <p>Your POKHAR’S orders will appear here once you place your first order.</p>
                   <Link className="address-primary-button" href="/">Explore flavours ↗</Link>
