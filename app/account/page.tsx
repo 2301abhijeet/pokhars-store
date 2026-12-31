@@ -29,6 +29,50 @@ type AccountOrder = {
   items: Array<{ productId: string; name: string; quantity: number; unitPricePaise: number; lineTotalPaise: number }>;
 };
 
+
+const samplePreviewOrders: AccountOrder[] = [
+  {
+    id: "sample-order-001", orderNumber: "PKH-DEMO-26001", status: "shipped", paymentStatus: "paid", paymentMode: "test", demoOrder: true,
+    subtotalPaise: 49800, shippingPaise: 0, shippingZoneName: "Bihar · Standard delivery", deliveryMinDays: 2, deliveryMaxDays: 4, totalPaise: 49800,
+    createdAt: "2026-12-27T10:30:00+05:30", carrier: "Delhivery", trackingNumber: "DEMO-PKH-26001", trackingUrl: null,
+    statusHistory: [
+      { status: "confirmed", event: "confirmed", note: "Your sample order has been confirmed.", occurredAt: "2026-12-27T10:30:00+05:30" },
+      { status: "processing", event: "processing", note: "Your makhana is being packed.", occurredAt: "2026-12-28T09:15:00+05:30" },
+      { status: "shipped", event: "shipped", note: "The sample parcel has been handed to the courier.", occurredAt: "2026-12-29T14:00:00+05:30" },
+    ],
+    items: [
+      { productId: "roasted-makhana-cream-onion", name: "Roasted Makhana · Cream & Onion (83g)", quantity: 2, unitPricePaise: 14500, lineTotalPaise: 29000 },
+      { productId: "roasted-makhana-peri-peri", name: "Roasted Makhana · Peri Peri (83g)", quantity: 1, unitPricePaise: 20800, lineTotalPaise: 20800 },
+    ],
+  },
+  {
+    id: "sample-order-002", orderNumber: "PKH-DEMO-26002", status: "delivered", paymentStatus: "paid", paymentMode: "test", demoOrder: true,
+    subtotalPaise: 29000, shippingPaise: 0, shippingZoneName: "Gaya · Standard delivery", deliveryMinDays: 2, deliveryMaxDays: 3, totalPaise: 29000,
+    createdAt: "2026-12-20T16:45:00+05:30", carrier: "Delhivery", trackingNumber: "DEMO-PKH-26002", trackingUrl: null,
+    statusHistory: [
+      { status: "confirmed", event: "confirmed", note: "Your sample order has been confirmed.", occurredAt: "2026-12-20T16:45:00+05:30" },
+      { status: "processing", event: "processing", note: "Your order was packed with care.", occurredAt: "2026-12-21T11:00:00+05:30" },
+      { status: "shipped", event: "shipped", note: "Your parcel is on the way.", occurredAt: "2026-12-22T08:30:00+05:30" },
+      { status: "delivered", event: "delivered", note: "Sample delivery completed successfully.", occurredAt: "2026-12-24T13:20:00+05:30" },
+    ],
+    items: [
+      { productId: "roasted-makhana-masala", name: "Roasted Makhana · Classic Masala (83g)", quantity: 2, unitPricePaise: 14500, lineTotalPaise: 29000 },
+    ],
+  },
+  {
+    id: "sample-order-003", orderNumber: "PKH-DEMO-26003", status: "processing", paymentStatus: "paid", paymentMode: "test", demoOrder: true,
+    subtotalPaise: 43500, shippingPaise: 4000, shippingZoneName: "Outside Bihar · Standard delivery", deliveryMinDays: 4, deliveryMaxDays: 6, totalPaise: 47500,
+    createdAt: "2026-12-30T12:10:00+05:30", carrier: null, trackingNumber: null, trackingUrl: null,
+    statusHistory: [
+      { status: "confirmed", event: "confirmed", note: "Your sample order has been confirmed.", occurredAt: "2026-12-30T12:10:00+05:30" },
+      { status: "processing", event: "processing", note: "We are preparing your order.", occurredAt: "2026-12-31T09:00:00+05:30" },
+    ],
+    items: [
+      { productId: "roasted-makhana-cream-onion", name: "Roasted Makhana · Cream & Onion (83g)", quantity: 3, unitPricePaise: 14500, lineTotalPaise: 43500 },
+    ],
+  },
+];
+
 function money(paise: number) {
   return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format((paise || 0) / 100);
 }
@@ -61,7 +105,7 @@ export default function AccountPage() {
   const [orders, setOrders] = useState<AccountOrder[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [refreshKey, setRefreshKey] = useState(0);
+  const [refreshKey, setRefreshKey] = useState(0);\n  const [showSampleOrders, setShowSampleOrders] = useState(false);\n  const [isStagingPreview, setIsStagingPreview] = useState(false);\n\n  useEffect(() => {\n    setIsStagingPreview(window.location.hostname.endsWith("vercel.app") && window.location.hostname.startsWith("pokhars-store-"));\n  }, []);
 
   // Expired or unsuccessful demo checkout attempts remain in the database
   // for payment audit, but are separated from the customer's main order list.
@@ -70,7 +114,7 @@ export default function AccountPage() {
     order.paymentStatus !== "paid" &&
     (["expired", "failed", "cancelled"].includes(order.status) || order.paymentStatus === "failed");
   const testAttempts = orders.filter(isFailedDemoAttempt);
-  const visibleOrders = orders.filter((order) => !isFailedDemoAttempt(order));
+  const visibleOrders = orders.filter((order) => !isFailedDemoAttempt(order));\n  const displayedOrders = showSampleOrders ? samplePreviewOrders : visibleOrders;
 
   useEffect(() => {
     let active = true;
@@ -165,10 +209,10 @@ export default function AccountPage() {
                   <span>Sample products are for Razorpay Test Mode simulations. Demo orders are not dispatched and are excluded from live sales.</span>
                 </div>
               )}
-              {error && <p className="customer-account-error" role="alert">{error}</p>}
+              {showSampleOrders && <div className="demo-store-banner customer-account-demo" role="note"><strong>Sample preview only · Not real orders</strong><span>These example orders are shown locally to preview the order-history design. They are not saved to your account, Firestore, payments or inventory.</span></div>}\n              {error && <p className="customer-account-error" role="alert">{error}</p>}
               {ordersLoading ? (
                 <div className="customer-account-empty">Loading your orders…</div>
-              ) : visibleOrders.length === 0 ? (
+              ) : displayedOrders.length === 0 ? (
                 <div className="customer-account-empty customer-orders-empty">
                   <span className="customer-account-icon">✳</span>
                   <h2>No orders yet</h2>
@@ -177,7 +221,7 @@ export default function AccountPage() {
                 </div>
               ) : (
                 <div className="customer-orders-list">
-                  {visibleOrders.map((order) => {
+                  {displayedOrders.map((order) => {
                     const cancelled = ["cancelled", "refunded", "expired", "failed"].includes(order.status);
                     const displayStatus = order.demoOrder && order.paymentStatus === "paid" ? "Demo payment complete" : statusLabel(order.status);
                     return (
