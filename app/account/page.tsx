@@ -263,7 +263,16 @@ export default function AccountPage() {
                         <div className="customer-order-items">
                           {order.items.map((item, index) => (
                             <div className="customer-order-item" key={item.productId + "-" + index}>
-                              {(item.imageUrl || productImages[item.productId] || productImages["name:" + item.name.replace(/^Roasted Makhana · /i, "").replace(/\s*\(\d+g\).*$/i, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()]) ? <img className="customer-order-item-image" src={item.imageUrl || productImages[item.productId] || productImages["name:" + item.name.replace(/^Roasted Makhana · /i, "").replace(/\s*\(\d+g\).*$/i, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()]} alt={item.name} loading="lazy" /> : <span className="customer-order-item-symbol" aria-hidden="true">✳</span>}
+                              {(() => {
+                                const itemName = item.name.replace(/^Roasted Makhana · /i, "").replace(/\s*\(\d+g\).*$/i, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+                                const fuzzyImage = Object.entries(productImages).find(([key]) => {
+                                  if (!key.startsWith("name:")) return false;
+                                  const catalogueName = key.slice(5);
+                                  return catalogueName.includes(itemName) || itemName.includes(catalogueName);
+                                })?.[1];
+                                const image = item.imageUrl || productImages[item.productId] || productImages["name:" + itemName] || fuzzyImage;
+                                return image ? <img className="customer-order-item-image" src={image} alt={item.name} loading="lazy" /> : <span className="customer-order-item-symbol" aria-hidden="true">✳</span>;
+                              })()}
                               <span className="customer-order-item-name">{item.name} <small>× {item.quantity}</small></span>
                               <strong>{money(item.lineTotalPaise)}</strong>
                             </div>
