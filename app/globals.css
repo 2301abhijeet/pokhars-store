@@ -7238,3 +7238,24 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+
+/* Customer account deletion flow */
+.customer-delete-flow { max-width:100%; color:#302b28; }
+.customer-delete-flow .customer-delete-back { margin:0 0 14px; padding:0; border:0; background:transparent; color:#842329; font:600 12px var(--font-body); cursor:pointer; }
+.customer-delete-flow h1 { margin:0 0 3px; font:700 21px/1.25 var(--font-display); color:#302b28; }
+.customer-delete-subtitle { margin:0 0 14px; color:#514944; font:500 13px/1.45 var(--font-body); }
+.customer-delete-reasons { display:grid; }
+.customer-delete-reasons button { display:flex; min-height:67px; align-items:center; justify-content:space-between; gap:16px; padding:12px 4px; border:0; border-bottom:1px solid #eee9e6; background:transparent; color:#302b28; text-align:left; font:500 13px/1.4 var(--font-body); cursor:pointer; }
+.customer-delete-reasons button:hover { color:#842329; background:#fffdf8; }
+.customer-delete-reasons button b { color:#302b28; font:400 23px/1 var(--font-body); }
+.customer-delete-flow textarea { display:block; width:100%; min-height:50px; resize:vertical; padding:14px; border:1px solid #d9d5d1; border-radius:7px; background:#fff; color:#302b28; font:500 13px/1.45 var(--font-body); outline-color:#92252b; }
+.customer-delete-confirm { display:block; width:min(380px,100%); min-height:48px; margin:14px auto 12px; padding:10px 18px; border:0; border-radius:7px; background:#278b17; color:white; font:700 15px/1.2 var(--font-body); cursor:pointer; }
+.customer-delete-confirm:disabled { opacity:.65; cursor:wait; }
+.customer-delete-warning { margin:0; color:#5f5a55; font:500 11px/1.4 var(--font-body); }
+.customer-delete-error { margin:12px 0 0; color:#a3232b; font:600 12px/1.4 var(--font-body); }
+.customer-delete-done { display:grid; min-height:300px; align-content:center; justify-items:center; gap:12px; text-align:center; }
+.customer-delete-done>span { display:grid; width:48px; height:48px; place-items:center; border-radius:50%; background:#e7f7ec; color:#27864a; font-size:28px; }
+.customer-delete-done h1 { margin:0; color:#302b28; font:700 24px/1.2 var(--font-display); }
+.customer-delete-done p { max-width:430px; margin:0; color:#514944; font:500 13px/1.5 var(--font-body); }
+.customer-delete-done a { display:inline-flex; margin-top:8px; padding:11px 18px; border-radius:999px; background:#f4c34e; color:#4a211c; font:700 11px var(--font-body); text-decoration:none; }
