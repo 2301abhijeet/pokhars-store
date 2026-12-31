@@ -108,6 +108,7 @@ export default function AccountPage() {
   const [showSampleOrders, setShowSampleOrders] = useState(false);
   const [isStagingPreview, setIsStagingPreview] = useState(false);
   const [productImages, setProductImages] = useState<Record<string, string>>({});
+  const [productSlugs, setProductSlugs] = useState<Record<string, string>>({});
 
   useEffect(() => {
     setIsStagingPreview(window.location.hostname.endsWith("vercel.app") && window.location.hostname.startsWith("pokhars-store-"));
@@ -117,7 +118,12 @@ export default function AccountPage() {
     try {
       return subscribeToPublishedProducts((catalogue) => {
         const images: Record<string, string> = {};
+        const slugs: Record<string, string> = {};
         catalogue.forEach((product) => {
+          if (product.slug) {
+            slugs[product.id] = product.slug;
+            slugs[product.slug] = product.slug;
+          }
           const image = product.imageUrl || product.imageUrls?.[0];
           if (image) {
             images[product.id] = image;
@@ -129,9 +135,14 @@ export default function AccountPage() {
           }
         });
         setProductImages(images);
-      }, () => setProductImages({}));
+        setProductSlugs(slugs);
+      }, () => {
+        setProductImages({});
+        setProductSlugs({});
+      });
     } catch {
       setProductImages({});
+      setProductSlugs({});
     }
   }, []);
 
@@ -283,9 +294,14 @@ export default function AccountPage() {
                                   return catalogueName.includes(itemName) || itemName.includes(catalogueName);
                                 })?.[1];
                                 const image = item.imageUrl || productImages[item.productId] || productImages["name:" + itemName] || fuzzyImage;
-                                return image ? <img className="customer-order-item-image" src={image} alt={item.name} loading="lazy" /> : <span className="customer-order-item-symbol" aria-hidden="true">✳</span>;
+                                const slug = productSlugs[item.productId] || item.productId;
+                                return (
+                                  <Link className="customer-order-product-link" href={"/products/" + slug} aria-label={"View " + item.name}>
+                                    {image ? <img className="customer-order-item-image" src={image} alt={item.name} loading="lazy" /> : <span className="customer-order-item-symbol" aria-hidden="true">✳</span>}
+                                    <span className="customer-order-item-name">{item.name} <small>× {item.quantity}</small></span>
+                                  </Link>
+                                );
                               })()}
-                              <span className="customer-order-item-name">{item.name} <small>× {item.quantity}</small></span>
                               <strong>{money(item.lineTotalPaise)}</strong>
                             </div>
                           ))}
