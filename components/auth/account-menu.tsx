@@ -80,7 +80,7 @@ useEffect(() => {
       {open && (
         <section className="account-popover" role="dialog" aria-label="Customer account">
           <h2 className="account-popover-title">
-            {user ? `Hello, ${user.displayName?.split(" ")[0] || "there"}!` : "Your POKHAR'S account"}
+            {user ? `Hello, ${(user.displayName?.split(" ")[0] || "there").toLowerCase().replace(/^./, (letter) => letter.toUpperCase())}!` : "Your POKHAR'S account"}
           </h2>
 
           {!configured ? (
@@ -97,13 +97,13 @@ useEffect(() => {
                 Your customer profile is connected. Manage your delivery details below.
               </p>
               <Link className="account-action account-orders-link" href="/account" onClick={() => setOpen(false)}>
-                ACCOUNT & ORDER HISTORY
+                Account & order history
               </Link>
               <Link className="account-action account-address-link" href="/account/addresses" onClick={() => setOpen(false)}>
-                MANAGE DELIVERY ADDRESSES
+                Manage delivery addresses
               </Link>
               <button className="account-action" type="button" disabled={working} onClick={handleSignOut}>
-                {working ? "PLEASE WAIT…" : "SIGN OUT"}
+                {working ? "Please wait…" : "Sign out"}
               </button>
             </>
           ) : (
@@ -112,10 +112,10 @@ useEffect(() => {
                 Continue to Google securely. A Google sign-in window will open.
               </p>
               <button className="account-action" type="button" disabled={working} onClick={handleGoogleSignIn}>
-                {working ? "OPENING GOOGLE…" : "CONTINUE WITH GOOGLE"}
+                {working ? "Opening Google…" : "Continue with Google"}
               </button>
               <Link className="account-action account-address-link" href="/sign-in" onClick={() => setOpen(false)}>
-                OPEN SIGN IN / CREATE ACCOUNT
+                Open sign in / create account
               </Link>
             </>
           )}
