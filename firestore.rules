@@ -37,6 +37,7 @@ service cloud.firestore {
         && request.resource.data.uid == userId;
 
       allow update: if ownsUser(userId)
+        && (!("uid" in resource.data) || resource.data.uid == userId)
         && request.resource.data.uid == userId
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           "uid", "displayName", "email", "photoURL", "firstName", "lastName", "gender",
