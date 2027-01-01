@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useAuth } from "@/components/auth/auth-provider";
 import { LogoutConfirmButton } from "@/components/account/logout-confirmation";
 import {
-  ensureCustomerProfile,
   getCustomerProfile,
   saveCustomerProfile,
   type CustomerProfile,
@@ -41,7 +40,8 @@ export default function MyProfilePage() {
     setLoadingProfile(true);
     void (async () => {
       try {
-        await ensureCustomerProfile(user);
+        // Profile synchronization is owned by AuthProvider. This page only reads
+        // the document, avoiding a second simultaneous first-login write.
         const next = await getCustomerProfile(user);
         if (active) {
           setProfile(next);
