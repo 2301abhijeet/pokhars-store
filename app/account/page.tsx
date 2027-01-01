@@ -240,6 +240,10 @@ export default function AccountPage() {
                 <small>{user.phoneNumber || user.email || "Signed in to POKHAR’S"}</small>
               </div>
               <nav className="customer-sidebar-nav">
+                <Link href="/account/profile" className="customer-sidebar-link">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/><circle cx="12" cy="12" r="9"/></svg>
+                  <span>My Profile</span>
+                </Link>
                 <Link href="/account/addresses" className="customer-sidebar-link">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z"/><path d="M9 21v-7h6v7"/></svg>
                   <span>My addresses</span>
