@@ -28,7 +28,8 @@ service cloud.firestore {
 
       allow create: if ownsUser(userId)
         && request.resource.data.keys().hasOnly([
-          "uid", "displayName", "email", "photoURL", "createdAt", "updatedAt"
+          "uid", "displayName", "email", "photoURL", "firstName", "lastName", "gender",
+          "profileEmail", "mobileNumber", "createdAt", "updatedAt"
         ])
         && request.resource.data.keys().hasAll([
           "uid", "displayName", "email", "photoURL", "createdAt", "updatedAt"
@@ -38,7 +39,8 @@ service cloud.firestore {
       allow update: if ownsUser(userId)
         && request.resource.data.uid == userId
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          "displayName", "email", "photoURL", "updatedAt"
+          "displayName", "email", "photoURL", "firstName", "lastName", "gender",
+          "profileEmail", "mobileNumber", "updatedAt"
         ]);
 
       allow delete: if false;
