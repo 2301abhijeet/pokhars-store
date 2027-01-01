@@ -2,10 +2,12 @@
 import { useEffect, useRef } from "react";
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/auth-provider";
 
 export function AccountMenu() {
   const { user, loading, configured, error, signInWithGoogle, signOut } = useAuth();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const accountControlRef = useRef<HTMLDivElement>(null);
 
@@ -51,6 +53,7 @@ useEffect(() => {
     try {
       await signOut();
       setOpen(false);
+      router.push("/");
     } finally {
       setWorking(false);
     }
