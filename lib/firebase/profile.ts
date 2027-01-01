@@ -61,6 +61,7 @@ export async function saveCustomerProfile(user: User, values: CustomerProfileUpd
   const db = getFirebaseDb();
   if (!db) throw new Error("Firebase Firestore is not configured.");
   await setDoc(doc(db, "users", user.uid), {
+    uid: user.uid,
     ...values,
     updatedAt: serverTimestamp(),
   }, { merge: true });
