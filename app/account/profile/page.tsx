@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useAuth } from "@/components/auth/auth-provider";
 import { LogoutConfirmButton } from "@/components/account/logout-confirmation";
 import {
+  ensureCustomerProfile,
   getCustomerProfile,
   saveCustomerProfile,
   type CustomerProfile,
@@ -40,8 +41,10 @@ export default function MyProfilePage() {
     setLoadingProfile(true);
     void (async () => {
       try {
-        // Profile synchronization is owned by AuthProvider. This page only reads
-        // the document, avoiding a second simultaneous first-login write.
+        // Create or repair the signed-in customer's own profile document here.
+        // AuthProvider intentionally does not write Firestore, so this is the
+        // single profile bootstrap path for this page.
+        await ensureCustomerProfile(user);
         const next = await getCustomerProfile(user);
         if (active) {
           setProfile(next);
