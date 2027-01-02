@@ -18,8 +18,16 @@ export async function GET(request: Request) {
   if (isResponse(access)) return access;
   const snapshot = await adminDb().collection("homepageAdvertisements").get();
   const advertisements = snapshot.docs
-    .map((doc) => ({ id: doc.id, ...doc.data() }))
-    .sort((a, b) => Number(a.sortOrder ?? 0) - Number(b.sortOrder ?? 0));
+    .map((doc) => {
+      const data = doc.data();
+      return {
+        id: doc.id,
+        imageUrl: typeof data.imageUrl === "string" ? data.imageUrl : "",
+        isActive: data.isActive === true,
+        sortOrder: Number(data.sortOrder ?? 0),
+      };
+    })
+    .sort((a, b) => a.sortOrder - b.sortOrder);
   return Response.json(advertisements);
 }
 
