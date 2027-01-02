@@ -210,7 +210,7 @@ export default function MyProfilePage() {
               <section className="customer-profile-section">
                 <div className="customer-profile-section-heading"><h2>Email Address</h2></div>
                 <div className="customer-profile-fields">
-                  <label className="customer-profile-field"><span>Email Address</span><input type="email" value={profile.profileEmail} readOnly autoComplete="email" /></label>
+                  <label className="customer-profile-field"><span>Email Address</span><input type="email" value={user.email ?? ""} readOnly autoComplete="email" /></label>
                 </div>
                 <p className="customer-profile-note">Your account email is managed by your sign-in provider and cannot be changed here.</p>
               </section>
