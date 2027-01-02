@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { updateProfile } from "firebase/auth";
 import { useAuth } from "@/components/auth/auth-provider";
 import { LogoutConfirmButton } from "@/components/account/logout-confirmation";
 import {
@@ -11,7 +12,7 @@ import {
   type CustomerProfile,
 } from "@/lib/firebase/profile";
 
-type EditSection = "personal" | "email" | "mobile" | null;
+type EditSection = "personal" | "mobile" | null;
 
 const emptyProfile: CustomerProfile = {
   firstName: "",
@@ -77,15 +78,9 @@ export default function MyProfilePage() {
     if (!user || !editing || saving) return;
     const values = editing === "personal"
       ? { firstName: draft.firstName.trim(), lastName: draft.lastName.trim(), gender: draft.gender }
-      : editing === "email"
-        ? { profileEmail: draft.profileEmail.trim() }
-        : { mobileNumber: draft.mobileNumber.trim() };
+      : { mobileNumber: draft.mobileNumber.trim() };
     if (editing === "personal" && !draft.firstName.trim()) {
       setError("Please enter your first name.");
-      return;
-    }
-    if (editing === "email" && draft.profileEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.profileEmail.trim())) {
-      setError("Please enter a valid email address.");
       return;
     }
     if (editing === "mobile" && draft.mobileNumber.trim() && !/^\+?[0-9\s()-]{10,16}$/.test(draft.mobileNumber.trim())) {
@@ -98,6 +93,18 @@ export default function MyProfilePage() {
     try {
       await saveCustomerProfile(user, values);
       const next = { ...profile, ...values } as CustomerProfile;
+      if (editing === "personal") {
+        const updatedDisplayName = [next.firstName, next.lastName].filter(Boolean).join(" ").trim();
+        if (updatedDisplayName) {
+          try {
+            await updateProfile(user, { displayName: updatedDisplayName });
+          } catch (authProfileError) {
+            // Firestore remains the source of truth for profile fields; keep the
+            // page updated even if Firebase Auth profile metadata cannot refresh.
+            console.error("Could not sync the Firebase Auth display name:", authProfileError);
+          }
+        }
+      }
       setProfile(next);
       setDraft(next);
       setEditing(null);
@@ -124,8 +131,8 @@ export default function MyProfilePage() {
         <div className="customer-account-layout">
           <aside className="customer-account-sidebar" aria-label="Account navigation">
             <div className="customer-sidebar-identity">
-              <span className="customer-sidebar-avatar">{(user.displayName || user.email || "P").slice(0, 1).toUpperCase()}</span>
-              <strong>{user.displayName || "POKHAR’S customer"}</strong>
+              <span className="customer-sidebar-avatar">{(profile.firstName || user.displayName || user.email || "P").slice(0, 1).toUpperCase()}</span>
+              <strong>{[profile.firstName, profile.lastName].filter(Boolean).join(" ") || user.displayName || "POKHAR’S customer"}</strong>
               <small>{user.email || "Signed in to POKHAR’S"}</small>
             </div>
             <nav className="customer-sidebar-nav">
@@ -201,12 +208,11 @@ export default function MyProfilePage() {
               </section>
 
               <section className="customer-profile-section">
-                <div className="customer-profile-section-heading"><h2>Email Address</h2>{editing !== "email" && <button className="customer-profile-edit" type="button" onClick={() => startEdit("email")}>Edit</button>}</div>
-                <form onSubmit={handleSave}>
-                  <div className="customer-profile-fields"><label className="customer-profile-field"><span>Email Address</span><input type="email" value={editing === "email" ? draft.profileEmail : profile.profileEmail} readOnly={editing !== "email"} onChange={(event) => setDraft((current) => ({ ...current, profileEmail: event.target.value }))} autoComplete="email" maxLength={160} /></label></div>
-                  {editing === "email" && <div className="customer-profile-actions"><button className="customer-profile-save" type="submit" disabled={saving}>{saving ? "SAVING…" : "SAVE CHANGES"}</button><button className="customer-profile-cancel" type="button" onClick={cancelEdit} disabled={saving}>CANCEL</button></div>}
-                  <p className="customer-profile-note">This is your POKHAR’S contact email. Your Google sign-in email is not changed here.</p>
-                </form>
+                <div className="customer-profile-section-heading"><h2>Email Address</h2></div>
+                <div className="customer-profile-fields">
+                  <label className="customer-profile-field"><span>Email Address</span><input type="email" value={profile.profileEmail} readOnly autoComplete="email" /></label>
+                </div>
+                <p className="customer-profile-note">Your account email is managed by your sign-in provider and cannot be changed here.</p>
               </section>
 
               <section className="customer-profile-section">
