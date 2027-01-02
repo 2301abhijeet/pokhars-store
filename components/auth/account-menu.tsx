@@ -61,28 +61,24 @@ useEffect(() => {
 
   return (
     <div className="account-control" ref={accountControlRef}>
-      {user ? (
-        <button
-          className="account-trigger"
-          type="button"
-          aria-expanded={open}
-          aria-haspopup="dialog"
-          onClick={() => setOpen((value) => !value)}
-          style={{ "--content": "'MY ACCOUNT'" } as React.CSSProperties}
-        >
-          <span className="account-trigger-dot" />
-          <span className="account-trigger-label">MY ACCOUNT</span>
-          <span className="account-trigger-left" />
-          <span className="account-trigger-right" />
-        </button>
-      ) : (
-        <Link className="account-trigger" href="/sign-in" aria-label="Sign in or create a POKHAR’S account">
-          <span className="account-trigger-dot" />
-          <span className="account-trigger-label">SIGN IN</span>
-          <span className="account-trigger-left" />
-          <span className="account-trigger-right" />
-        </Link>
-      )}
+      <button
+  className="account-trigger"
+  type="button"
+  aria-expanded={open}
+  aria-haspopup="dialog"
+  onClick={() => setOpen((value) => !value)}
+  style={{
+    "--content": user ? "'MY ACCOUNT'" : "'SIGN IN'",
+  } as React.CSSProperties}
+>
+
+        <span className="account-trigger-dot" />
+<span className="account-trigger-label">
+  {user ? "MY ACCOUNT" : "SIGN IN"}
+</span>
+<span className="account-trigger-left" />
+<span className="account-trigger-right" />
+      </button>
 
       {open && (
         <section className="account-popover" role="dialog" aria-label="Customer account">
