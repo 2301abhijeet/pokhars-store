@@ -241,7 +241,7 @@ export default function AccountPage() {
               </div>
               <nav className="customer-sidebar-nav">
                 <Link href="/account/profile" className="customer-sidebar-link">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/><circle cx="12" cy="12" r="9"/></svg>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="8" r="3"/><path d="M8 18a4 4 0 0 1 8 0"/></svg>
                   <span>My Profile</span>
                 </Link>
                 <Link href="/account/addresses" className="customer-sidebar-link">
