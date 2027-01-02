@@ -1,5 +1,7 @@
 "use client";
 
+import { LogoutConfirmButton } from "@/components/account/logout-confirmation";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AccountMenu } from "@/components/auth/account-menu";
@@ -227,6 +229,7 @@ export default function AccountPage() {
             <span className="customer-account-icon">P</span>
             <h2>Sign in to view your orders.</h2>
             <p>Your order history and saved delivery addresses are private to your POKHAR’S account.</p>
+            <Link className="address-primary-button" href="/sign-in">SIGN IN / CREATE ACCOUNT ↗</Link>
           </div>
         ) : (
           <div className="customer-account-layout">
@@ -237,6 +240,10 @@ export default function AccountPage() {
                 <small>{user.phoneNumber || user.email || "Signed in to POKHAR’S"}</small>
               </div>
               <nav className="customer-sidebar-nav">
+                <Link href="/account/profile" className="customer-sidebar-link">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="8" r="3"/><path d="M8 18a4 4 0 0 1 8 0"/></svg>
+                  <span>My Profile</span>
+                </Link>
                 <Link href="/account/addresses" className="customer-sidebar-link">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z"/><path d="M9 21v-7h6v7"/></svg>
                   <span>My addresses</span>
@@ -253,10 +260,7 @@ export default function AccountPage() {
                   <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
                   <span>Account privacy</span>
                 </Link>
-                <button type="button" className="customer-sidebar-link customer-sidebar-logout" onClick={() => void signOut()}>
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
-                  <span>Logout</span>
-                </button>
+                <LogoutConfirmButton onConfirm={signOut} />
               </nav>
             </aside>
 

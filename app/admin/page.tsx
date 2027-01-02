@@ -22,7 +22,8 @@ type AdminOrder = {
   shiprocketOrderId?: string; shiprocketShipmentId?: string; shiprocketAwb?: string; shiprocketStatus?: string; shiprocketDraftState?: string;
   carrier?: string; trackingNumber?: string; trackingUrl?: string;
 };
-type Coupon = { id: string; code: string; discountType: "percent" | "fixed"; discountValue: number; isActive: boolean; minOrderPaise?: number; maxDiscountPaise?: number | null; usageLimit?: number | null; usedCount?: number; reservedCount?: number; startsAt?: string | null; expiresAt?: string | null };
+type Coupon = { id: string; code: string; imageUrl?: string; discountType: "percent" | "fixed"; discountValue: number; isActive: boolean; minOrderPaise?: number; maxDiscountPaise?: number | null; usageLimit?: number | null; usedCount?: number; reservedCount?: number; startsAt?: string | null; expiresAt?: string | null };
+type Advertisement = { id: string; imageUrl: string; isActive: boolean; sortOrder: number };
 type AdminReview = {
   id: string; productSlug?: string; rating?: number; content?: string; displayName?: string;
   email?: string; anonymous?: boolean; media?: Array<{ url: string; type: "image" | "video" }>;
@@ -103,16 +104,25 @@ export default function AdminPage() {
   const [orders, setOrders] = useState<AdminOrder[]>([]);
   const [coupons, setCoupons] = useState<Coupon[]>([]);
   const [reviews, setReviews] = useState<AdminReview[]>([]);
+  const [advertisements, setAdvertisements] = useState<Advertisement[]>([]);
+  const [advertisementImageUrl, setAdvertisementImageUrl] = useState("");
+  const [advertisementSortOrder, setAdvertisementSortOrder] = useState(0);
+  const [advertisementEditingId, setAdvertisementEditingId] = useState<string | null>(null);
+  const [advertisementActive, setAdvertisementActive] = useState(true);
+  const [advertisementUploading, setAdvertisementUploading] = useState(false);
+  const [advertisementUploadProgress, setAdvertisementUploadProgress] = useState(0);
   const [reviewStatus, setReviewStatus] = useState<"pending" | "approved" | "rejected" | "all">("pending");
   const [reviewsLoading, setReviewsLoading] = useState(false);
   const [reviewActionId, setReviewActionId] = useState<string | null>(null);
   const [reviewNotes, setReviewNotes] = useState<Record<string, string>>({});
-  const [tab, setTab] = useState<"overview" | "products" | "inventory" | "orders" | "reviews" | "shipping" | "coupons">("overview");
+  const [tab, setTab] = useState<"overview" | "products" | "inventory" | "orders" | "reviews" | "shipping" | "coupons" | "advertisements">("overview");
   const [shippingForm, setShippingForm] = useState<ShippingForm>(blankShippingForm);
   const [productForm, setProductForm] = useState<ProductForm>(blankProduct);
   const [galleryUrlsText, setGalleryUrlsText] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
+  const [couponEditingId, setCouponEditingId] = useState<string | null>(null);
   const [couponCode, setCouponCode] = useState("");
+  const [couponImageUrl, setCouponImageUrl] = useState("");
   const [couponType, setCouponType] = useState<"percent" | "fixed">("percent");
   const [couponValue, setCouponValue] = useState(10);
   const [couponActive, setCouponActive] = useState(false);
@@ -120,6 +130,7 @@ export default function AdminPage() {
   const [couponMaxDiscountRupees, setCouponMaxDiscountRupees] = useState("");
   const [couponUsageLimit, setCouponUsageLimit] = useState("");
   const [couponExpiresAt, setCouponExpiresAt] = useState("");
+  const [couponStartsAt, setCouponStartsAt] = useState("");
   const [busy, setBusy] = useState(false);
   const [imageUploading, setImageUploading] = useState(false);
   const [imageUploadProgress, setImageUploadProgress] = useState(0);
@@ -140,10 +151,10 @@ export default function AdminPage() {
     try {
       await api("/api/admin/access");
       setAuthorized(true);
-      const [nextProducts, nextOrders, nextCoupons, nextShipping] = await Promise.all([
-        api("/api/admin/products"), api("/api/admin/orders"), api("/api/admin/coupons"), api("/api/admin/shipping"),
+      const [nextProducts, nextOrders, nextCoupons, nextShipping, nextAdvertisements] = await Promise.all([
+        api("/api/admin/products"), api("/api/admin/orders"), api("/api/admin/coupons"), api("/api/admin/shipping"), api("/api/admin/advertisements"),
       ]);
-      setProducts(nextProducts); setOrders(nextOrders); setCoupons(nextCoupons);
+      setProducts(nextProducts); setOrders(nextOrders); setCoupons(nextCoupons); setAdvertisements(Array.isArray(nextAdvertisements) ? nextAdvertisements : []);
       const savedShipping = nextShipping.settings ?? {};
       setShippingForm({
         enabled: savedShipping.enabled === true,
@@ -299,6 +310,80 @@ export default function AdminPage() {
       setImageUploading(false);
       setImageUploadProgress(0);
     }
+  }
+
+  async function uploadAdvertisementImage(file: File) {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) { setError("Choose a JPG, PNG or WebP advertisement image."); return; }
+    if (file.size > 12 * 1024 * 1024) { setError("Advertisement images must be 12 MB or smaller."); return; }
+    setAdvertisementUploading(true); setAdvertisementUploadProgress(0); setError(null); setNotice(null);
+    try {
+      const token = await getFirebaseAuth()?.currentUser?.getIdToken();
+      if (!token) throw new Error("Sign in with the owner account to upload advertisements.");
+      const authResponse = await fetch("/api/admin/imagekit-auth", { method: "GET", headers: { authorization: `Bearer ${token}` }, cache: "no-store" });
+      const authData = await authResponse.json().catch(() => ({}));
+      if (!authResponse.ok) throw new Error(authData.error || "ImageKit upload is not configured.");
+      const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+      const form = new FormData();
+      form.append("file", file); form.append("fileName", `homepage-ad-${Date.now()}.${extension}`);
+      form.append("folder", "/pokhars/advertisements"); form.append("useUniqueFileName", "true");
+      form.append("isPrivateFile", "false"); form.append("tags", "pokhars,homepage,advertisement");
+      for (const key of ["token", "expire", "signature", "publicKey"] as const) {
+        if (typeof authData[key] !== "string" && typeof authData[key] !== "number") throw new Error("ImageKit upload authorisation is incomplete.");
+        form.append(key, String(authData[key]));
+      }
+      const uploaded = await new Promise<{ url: string }>((resolve, reject) => {
+        const xhr = new XMLHttpRequest(); xhr.open("POST", "https://upload.imagekit.io/api/v1/files/upload");
+        xhr.upload.onprogress = (event) => { if (event.lengthComputable) setAdvertisementUploadProgress(Math.round(event.loaded / event.total * 100)); };
+        xhr.onerror = () => reject(new Error("ImageKit upload failed due to a network error."));
+        xhr.onload = () => {
+          let data: { url?: string; message?: string; help?: string } = {};
+          try { data = JSON.parse(xhr.responseText) as typeof data; } catch { /* handled below */ }
+          if (xhr.status < 200 || xhr.status >= 300 || !data.url) reject(new Error(data.message || data.help || "ImageKit could not upload this advertisement."));
+          else resolve({ url: data.url });
+        };
+        xhr.send(form);
+      });
+      setAdvertisementImageUrl(uploaded.url); setNotice("Advertisement image uploaded to ImageKit. Save it to publish on the homepage.");
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Advertisement image could not be uploaded."); }
+    finally { setAdvertisementUploading(false); setAdvertisementUploadProgress(0); }
+  }
+
+  function resetAdvertisementForm() {
+    setAdvertisementImageUrl(""); setAdvertisementSortOrder(0); setAdvertisementActive(true); setAdvertisementEditingId(null);
+  }
+  function editAdvertisement(advertisement: Advertisement) {
+    setAdvertisementEditingId(advertisement.id); setAdvertisementImageUrl(advertisement.imageUrl);
+    setAdvertisementSortOrder(advertisement.sortOrder ?? 0); setAdvertisementActive(advertisement.isActive); setTab("advertisements");
+  }
+  async function saveAdvertisement(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setBusy(true); setError(null); setNotice(null);
+    try {
+      const payload = { imageUrl: advertisementImageUrl.trim(), sortOrder: advertisementSortOrder, isActive: advertisementActive };
+      await api(advertisementEditingId ? `/api/admin/advertisements/${advertisementEditingId}` : "/api/admin/advertisements", {
+        method: advertisementEditingId ? "PATCH" : "POST", body: JSON.stringify(payload),
+      });
+      const wasEditing = Boolean(advertisementEditingId); resetAdvertisementForm();
+      setNotice(wasEditing ? "Advertisement updated." : "Advertisement saved."); await loadData();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Advertisement could not be saved."); }
+    finally { setBusy(false); }
+  }
+  async function toggleAdvertisement(advertisement: Advertisement) {
+    setBusy(true); setError(null);
+    try {
+      await api(`/api/admin/advertisements/${advertisement.id}`, { method: "PATCH", body: JSON.stringify({ isActive: !advertisement.isActive }) });
+      setNotice(advertisement.isActive ? "Advertisement hidden from the homepage." : "Advertisement activated on the homepage."); await loadData();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Advertisement status could not be changed."); }
+    finally { setBusy(false); }
+  }
+  async function deleteAdvertisement(advertisement: Advertisement) {
+    if (!window.confirm("Delete this advertisement from the homepage carousel?")) return;
+    setBusy(true); setError(null);
+    try {
+      await api(`/api/admin/advertisements/${advertisement.id}`, { method: "DELETE" });
+      if (advertisementEditingId === advertisement.id) resetAdvertisementForm();
+      setNotice("Advertisement deleted."); await loadData();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Advertisement could not be deleted."); }
+    finally { setBusy(false); }
   }
 
   async function saveProduct(event: FormEvent<HTMLFormElement>) {
@@ -480,19 +565,56 @@ export default function AdminPage() {
     }
   }
 
-  async function createCoupon(event: FormEvent<HTMLFormElement>) {
+  function resetCouponForm() {
+    setCouponEditingId(null); setCouponCode(""); setCouponImageUrl(""); setCouponType("percent"); setCouponValue(10);
+    setCouponActive(false); setCouponMinOrderRupees(0); setCouponMaxDiscountRupees("");
+    setCouponUsageLimit(""); setCouponExpiresAt(""); setCouponStartsAt("");
+  }
+
+  function editCoupon(coupon: Coupon) {
+    setCouponEditingId(coupon.id); setCouponCode(coupon.code); setCouponImageUrl(coupon.imageUrl ?? ""); setCouponType(coupon.discountType);
+    setCouponValue(coupon.discountValue); setCouponActive(coupon.isActive);
+    setCouponMinOrderRupees(Number(coupon.minOrderPaise ?? 0) / 100);
+    setCouponMaxDiscountRupees(coupon.maxDiscountPaise == null ? "" : (coupon.maxDiscountPaise / 100).toFixed(2));
+    setCouponUsageLimit(coupon.usageLimit == null ? "" : String(coupon.usageLimit));
+    const localDateTime = (value?: string | null) => value ? new Date(new Date(value).getTime() - new Date(value).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : "";
+    setCouponExpiresAt(localDateTime(coupon.expiresAt));
+    setCouponStartsAt(localDateTime(coupon.startsAt));
+    setError(null); setNotice(null);
+  }
+
+  async function saveCoupon(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(null); setNotice(null);
     try {
-      await api("/api/admin/coupons", { method: "POST", body: JSON.stringify({
-        code: couponCode.toUpperCase(), discountType: couponType, discountValue: couponValue,
+      const payload = {
+        code: couponCode.toUpperCase(), imageUrl: couponImageUrl.trim(), discountType: couponType, discountValue: couponValue,
         isActive: couponActive, minOrderPaise: Math.round(couponMinOrderRupees * 100),
         maxDiscountPaise: couponMaxDiscountRupees ? Math.round(Number(couponMaxDiscountRupees) * 100) : null,
         usageLimit: couponUsageLimit ? Number(couponUsageLimit) : null,
+        startsAt: couponStartsAt ? new Date(couponStartsAt).toISOString() : null,
         expiresAt: couponExpiresAt ? new Date(couponExpiresAt).toISOString() : null,
-      }) });
-      setCouponCode(""); setCouponActive(false); setCouponMinOrderRupees(0); setCouponMaxDiscountRupees(""); setCouponUsageLimit(""); setCouponExpiresAt("");
-      setNotice(couponActive ? "Active coupon created and ready for checkout." : "Inactive coupon created."); await loadData();
+      };
+      await api(couponEditingId ? `/api/admin/coupons/${couponEditingId}` : "/api/admin/coupons", {
+        method: couponEditingId ? "PATCH" : "POST", body: JSON.stringify(payload),
+      });
+      const wasEditing = Boolean(couponEditingId);
+      const wasActive = couponActive;
+      resetCouponForm();
+      setNotice(wasEditing ? "Coupon updated successfully." : (wasActive ? "Active coupon created and ready for checkout." : "Inactive coupon created."));
+      await loadData();
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Coupon could not be saved."); }
+    finally { setBusy(false); }
+  }
+
+  async function deleteCoupon(coupon: Coupon) {
+    if (!window.confirm(`Delete coupon ${coupon.code}? It will be deactivated and hidden from customers. Historical order records will be preserved.`)) return;
+    setBusy(true); setError(null); setNotice(null);
+    try {
+      await api(`/api/admin/coupons/${coupon.id}`, { method: "DELETE" });
+      if (couponEditingId === coupon.id) resetCouponForm();
+      setNotice(`Coupon ${coupon.code} deleted from active coupons. Historical records were preserved.`);
+      await loadData();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Coupon could not be deleted."); }
     finally { setBusy(false); }
   }
 
@@ -506,7 +628,7 @@ export default function AdminPage() {
   }
 
   const tabs = useMemo(() => [
-    ["overview", "Overview"], ["products", "Products"], ["inventory", `Inventory${lowStock.length ? ` · ${lowStock.length}` : ""}`], ["orders", "Orders"], ["reviews", "Customer Reviews"], ["shipping", "Shipping"], ["coupons", "Coupons"],
+    ["overview", "Overview"], ["products", "Products"], ["inventory", `Inventory${lowStock.length ? ` · ${lowStock.length}` : ""}`], ["orders", "Orders"], ["reviews", "Customer Reviews"], ["shipping", "Shipping"], ["coupons", "Coupons"], ["advertisements", "Advertisement"],
   ] as const, [lowStock.length]);
 
   if (loading || checking) return <main className="admin-gate"><div className="admin-gate-card"><span className="admin-mark">P</span><p>Checking secure access…</p></div></main>;
@@ -734,7 +856,29 @@ export default function AdminPage() {
             </section>
           </div>
         )}
-        {tab === "coupons" && <div className="admin-products-layout"><section className="admin-panel admin-form-panel"><div className="admin-panel-heading"><div><p className="admin-eyebrow">PROMOTIONS</p><h2>Create coupon</h2></div></div><div className="admin-alert warning">Coupons are validated again by the server when an order is created. Percentage discounts use a percentage; fixed discounts are entered in paise. Reserved uses are released when unpaid checkout attempts expire.</div><form className="admin-form" onSubmit={createCoupon}><label>Coupon code<input required minLength={3} maxLength={32} value={couponCode} onChange={(e) => setCouponCode(e.target.value.replace(/[^a-z0-9_-]/gi, "").toUpperCase())} /></label><label>Discount type<select value={couponType} onChange={(e) => setCouponType(e.target.value as "percent" | "fixed")}><option value="percent">Percentage</option><option value="fixed">Fixed amount (paise)</option></select></label><label>Discount value<input required type="number" min="1" max={couponType === "percent" ? 100 : undefined} step="1" value={couponValue} onChange={(e) => setCouponValue(Number(e.target.value))} /><small>Fixed amounts are entered in paise (₹1 = 100 paise).</small></label><label>Minimum cart value (₹)<input type="number" min="0" step="0.01" value={couponMinOrderRupees} onChange={(e) => setCouponMinOrderRupees(Number(e.target.value))} /></label><label>Maximum discount (₹, optional)<input type="number" min="0.01" step="0.01" value={couponMaxDiscountRupees} onChange={(e) => setCouponMaxDiscountRupees(e.target.value)} /></label><label>Usage limit (optional)<input type="number" min="1" step="1" value={couponUsageLimit} onChange={(e) => setCouponUsageLimit(e.target.value)} /></label><label>Expiry date (optional)<input type="datetime-local" value={couponExpiresAt} onChange={(e) => setCouponExpiresAt(e.target.value)} /></label><label className="admin-shipping-enable"><input type="checkbox" checked={couponActive} onChange={(e) => setCouponActive(e.target.checked)} /> Activate coupon immediately</label><button className="admin-primary" disabled={busy}>Create coupon</button></form></section><section className="admin-panel"><div className="admin-panel-heading"><div><p className="admin-eyebrow">{coupons.length} TOTAL</p><h2>Coupons</h2></div></div><div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Code</th><th>Discount</th><th>Status</th><th /></tr></thead><tbody>{coupons.map((coupon) => <tr key={coupon.id}><td><strong>{coupon.code}</strong></td><td>{coupon.discountType === "percent" ? `${coupon.discountValue}%` : money(coupon.discountValue)}</td><td><span className={`admin-pill ${coupon.isActive ? "green" : "muted"}`}>{coupon.isActive ? "active" : "inactive"}</span></td><td><button className="admin-row-button" onClick={() => void toggleCoupon(coupon)} disabled={busy}>{coupon.isActive ? "Deactivate" : "Activate"}</button><small>{coupon.usedCount ?? 0} used · {coupon.reservedCount ?? 0} pending</small></td></tr>)}</tbody></table>{coupons.length === 0 && <EmptyState>No coupon documents were found.</EmptyState>}</div></section></div>}
+        {tab === "advertisements" && <div className="admin-products-layout">
+           <section className="admin-panel admin-form-panel">
+             <div className="admin-panel-heading"><div><p className="admin-eyebrow">HOMEPAGE CAROUSEL</p><h2>{advertisementEditingId ? "Edit advertisement" : "Add advertisement"}</h2></div>{advertisementEditingId && <button type="button" className="admin-secondary" onClick={resetAdvertisementForm} disabled={busy || advertisementUploading}>Cancel edit</button>}</div>
+             <div className="admin-alert warning">Upload a wide 8:3 image (recommended 2400 × 900 px). It is stored in ImageKit and displayed as a full-slide image in the existing homepage carousel. Advertisement slides have no click-through links; product slides and shopping actions remain unchanged.</div>
+             <form className="admin-form" onSubmit={saveAdvertisement}>
+               <label>Upload advertisement image<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy || advertisementUploading} onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadAdvertisementImage(file); event.currentTarget.value = ""; }} /><small>JPG, PNG or WebP · maximum 12 MB · ImageKit folder: /pokhars/advertisements</small></label>
+               <label>Or paste an image link<input type="url" inputMode="url" placeholder="https://ik.imagekit.io/your-id/advertisement.webp" value={advertisementImageUrl} disabled={busy || advertisementUploading} onChange={(event) => setAdvertisementImageUrl(event.target.value)} /><small>Paste a direct public HTTPS image URL (ImageKit, or another image host). The preview below updates automatically.</small></label>
+               {advertisementUploading && <div className="admin-upload-progress"><span>Uploading to ImageKit… {advertisementUploadProgress}%</span><progress max="100" value={advertisementUploadProgress} /></div>}
+               {advertisementImageUrl && /^https:\/\/\S+$/i.test(advertisementImageUrl.trim()) && <div className="admin-ad-preview"><img src={advertisementImageUrl.trim()} alt="Advertisement preview" /><small>Advertisement image ready</small></div>}
+               <label>Display order<input type="number" min="0" max="999" step="1" value={advertisementSortOrder} onChange={(event) => setAdvertisementSortOrder(Number(event.target.value))} /><small>Lower numbers appear first among advertisement slides.</small></label>
+               <label className="admin-shipping-enable"><input type="checkbox" checked={advertisementActive} onChange={(event) => setAdvertisementActive(event.target.checked)} /> Show this advertisement on the homepage</label>
+               <button className="admin-primary" disabled={busy || advertisementUploading || !/^https:\/\//i.test(advertisementImageUrl.trim())}>{busy ? "Saving…" : advertisementEditingId ? "Save advertisement" : "Add advertisement"}</button>
+             </form>
+           </section>
+           <section className="admin-panel"><div className="admin-panel-heading"><div><p className="admin-eyebrow">{advertisements.length} TOTAL</p><h2>Homepage advertisements</h2></div></div>
+             <div className="admin-ad-list">{advertisements.map((advertisement) => <article className="admin-ad-item" key={advertisement.id}>
+               <img src={advertisement.imageUrl} alt="Homepage advertisement" />
+               <div><strong>Advertisement · Order {advertisement.sortOrder}</strong><span className={`admin-pill ${advertisement.isActive ? "green" : "muted"}`}>{advertisement.isActive ? "active" : "hidden"}</span><small>{advertisement.imageUrl}</small></div>
+               <div className="admin-coupon-actions"><button type="button" className="admin-row-button" onClick={() => editAdvertisement(advertisement)} disabled={busy}>Edit</button><button type="button" className="admin-row-button" onClick={() => void toggleAdvertisement(advertisement)} disabled={busy}>{advertisement.isActive ? "Hide" : "Activate"}</button><button type="button" className="admin-row-button admin-coupon-delete" onClick={() => void deleteAdvertisement(advertisement)} disabled={busy}>Delete</button></div>
+             </article>)}{advertisements.length === 0 && <EmptyState>No advertisements yet. Upload your first 8:3 banner to add it to the homepage carousel.</EmptyState>}</div>
+           </section>
+         </div>}
+         {tab === "coupons" && <div className="admin-products-layout"><section className="admin-panel admin-form-panel"><div className="admin-panel-heading"><div><p className="admin-eyebrow">PROMOTIONS</p><h2>{couponEditingId ? "Edit coupon" : "Create coupon"}</h2></div>{couponEditingId && <button type="button" className="admin-secondary" onClick={resetCouponForm} disabled={busy}>Cancel edit</button>}</div><div className="admin-alert warning">Coupons are validated again by the server when an order is created. Percentage discounts use a percentage; fixed discounts are entered in paise. Reserved uses are released when unpaid checkout attempts expire. Coupon codes cannot be renamed after creation.</div><form className="admin-form" onSubmit={saveCoupon}><label>Coupon code<input required minLength={3} maxLength={32} disabled={Boolean(couponEditingId)} value={couponCode} onChange={(e) => setCouponCode(e.target.value.replace(/[^a-z0-9_-]/gi, "").toUpperCase())} /></label><label>Coupon card image URL (required)<input required type="url" inputMode="url" placeholder="https://ik.imagekit.io/your-id/coupon.png" value={couponImageUrl} onChange={(e) => setCouponImageUrl(e.target.value)} /><small>Paste the direct public PNG/JPG/WebP image link. A coupon cannot be created without it.</small></label><label>Discount type<select value={couponType} onChange={(e) => setCouponType(e.target.value as "percent" | "fixed")}><option value="percent">Percentage</option><option value="fixed">Fixed amount (paise)</option></select></label><label>Discount value<input required type="number" min="1" max={couponType === "percent" ? 100 : undefined} step="1" value={couponValue} onChange={(e) => setCouponValue(Number(e.target.value))} /><small>Fixed amounts are entered in paise (₹1 = 100 paise).</small></label><label>Minimum cart value (₹)<input type="number" min="0" step="0.01" value={couponMinOrderRupees} onChange={(e) => setCouponMinOrderRupees(Number(e.target.value))} /></label><label>Maximum discount (₹, optional)<input type="number" min="0.01" step="0.01" value={couponMaxDiscountRupees} onChange={(e) => setCouponMaxDiscountRupees(e.target.value)} /></label><label>Usage limit (optional)<input type="number" min="1" step="1" value={couponUsageLimit} onChange={(e) => setCouponUsageLimit(e.target.value)} /></label><label>Start date (optional)<input type="datetime-local" value={couponStartsAt} onChange={(e) => setCouponStartsAt(e.target.value)} /></label><label>Expiry date (optional)<input type="datetime-local" value={couponExpiresAt} onChange={(e) => setCouponExpiresAt(e.target.value)} /></label><label className="admin-shipping-enable"><input type="checkbox" checked={couponActive} onChange={(e) => setCouponActive(e.target.checked)} /> Activate coupon immediately</label><button className="admin-primary" disabled={busy || !/^https?:\/\//i.test(couponImageUrl.trim())}>{busy ? "Saving…" : couponEditingId ? "Save changes" : "Create coupon"}</button></form></section><section className="admin-panel"><div className="admin-panel-heading"><div><p className="admin-eyebrow">{coupons.length} TOTAL</p><h2>Coupons</h2></div></div><div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Code</th><th>Discount</th><th>Status</th><th>Actions</th></tr></thead><tbody>{coupons.map((coupon) => <tr key={coupon.id}><td><strong>{coupon.code}</strong></td><td>{coupon.discountType === "percent" ? `${coupon.discountValue}%` : money(coupon.discountValue)}</td><td><span className={`admin-pill ${coupon.isActive ? "green" : "muted"}`}>{coupon.isActive ? "active" : "inactive"}</span><small>{coupon.usedCount ?? 0} used · {coupon.reservedCount ?? 0} pending</small></td><td><div className="admin-coupon-actions"><button className="admin-row-button" onClick={() => editCoupon(coupon)} disabled={busy}>Edit</button><button className="admin-row-button" onClick={() => void toggleCoupon(coupon)} disabled={busy}>{coupon.isActive ? "Deactivate" : "Activate"}</button><button className="admin-row-button admin-coupon-delete" onClick={() => void deleteCoupon(coupon)} disabled={busy}>Delete</button></div></td></tr>)}</tbody></table>{coupons.length === 0 && <EmptyState>No coupon documents were found.</EmptyState>}</div></section></div>}
       </section>
     </main>
   );

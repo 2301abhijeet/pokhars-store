@@ -7,7 +7,6 @@ import { ShippingChecker } from "@/components/store/shipping-checker";
 import type { Product } from "@/lib/products";
 import { subscribeToPublishedProducts } from "@/lib/firebase/catalogue";
 import { AccountMenu } from "@/components/auth/account-menu";
-import { HorizontalProductStory } from "@/components/store/horizontal-product-story";
 import { useAuth } from "@/components/auth/auth-provider";
 import { subscribeToCustomerAddresses, type CustomerAddress } from "@/lib/firebase/addresses";
 import { getFirebaseAuth } from "@/lib/firebase/client";
@@ -20,6 +19,8 @@ import {
 
 const isDemoCatalogueMode = process.env.NEXT_PUBLIC_CATALOGUE_DEMO_MODE === "true";
 
+type HomepageAdvertisement = { id: string; imageUrl: string; sortOrder: number };
+type FeaturedCarouselItem = { type: "product"; id: string; product: Product } | { type: "advertisement"; id: string; imageUrl: string };
 type Filter = "All" | "Classic" | "Masala" | "Fresh" | "Cheesy" | "Premium";
 type Cart = CartQuantities;
 type CheckoutConfig = { enabled: boolean; mode: "test" | null; keyId: string; shippingPaise: number; livePaymentsEnabled: false; demoMode: boolean; demoCheckout: boolean };
@@ -88,6 +89,8 @@ function formatPricePaise(value: number) {
 export default function HomePage() {
   const [filter, setFilter] = useState<Filter>("All");
   const [featuredIndex, setFeaturedIndex] = useState(0);
+  const [featuredPaused, setFeaturedPaused] = useState(false);
+  const [homepageAdvertisements, setHomepageAdvertisements] = useState<HomepageAdvertisement[]>([]);
   const [heroIndex, setHeroIndex] = useState(0);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -103,6 +106,42 @@ export default function HomePage() {
   const [cartOpen, setCartOpen] = useState(false);
   const [cartReady, setCartReady] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [offersOpen, setOffersOpen] = useState(false);
+  const offersNavRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!offersOpen) return;
+    function handleOutsideInteraction(event: PointerEvent) {
+      const target = event.target;
+      if (target instanceof Node && !offersNavRef.current?.contains(target)) {
+        setOffersOpen(false);
+      }
+    }
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setOffersOpen(false);
+    }
+    document.addEventListener("pointerdown", handleOutsideInteraction);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("pointerdown", handleOutsideInteraction);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [offersOpen]);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/advertisements", { cache: "no-store", signal: controller.signal })
+      .then((response) => response.ok ? response.json() : [])
+      .then((data: unknown) => {
+        if (Array.isArray(data)) setHomepageAdvertisements(data.filter((item): item is HomepageAdvertisement =>
+          Boolean(item && typeof item === "object" &&
+            typeof (item as HomepageAdvertisement).id === "string" &&
+            typeof (item as HomepageAdvertisement).imageUrl === "string" &&
+            /^https:\/\/\S+$/i.test((item as HomepageAdvertisement).imageUrl)
+          )));
+      })
+      .catch(() => { /* The product carousel remains available if ads cannot load. */ });
+    return () => controller.abort();
+  }, []);
   const [firestoreProducts, setFirestoreProducts] = useState<Product[]>([]);
   const [catalogueError, setCatalogueError] = useState<string | null>(null);
   const [cloudCartReady, setCloudCartReady] = useState(false);
@@ -273,18 +312,29 @@ export default function HomePage() {
       ? "LIVE CATALOGUE TEMPORARILY UNAVAILABLE"
       : "OUR APPROVED FLAVOUR CATALOGUE IS BEING PREPARED";
 
+  // Keep exactly one product card in the featured carousel. Additional slides
+  // are supplied exclusively by active homepage advertisements from the admin panel.
   const featuredProducts = useMemo(() => {
     const tagged = catalogueProducts.filter((product) => Boolean(product.tag));
-    return (tagged.length ? tagged : catalogueProducts).slice(0, 5);
+    return (tagged.length ? tagged : catalogueProducts).slice(0, 1);
   }, [catalogueProducts]);
 
+  const featuredCarouselItems = useMemo<FeaturedCarouselItem[]>(() => [
+    ...featuredProducts.map((product) => ({ type: "product" as const, id: product.id, product })),
+    ...homepageAdvertisements.map((advertisement) => ({ type: "advertisement" as const, id: advertisement.id, imageUrl: advertisement.imageUrl })),
+  ], [featuredProducts, homepageAdvertisements]);
+
   useEffect(() => {
-    if (featuredProducts.length < 2) return;
+    if (featuredPaused || featuredCarouselItems.length < 2) return;
     const timer = window.setInterval(() => {
-      setFeaturedIndex((current) => (current + 1) % featuredProducts.length);
+      setFeaturedIndex((current) => (current + 1) % featuredCarouselItems.length);
     }, 5000);
     return () => window.clearInterval(timer);
-  }, [featuredProducts.length]);
+  }, [featuredPaused, featuredCarouselItems.length]);
+
+  useEffect(() => {
+    if (featuredIndex >= featuredCarouselItems.length) setFeaturedIndex(0);
+  }, [featuredIndex, featuredCarouselItems.length]);
 
   const visibleProducts = useMemo(
     () => filter === "All" ? catalogueProducts : catalogueProducts.filter((product) => product.category === filter),
@@ -546,6 +596,7 @@ function handleAnimatedAddToCart(productId: string) {
 
   function closeMobileMenu() {
     setMobileMenuOpen(false);
+    setOffersOpen(false);
   }
 
   return (
@@ -581,6 +632,23 @@ function handleAnimatedAddToCart(productId: string) {
           <a href="#flavours" onClick={closeMobileMenu}>Flavours</a>
           <Link href="/our-story" onClick={closeMobileMenu}>Our Story</Link>
           <Link href="/contact" onClick={closeMobileMenu}>Contact</Link>
+          <div ref={offersNavRef} className={offersOpen ? "offers-nav is-open" : "offers-nav"}>
+            <button
+              className="offers-nav-trigger"
+              type="button"
+              aria-expanded={offersOpen}
+              aria-controls="offers-nav-dropdown"
+              onClick={() => setOffersOpen((open) => !open)}
+            >
+              Offers <span className="offers-nav-chevron" aria-hidden="true">⌄</span>
+            </button>
+            {offersOpen && (
+              <div className="offers-nav-dropdown" id="offers-nav-dropdown">
+                <strong>Offers</strong>
+                <Link href="/account/coupons" onClick={closeMobileMenu}>Coupons</Link>
+              </div>
+            )}
+          </div>
         </nav>
 
         <AccountMenu />
@@ -589,13 +657,22 @@ function handleAnimatedAddToCart(productId: string) {
         </button>
       </header>
 
-      {featuredProducts.length > 0 && (
-        <section className="featured-showcase" aria-label="Featured POKHAR'S products">
+      {featuredCarouselItems.length > 0 && (
+        <section className="featured-showcase" aria-label="Featured POKHAR'S products and advertisements">
           <div className="featured-showcase-inner">
             <img className="featured-floral featured-floral-left" src="https://raw.githubusercontent.com/2301abhijeet/pokhars-store/feature/scroll-driven-cinematic-hero/public/images/pokhars-floral-art.webp" alt="" aria-hidden="true" />
             <img className="featured-floral featured-floral-right" src="https://raw.githubusercontent.com/2301abhijeet/pokhars-store/feature/scroll-driven-cinematic-hero/public/images/pokhars-floral-art.webp" alt="" aria-hidden="true" />
             {(() => {
-              const product = featuredProducts[featuredIndex % featuredProducts.length];
+              const item = featuredCarouselItems[featuredIndex % featuredCarouselItems.length];
+              if (item.type === "advertisement") {
+                return (
+                  <div className="featured-slide featured-ad-slide" key={item.id}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img className="featured-ad-image" src={item.imageUrl} alt="POKHAR'S advertisement" />
+                  </div>
+                );
+              }
+              const product = item.product;
               return (
                 <div className="featured-slide" key={product.id}>
                   <div className="featured-slide-visual" style={{ "--flavour": product.accent, "--flavour-ink": product.ink } as React.CSSProperties}>
@@ -623,11 +700,7 @@ function handleAnimatedAddToCart(productId: string) {
                       <img className="featured-product-leaves" src="/images/Madhubani%20Makhana%20Botanical%20Arrangement.png" alt="" aria-hidden="true" />
                       <div className="featured-product-float">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          className="featured-product-image"
-                          src={product.imageUrl || "/images/Madhubani%20Roasted%20Makhana%20Jar%20Packaging-2.png"}
-                          alt={product.name + " makhana pack"}
-                        />
+                        <img className="featured-product-image" src={product.imageUrl || "/images/Madhubani%20Roasted%20Makhana%20Jar%20Packaging-2.png"} alt={product.name + " makhana pack"} />
                       </div>
                     </div>
                     {product.tag && <span className="featured-slide-tag">{product.tag}</span>}
@@ -641,44 +714,37 @@ function handleAnimatedAddToCart(productId: string) {
                       <span>{product.weight}</span>
                       <Link href={"/products/" + encodeURIComponent(product.slug || product.id)} className="featured-view-link">Discover Flavour ↗</Link>
                       <button
-                          type="button"
-                          className="featured-add-button"
-                          disabled={cartIsBusy}
-                          onClick={() => {
-                            if (cartSuccessIds.includes(product.id)) {
-                              setCartOpen(true);
-                              return;
-                            }
-                            handleAnimatedAddToCart(product.id);
-                          }}
-                        >
-                          {cartSuccessIds.includes(product.id) ? "Go to Cart" : "Add to Cart"}
-                        </button>
+                        type="button"
+                        className="featured-add-button"
+                        disabled={cartIsBusy}
+                        onClick={() => {
+                          if (cartSuccessIds.includes(product.id)) { setCartOpen(true); return; }
+                          handleAnimatedAddToCart(product.id);
+                        }}
+                      >
+                        {cartSuccessIds.includes(product.id) ? "Go to Cart" : "Add to Cart"}
+                      </button>
                     </div>
                   </div>
                 </div>
               );
             })()}
             <div className="featured-showcase-controls">
-              <button type="button" aria-label="Previous featured product" onClick={() => setFeaturedIndex((current) => (current - 1 + featuredProducts.length) % featuredProducts.length)}>←</button>
+              <button type="button" className="featured-arrow-button" aria-label="Previous featured slide" onClick={() => setFeaturedIndex((current) => (current - 1 + featuredCarouselItems.length) % featuredCarouselItems.length)}><span aria-hidden="true">‹</span></button>
               <div className="featured-showcase-dots">
-                {featuredProducts.map((product, index) => (
-                  <button key={product.id} type="button" aria-label={"Show " + product.name} aria-current={index === featuredIndex ? "true" : undefined} className={index === featuredIndex ? "is-active" : ""} onClick={() => setFeaturedIndex(index)} />
+                {featuredCarouselItems.map((item, index) => (
+                  <button key={item.id} type="button" aria-label={item.type === "product" ? "Show product " + item.product.name : "Show advertisement " + (index + 1)} aria-current={index === featuredIndex ? "true" : undefined} className={index === featuredIndex ? "is-active" : ""} onClick={() => setFeaturedIndex(index)} />
                 ))}
               </div>
-              <button type="button" aria-label="Next featured product" onClick={() => setFeaturedIndex((current) => (current + 1) % featuredProducts.length)}>→</button>
+              <button type="button" className="featured-pause-button" aria-label={featuredPaused ? "Resume automatic slide rotation" : "Pause automatic slide rotation"} aria-pressed={featuredPaused} onClick={() => setFeaturedPaused((paused) => !paused)}><span aria-hidden="true">{featuredPaused ? "▶" : "Ⅱ"}</span></button>
+              <button type="button" className="featured-arrow-button" aria-label="Next featured slide" onClick={() => setFeaturedIndex((current) => (current + 1) % featuredCarouselItems.length)}><span aria-hidden="true">›</span></button>
             </div>
           </div>
         </section>
       )}
 
       {/* Keep the animated flavour panels in sync with the same published Firestore catalogue used by the featured showcase and admin panel. */}
-  <HorizontalProductStory
-  products={catalogueProducts}
-  onAddToCart={(id) => addToCart(id, false)}
-  onOpenCart={() => setCartOpen(true)}
-  cartIsBusy={cartIsBusy}
-/>
+
 
       <section className="brand-graphic-interlude" aria-labelledby="brand-graphic-title">
         <svg className="brand-graphic-wave" viewBox="0 0 1440 190" preserveAspectRatio="none" aria-hidden="true">

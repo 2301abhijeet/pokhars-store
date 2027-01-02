@@ -1,10 +1,12 @@
 "use client";
 
+import { LogoutConfirmButton } from "@/components/account/logout-confirmation";
+
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth/auth-provider";
 
-type Coupon = { id: string; code: string; discountType: "percent" | "fixed"; discountValue: number; minOrderPaise: number; maxDiscountPaise: number | null; usageLimit: number | null; expiresAt: string | null };
+type Coupon = { id: string; code: string; imageUrl?: string | null; discountType: "percent" | "fixed"; discountValue: number; minOrderPaise: number; maxDiscountPaise: number | null; usageLimit: number | null; expiresAt: string | null };
 
 const COUPON_ART: Record<string, string> = {
   "20": "/images/Madhubani%2020%20Off%20Coupon%20Ticket%20(1).png",
@@ -55,7 +57,8 @@ export default function AccountCouponsPage() {
   if (!user) return <main className="site-shell customer-account-page"><div className="customer-account-content customer-account-empty"><h2>Sign in to view your coupons.</h2><Link href="/account">Back to account</Link></div></main>;
 
   return (
-    <main className="site-shell customer-account-page">\n      <style jsx global>{`
+    <main className="site-shell customer-account-page">
+      <style jsx global>{`
         .customer-coupons-panel { background:#fff8eb; border-color:#ead9bd; }
         .customer-coupon-art-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; align-items:start; }
         .customer-coupon-art-button { position:relative; display:block; width:100%; min-width:0; padding:0; overflow:hidden; border:0; border-radius:0; background:transparent; cursor:pointer; text-align:left; }
@@ -80,11 +83,12 @@ export default function AccountCouponsPage() {
           <aside className="customer-account-sidebar">
             <div className="customer-sidebar-identity"><span className="customer-sidebar-avatar">{(user.displayName || user.email || "P").slice(0,1).toUpperCase()}</span><strong>{user.displayName || "POKHAR’S customer"}</strong><small>{user.email || "Signed in to POKHAR’S"}</small></div>
             <nav className="customer-sidebar-nav">
+              <Link href="/account/profile" className="customer-sidebar-link"><span className="customer-sidebar-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="8" r="3"/><path d="M8 18a4 4 0 0 1 8 0"/></svg></span><span>My Profile</span></Link>
               <Link href="/account/addresses" className="customer-sidebar-link"><span className="customer-sidebar-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z"/><path d="M9 21v-7h6v7"/></svg></span><span>My addresses</span></Link>
               <Link href="/account" className="customer-sidebar-link"><span className="customer-sidebar-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span>My orders</span></Link>
               <Link href="/account/coupons" className="customer-sidebar-link is-active" aria-current="page"><span className="customer-sidebar-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14M10.5 9h6M10.5 12h6"/></svg></span><span>Coupon</span></Link>
               <Link href="/account/privacy" className="customer-sidebar-link"><span className="customer-sidebar-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span><span>Account privacy</span></Link>
-              <button type="button" className="customer-sidebar-link customer-sidebar-logout" onClick={() => void signOut()}><span className="customer-sidebar-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg></span><span>Logout</span></button>
+              <LogoutConfirmButton onConfirm={signOut} />
             </nav>
           </aside>
           <section className="customer-orders-panel customer-coupons-panel">
@@ -92,7 +96,7 @@ export default function AccountCouponsPage() {
             {couponsLoading ? <div className="customer-account-empty customer-orders-empty"><h2>Loading coupons…</h2></div> : coupons.length === 0 ? <div className="customer-account-empty customer-orders-empty"><span className="customer-account-icon">◇</span><h2>No coupons available</h2><p>Your available POKHAR’S coupons will appear here.</p><Link className="address-primary-button" href="/">Explore flavours ↗</Link></div> : <>
               <div className="customer-coupon-art-grid">
                 {coupons.map((coupon) => {
-                  const art = coupon.discountType === "percent" ? COUPON_ART[String(coupon.discountValue)] : undefined;
+                  const art = coupon.imageUrl || (coupon.discountType === "percent" ? COUPON_ART[String(coupon.discountValue)] : undefined);
                   const copied = copiedCode === coupon.code;
                   return <button type="button" className={`customer-coupon-art-button${copied ? " is-copied" : ""}`} key={coupon.id} onClick={() => void copyCoupon(coupon.code)} aria-label={`Copy coupon code ${coupon.code}`}>
                     {art ? <img className="customer-coupon-art-image" src={art} alt={`POKHAR’S ${coupon.discountValue}% off Mithila coupon. Click to copy code.`} /> : <span className="customer-coupon-fallback"><strong>{coupon.discountType === "percent" ? `${coupon.discountValue}% OFF` : `₹${coupon.discountValue} OFF`}</strong><small>{coupon.code}</small><small>Minimum order ₹{(coupon.minOrderPaise / 100).toFixed(0)}</small></span>}

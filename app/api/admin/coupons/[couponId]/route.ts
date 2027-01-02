@@ -8,6 +8,7 @@ type Context = { params: Promise<{ couponId: string }> };
 function valid(body: unknown) {
   if (!isRecord(body)) return false;
   if (typeof body.code !== "string" || !/^[A-Z0-9_-]{3,32}$/.test(body.code.trim().toUpperCase())) return false;
+  if (typeof body.imageUrl !== "string" || !/^https?:\/\/\S+$/i.test(body.imageUrl.trim())) return false;
   if (body.discountType !== "percent" && body.discountType !== "fixed") return false;
   if (typeof body.discountValue !== "number" || !Number.isFinite(body.discountValue) || body.discountValue <= 0) return false;
   if ((body.discountType === "percent" && body.discountValue > 100) || (body.discountType === "fixed" && !Number.isInteger(body.discountValue))) return false;
@@ -34,6 +35,7 @@ export async function PATCH(request: Request, context: Context) {
   const code = (body.code as string).trim().toUpperCase();
   if (code !== couponId) return jsonError("Coupon codes cannot be renamed. Create a new code instead.", 400);
   await ref.update({
+    imageUrl: (body.imageUrl as string).trim(),
     discountType: body.discountType,
     discountValue: body.discountValue,
     isActive: body.isActive,

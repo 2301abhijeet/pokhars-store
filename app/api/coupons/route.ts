@@ -4,6 +4,7 @@ export const runtime = "nodejs";
 
 type CouponRecord = {
   code?: unknown;
+  imageUrl?: unknown;
   startsAt?: unknown;
   expiresAt?: unknown;
   usageLimit?: unknown;
@@ -37,6 +38,7 @@ export async function GET() {
     return [{
       id: doc.id,
       code: coupon.code,
+      imageUrl: typeof coupon.imageUrl === "string" ? coupon.imageUrl : null,
       discountType: coupon.discountType,
       discountValue: coupon.discountValue,
       minOrderPaise: toFiniteNumber(coupon.minOrderPaise),

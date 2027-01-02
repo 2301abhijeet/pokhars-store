@@ -17,7 +17,6 @@ import {
   type User,
 } from "firebase/auth";
 import { firebaseConfigured, getFirebaseAuth } from "@/lib/firebase/client";
-import { ensureCustomerProfile } from "@/lib/firebase/profile";
 
 type AuthContextValue = {
   user: User | null;
@@ -82,20 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setLoading(false);
         setError(null);
 
-        // Keep profile creation in one place. Doing this here AND in the
-        // popup promise caused two first-login writes to race each other.
-        if (nextUser) {
-          try {
-            await ensureCustomerProfile(nextUser);
-          } catch (cause) {
-            if (active) {
-              setError(
-                "Google sign-in succeeded, but your customer profile could not sync: " +
-                  readableAuthError(cause),
-              );
-            }
-          }
-        }
+
       },
       (authError) => {
         if (!active) return;
