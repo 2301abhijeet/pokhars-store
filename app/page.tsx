@@ -7,7 +7,6 @@ import { ShippingChecker } from "@/components/store/shipping-checker";
 import type { Product } from "@/lib/products";
 import { subscribeToPublishedProducts } from "@/lib/firebase/catalogue";
 import { AccountMenu } from "@/components/auth/account-menu";
-import { HorizontalProductStory } from "@/components/store/horizontal-product-story";
 import { useAuth } from "@/components/auth/auth-provider";
 import { subscribeToCustomerAddresses, type CustomerAddress } from "@/lib/firebase/addresses";
 import { getFirebaseAuth } from "@/lib/firebase/client";
@@ -312,9 +311,11 @@ export default function HomePage() {
       ? "LIVE CATALOGUE TEMPORARILY UNAVAILABLE"
       : "OUR APPROVED FLAVOUR CATALOGUE IS BEING PREPARED";
 
+  // Keep exactly one product card in the featured carousel. Additional slides
+  // are supplied exclusively by active homepage advertisements from the admin panel.
   const featuredProducts = useMemo(() => {
     const tagged = catalogueProducts.filter((product) => Boolean(product.tag));
-    return (tagged.length ? tagged : catalogueProducts).slice(0, 5);
+    return (tagged.length ? tagged : catalogueProducts).slice(0, 1);
   }, [catalogueProducts]);
 
   const featuredCarouselItems = useMemo<FeaturedCarouselItem[]>(() => [
@@ -741,12 +742,7 @@ function handleAnimatedAddToCart(productId: string) {
       )}
 
       {/* Keep the animated flavour panels in sync with the same published Firestore catalogue used by the featured showcase and admin panel. */}
-  <HorizontalProductStory
-  products={catalogueProducts}
-  onAddToCart={(id) => addToCart(id, false)}
-  onOpenCart={() => setCartOpen(true)}
-  cartIsBusy={cartIsBusy}
-/>
+
 
       <section className="brand-graphic-interlude" aria-labelledby="brand-graphic-title">
         <svg className="brand-graphic-wave" viewBox="0 0 1440 190" preserveAspectRatio="none" aria-hidden="true">
