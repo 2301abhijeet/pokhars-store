@@ -176,7 +176,28 @@ export default function MyProfilePage() {
               .customer-profile-field input:read-only { color:#777; }
               .customer-profile-gender { display:flex; flex-wrap:wrap; gap:26px; align-items:center; min-height:46px; color:#666; }
               .customer-profile-gender label { display:flex; align-items:center; gap:10px; font-size:16px; font-weight:600; cursor:pointer; }
-              .customer-profile-gender input { width:18px; height:18px; accent-color:#911c22; }
+              .customer-profile-gender input[type="radio"] {
+                appearance: auto;
+                -webkit-appearance: radio;
+                display: inline-block;
+                flex: 0 0 20px;
+                width: 20px;
+                min-width: 20px;
+                height: 20px;
+                min-height: 20px;
+                margin: 0;
+                padding: 0;
+                border: 0;
+                border-radius: 50%;
+                background: transparent;
+                box-shadow: none;
+                accent-color: #911c22;
+                cursor: pointer;
+              }
+              .customer-profile-gender input[type="radio"]:focus-visible {
+                outline: 2px solid #911c22;
+                outline-offset: 3px;
+              }
               .customer-profile-actions { display:flex; gap:10px; margin-top:18px; }
               .customer-profile-save,.customer-profile-cancel { min-height:40px; padding:0 18px; border-radius:7px; font:700 12px/1 inherit; letter-spacing:.04em; cursor:pointer; }
               .customer-profile-save { border:1px solid #911c22; background:#911c22; color:#fff8ed; }
