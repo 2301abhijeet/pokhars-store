@@ -103,6 +103,7 @@ export default function HomePage() {
   const [cartOpen, setCartOpen] = useState(false);
   const [cartReady, setCartReady] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [offersOpen, setOffersOpen] = useState(false);
   const [firestoreProducts, setFirestoreProducts] = useState<Product[]>([]);
   const [catalogueError, setCatalogueError] = useState<string | null>(null);
   const [cloudCartReady, setCloudCartReady] = useState(false);
@@ -546,6 +547,7 @@ function handleAnimatedAddToCart(productId: string) {
 
   function closeMobileMenu() {
     setMobileMenuOpen(false);
+    setOffersOpen(false);
   }
 
   return (
@@ -581,6 +583,23 @@ function handleAnimatedAddToCart(productId: string) {
           <a href="#flavours" onClick={closeMobileMenu}>Flavours</a>
           <Link href="/our-story" onClick={closeMobileMenu}>Our Story</Link>
           <Link href="/contact" onClick={closeMobileMenu}>Contact</Link>
+          <div className={offersOpen ? "offers-nav is-open" : "offers-nav"}>
+            <button
+              className="offers-nav-trigger"
+              type="button"
+              aria-expanded={offersOpen}
+              aria-controls="offers-nav-dropdown"
+              onClick={() => setOffersOpen((open) => !open)}
+            >
+              Offers <span className="offers-nav-chevron" aria-hidden="true">⌄</span>
+            </button>
+            {offersOpen && (
+              <div className="offers-nav-dropdown" id="offers-nav-dropdown">
+                <strong>Offers</strong>
+                <Link href="/account/coupons" onClick={closeMobileMenu}>Coupons</Link>
+              </div>
+            )}
+          </div>
         </nav>
 
         <AccountMenu />
