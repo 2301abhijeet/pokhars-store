@@ -1613,12 +1613,20 @@ body, .site-shell { background: var(--cream); color: var(--ink); }
 .featured-add-button { min-height: 43px; padding: 0 19px; border: 0; border-radius: 999px; background: #86191f; color: #fff4e5; font: 900 9px var(--font-body); letter-spacing: .09em; cursor: pointer; }
 .featured-add-button:disabled { opacity: .5; cursor: not-allowed; }
 .featured-showcase-controls { display: flex; align-items: center; justify-content: center; gap: 22px; padding-top: 15px; }
-.featured-showcase-controls > button { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid rgba(134,25,31,.3); border-radius: 50%; background: transparent; color: #86191f; font-size: 17px; cursor: pointer; }
+.featured-showcase-controls > button { display: grid; place-items: center; flex: 0 0 auto; width: 54px; height: 54px; padding: 0; border: 1px solid rgba(74,33,29,.22); border-radius: 50%; background: #fffaf0; color: #86191f; cursor: pointer; box-shadow: 0 2px 7px rgba(74,33,29,.07); transition: transform .2s ease, background-color .2s ease, box-shadow .2s ease; }
+.featured-showcase-controls > button:hover { transform: translateY(-2px); background: #fffdf7; box-shadow: 0 5px 13px rgba(74,33,29,.12); }
+.featured-showcase-controls > button:focus-visible { outline: 2px solid #86191f; outline-offset: 3px; }
+.featured-arrow-button span { display: block; margin-top: -5px; font: 400 43px/1 var(--font-display); }
+.featured-pause-button span { display: block; font: 900 17px/1 var(--font-body); }
+.featured-pause-button[aria-pressed="true"] { background: #f7e6c8; }
 .featured-showcase-dots { display: flex; align-items: center; gap: 9px; }
 .featured-showcase-dots button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 50%; background: rgba(74,33,29,.25); cursor: pointer; }
 .featured-showcase-dots button.is-active { width: 23px; border-radius: 99px; background: #86191f; }
 @media (max-width: 700px) {
   .featured-showcase { padding: 22px 14px 14px; }
+  .featured-showcase-controls { gap: 13px; }
+  .featured-showcase-controls > button { width: 46px; height: 46px; }
+  .featured-arrow-button span { font-size: 37px; }
   .featured-showcase-heading { margin-bottom: 12px; }
   .featured-slide.featured-ad-slide { width: 100%; height: auto; min-height: 0; aspect-ratio: 8 / 3; border-radius: 14px; }
   .featured-slide.featured-ad-slide .featured-ad-image { height: 100%; aspect-ratio: 8 / 3; object-fit: cover; }
