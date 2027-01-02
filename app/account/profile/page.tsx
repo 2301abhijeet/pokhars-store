@@ -173,7 +173,10 @@ export default function MyProfilePage() {
               .customer-profile-field { display:flex; min-width:0; flex-direction:column; gap:8px; color:#4b403b; font-size:13px; font-weight:700; }
               .customer-profile-field input { width:100%; min-height:54px; padding:0 18px; border:1px solid #d8d4ce; border-radius:5px; background:#fafafa; color:#4b403b; font:500 16px/1.4 inherit; outline:none; }
               .customer-profile-field input:focus { border-color:#a52b31; box-shadow:0 0 0 3px rgba(165,43,49,.1); }
-              .customer-profile-field input:read-only { color:#777; }
+              .customer-profile-field input:read-only { color:#777; pointer-events:none; cursor:default; user-select:text; }
+              .customer-profile-field input:read-only:focus { outline:none; border-color:#d8d4ce; box-shadow:none; }
+              .customer-profile-gender.is-readonly { pointer-events:none; user-select:none; }
+              .customer-profile-gender.is-readonly label { cursor:default; }
               .customer-profile-gender { display:flex; flex-wrap:wrap; gap:26px; align-items:center; min-height:46px; color:#666; }
               .customer-profile-gender label { display:flex; align-items:center; gap:10px; font-size:16px; font-weight:600; cursor:pointer; }
               .customer-profile-gender input[type="radio"] {
@@ -218,10 +221,10 @@ export default function MyProfilePage() {
                 <div className="customer-profile-section-heading"><h2>Personal Information</h2>{editing !== "personal" && <button className="customer-profile-edit" type="button" onClick={() => startEdit("personal")}>Edit</button>}</div>
                 <form onSubmit={handleSave}>
                   <div className="customer-profile-fields">
-                    <label className="customer-profile-field"><span>First Name</span><input value={editing === "personal" ? draft.firstName : profile.firstName} readOnly={editing !== "personal"} onChange={(event) => setDraft((current) => ({ ...current, firstName: event.target.value }))} autoComplete="given-name" maxLength={60} /></label>
-                    <label className="customer-profile-field"><span>Last Name</span><input value={editing === "personal" ? draft.lastName : profile.lastName} readOnly={editing !== "personal"} onChange={(event) => setDraft((current) => ({ ...current, lastName: event.target.value }))} autoComplete="family-name" maxLength={60} /></label>
+                    <label className="customer-profile-field"><span>First Name</span><input value={editing === "personal" ? draft.firstName : profile.firstName} readOnly={editing !== "personal"} tabIndex={editing === "personal" ? 0 : -1} onChange={(event) => setDraft((current) => ({ ...current, firstName: event.target.value }))} autoComplete="given-name" maxLength={60} /></label>
+                    <label className="customer-profile-field"><span>Last Name</span><input value={editing === "personal" ? draft.lastName : profile.lastName} readOnly={editing !== "personal"} tabIndex={editing === "personal" ? 0 : -1} onChange={(event) => setDraft((current) => ({ ...current, lastName: event.target.value }))} autoComplete="family-name" maxLength={60} /></label>
                   </div>
-                  <div className="customer-profile-field" style={{marginTop:22}}><span>Your Gender</span><div className="customer-profile-gender">
+                  <div className="customer-profile-field" style={{marginTop:22}}><span>Your Gender</span><div className={`customer-profile-gender ${editing === "personal" ? "is-editing" : "is-readonly"}`}>
                     {(["Male","Female"] as const).map((value) => <label key={value}><input type="radio" name="profile-gender" value={value} checked={(editing === "personal" ? draft.gender : profile.gender) === value} disabled={editing !== "personal"} onChange={() => setDraft((current) => ({ ...current, gender:value }))} />{value}</label>)}
                   </div></div>
                   {editing === "personal" && <div className="customer-profile-actions"><button className="customer-profile-save" type="submit" disabled={saving}>{saving ? "SAVING…" : "SAVE CHANGES"}</button><button className="customer-profile-cancel" type="button" onClick={cancelEdit} disabled={saving}>CANCEL</button></div>}
@@ -231,7 +234,7 @@ export default function MyProfilePage() {
               <section className="customer-profile-section">
                 <div className="customer-profile-section-heading"><h2>Email Address</h2></div>
                 <div className="customer-profile-fields">
-                  <label className="customer-profile-field"><span>Email Address</span><input type="email" value={user.email ?? ""} readOnly autoComplete="email" /></label>
+                  <label className="customer-profile-field"><span>Email Address</span><input type="email" value={user.email ?? ""} readOnly tabIndex={-1} autoComplete="email" /></label>
                 </div>
                 <p className="customer-profile-note">Your account email is managed by your sign-in provider and cannot be changed here.</p>
               </section>
@@ -239,7 +242,7 @@ export default function MyProfilePage() {
               <section className="customer-profile-section">
                 <div className="customer-profile-section-heading"><h2>Mobile Number</h2>{editing !== "mobile" && <button className="customer-profile-edit" type="button" onClick={() => startEdit("mobile")}>Edit</button>}</div>
                 <form onSubmit={handleSave}>
-                  <div className="customer-profile-fields"><label className="customer-profile-field"><span>Mobile Number</span><input type="tel" value={editing === "mobile" ? draft.mobileNumber : profile.mobileNumber} readOnly={editing !== "mobile"} onChange={(event) => setDraft((current) => ({ ...current, mobileNumber: event.target.value }))} autoComplete="tel" maxLength={16} placeholder="Add your mobile number" /></label></div>
+                  <div className="customer-profile-fields"><label className="customer-profile-field"><span>Mobile Number</span><input type="tel" value={editing === "mobile" ? draft.mobileNumber : profile.mobileNumber} readOnly={editing !== "mobile"} tabIndex={editing === "mobile" ? 0 : -1} onChange={(event) => setDraft((current) => ({ ...current, mobileNumber: event.target.value }))} autoComplete="tel" maxLength={16} placeholder="Add your mobile number" /></label></div>
                   {editing === "mobile" && <div className="customer-profile-actions"><button className="customer-profile-save" type="submit" disabled={saving}>{saving ? "SAVING…" : "SAVE CHANGES"}</button><button className="customer-profile-cancel" type="button" onClick={cancelEdit} disabled={saving}>CANCEL</button></div>}
                   <p className="customer-profile-note">This is your POKHAR’S contact number. It does not change your Google sign-in details.</p>
                 </form>
