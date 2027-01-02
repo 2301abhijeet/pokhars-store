@@ -104,6 +104,26 @@ export default function HomePage() {
   const [cartReady, setCartReady] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [offersOpen, setOffersOpen] = useState(false);
+  const offersNavRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!offersOpen) return;
+    function handleOutsideInteraction(event: PointerEvent) {
+      const target = event.target;
+      if (target instanceof Node && !offersNavRef.current?.contains(target)) {
+        setOffersOpen(false);
+      }
+    }
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setOffersOpen(false);
+    }
+    document.addEventListener("pointerdown", handleOutsideInteraction);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("pointerdown", handleOutsideInteraction);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [offersOpen]);
   const [firestoreProducts, setFirestoreProducts] = useState<Product[]>([]);
   const [catalogueError, setCatalogueError] = useState<string | null>(null);
   const [cloudCartReady, setCloudCartReady] = useState(false);
@@ -583,7 +603,7 @@ function handleAnimatedAddToCart(productId: string) {
           <a href="#flavours" onClick={closeMobileMenu}>Flavours</a>
           <Link href="/our-story" onClick={closeMobileMenu}>Our Story</Link>
           <Link href="/contact" onClick={closeMobileMenu}>Contact</Link>
-          <div className={offersOpen ? "offers-nav is-open" : "offers-nav"}>
+          <div ref={offersNavRef} className={offersOpen ? "offers-nav is-open" : "offers-nav"}>
             <button
               className="offers-nav-trigger"
               type="button"
