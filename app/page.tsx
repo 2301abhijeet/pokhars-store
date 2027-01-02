@@ -89,6 +89,7 @@ function formatPricePaise(value: number) {
 export default function HomePage() {
   const [filter, setFilter] = useState<Filter>("All");
   const [featuredIndex, setFeaturedIndex] = useState(0);
+  const [featuredPaused, setFeaturedPaused] = useState(false);
   const [homepageAdvertisements, setHomepageAdvertisements] = useState<HomepageAdvertisement[]>([]);
   const [heroIndex, setHeroIndex] = useState(0);
   useEffect(() => {
@@ -324,12 +325,12 @@ export default function HomePage() {
   ], [featuredProducts, homepageAdvertisements]);
 
   useEffect(() => {
-    if (featuredCarouselItems.length < 2) return;
+    if (featuredPaused || featuredCarouselItems.length < 2) return;
     const timer = window.setInterval(() => {
       setFeaturedIndex((current) => (current + 1) % featuredCarouselItems.length);
     }, 5000);
     return () => window.clearInterval(timer);
-  }, [featuredCarouselItems.length]);
+  }, [featuredPaused, featuredCarouselItems.length]);
 
   useEffect(() => {
     if (featuredIndex >= featuredCarouselItems.length) setFeaturedIndex(0);
@@ -729,13 +730,14 @@ function handleAnimatedAddToCart(productId: string) {
               );
             })()}
             <div className="featured-showcase-controls">
-              <button type="button" aria-label="Previous featured slide" onClick={() => setFeaturedIndex((current) => (current - 1 + featuredCarouselItems.length) % featuredCarouselItems.length)}>←</button>
+              <button type="button" className="featured-arrow-button" aria-label="Previous featured slide" onClick={() => setFeaturedIndex((current) => (current - 1 + featuredCarouselItems.length) % featuredCarouselItems.length)}><span aria-hidden="true">‹</span></button>
               <div className="featured-showcase-dots">
                 {featuredCarouselItems.map((item, index) => (
                   <button key={item.id} type="button" aria-label={item.type === "product" ? "Show product " + item.product.name : "Show advertisement " + (index + 1)} aria-current={index === featuredIndex ? "true" : undefined} className={index === featuredIndex ? "is-active" : ""} onClick={() => setFeaturedIndex(index)} />
                 ))}
               </div>
-              <button type="button" aria-label="Next featured slide" onClick={() => setFeaturedIndex((current) => (current + 1) % featuredCarouselItems.length)}>→</button>
+              <button type="button" className="featured-pause-button" aria-label={featuredPaused ? "Resume automatic slide rotation" : "Pause automatic slide rotation"} aria-pressed={featuredPaused} onClick={() => setFeaturedPaused((paused) => !paused)}><span aria-hidden="true">{featuredPaused ? "▶" : "Ⅱ"}</span></button>
+              <button type="button" className="featured-arrow-button" aria-label="Next featured slide" onClick={() => setFeaturedIndex((current) => (current + 1) % featuredCarouselItems.length)}><span aria-hidden="true">›</span></button>
             </div>
           </div>
         </section>
